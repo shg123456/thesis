@@ -33,12 +33,17 @@ Figures~\ref{fig:chip_design} and~\ref{fig:chip_microscope} show the transition 
 
 The long-term system target is a distributed architecture in which a remote optical signal carries data to one or more local processing nodes. Each node recovers coherence through optical injection locking, remodulates a local carrier, and performs interference-based computation with the retained remote signal. This approach avoids transmitting a separate high-power local oscillator to every processing node while preserving the phase reference needed for coherent detection.
 
-\begin{figure}[t]
+\begin{figure}[p]
     \centering
     \includegraphics[width=0.78\textwidth]{distributed_matrix.png}
-    \caption{Conceptual distributed matrix-processing layout. Injection-locked local carriers provide coherence at multiple processing locations, while local modulation and interference perform analog optical computation.}
+    \vspace{0.5em}
+
+    \includegraphics[width=0.78\textwidth]{distributed_local_matrix.png}
+    \caption{Distributed and local-node matrix-processing concepts. The upper layout shows how one source laser can be modulated with global data and distributed through long fiber to multiple data-center or processing-node locations, where each node uses injection locking to recover a coherent local carrier. The lower layout expands one local node: a single injected laser is locked to the received source, its output is split into multiple branches, and each branch is modulated differently before interfering with the retained source signal to form dot-product outputs.}
     \label{fig:distributed_matrix}
 \end{figure}
+
+Figure~\ref{fig:distributed_matrix} separates the proposed architecture into two scaling levels. At the network level, the same source laser can be injected into multiple remote processing sites, allowing separate data-center nodes to share a coherent optical reference without distributing a high-power local oscillator to every receiver. At the local-node level, one injection-locked laser can provide the coherent carrier for several local modulation branches. The split local carrier is independently modulated by different weights or local data streams, then interfered with the retained source signal so that each branch produces an optical dot-product term.
 
 \section{Open Experimental Tasks}
 
