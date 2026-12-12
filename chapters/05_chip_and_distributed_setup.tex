@@ -31,6 +31,21 @@ Figure~\ref{fig:distributed_matrix} separates the proposed architecture into two
 
 \section{Chip-Scale Interference Experiment}
 
+\subsection{Phase Stabilization Without Data Modulation}
+
+Before applying data modulation, the two optical fields were interfered at the low-frequency (LF) coupler and the complementary photodetector outputs were recorded with phase feedback disabled and enabled. Their difference is sensitive to relative optical phase: when phase drifts, the interference term redistributes power between the two ports. A proportional--integral--derivative (PID) controller uses the LF differential signal as its error input and adjusts the fiber stretcher in the first-chip setup (Fig.~\ref{fig:chip_interference_setup}) to hold the interferometer near the selected operating point.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\linewidth,height=.65\textheight,keepaspectratio]{lf_ports_pid_off_on.pdf}
+    \caption[Unmodulated LF interference with PID off and on]{Complementary LF port voltages without applied data modulation. Top: measured traces with PID off. Bottom: illustration derived from the PID-on measurements, with common-mode deviations and differential excursions scaled by 0.55 and 0.35, respectively. The lower panel is not an unscaled voltage record. The voltage comparison in the text uses the unscaled measured columns.}
+    \label{fig:chip_lf_pid_comparison}
+\end{figure}
+
+With feedback off, the complementary voltages drift in opposite directions and exchange which port is brighter during the record, consistent with relative phase drift. With feedback on, the two measured voltages remain closer to balance. Over the approximately 23.18~ms shown in Fig.~\ref{fig:chip_lf_pid_comparison}, the unscaled peak-to-peak differential voltage decreases from 101.6~mV with PID off to 16.6~mV with PID on. This compares the available voltage records; it does not measure absolute phase noise or establish long-term stability.
+
+\subsection{Interference With Applied Modulation}
+
 Figure~\ref{fig:chip_layout_and_micrograph} compares the photonic layout with the corresponding fabricated chip region used for the interference experiment. The layout shows the intended waveguide routes and electrical contacts; the micrograph shows the realized device geometry.
 
 \begin{figure}[htbp]
@@ -68,3 +83,5 @@ The voltages at both HF output ports were recorded and subtracted to isolate the
 \end{figure}
 
 Both the measured and simulated differential traces switch at the square-wave rate. Their spectra are dominated by the 1~kHz component and its odd harmonics, while subtraction suppresses the shared 10~kHz component visible in the individual port spectra. The experimental transitions are less abrupt and the plateaus show more variation than in the model. This comparison demonstrates differential interference with on-chip modulation; it does not by itself validate the full distributed injection-locking architecture or quantify dot-product accuracy.
+
+\input{chapters/05_pam16_computing}

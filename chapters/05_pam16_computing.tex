@@ -1,0 +1,92 @@
+\section{Coherent PAM16 Computing on the Second Chip}
+\label{sec:pam16_chip}
+
+The first chip experiment used a 1~kHz square-wave phase drive to test differential interference. The second chip instead uses an on-chip PN-junction Mach--Zehnder modulator (MZM) to encode one PAM16 operand in field amplitude, with the other operand encoded by an off-chip electro-optic modulator (EOM). At an ideal balanced coupler,
+\begin{equation}
+ P_+-P_-=2\operatorname{Re}(E_1E_2^*).
+\end{equation}
+Holding the relative phase near the maximum of this cross term makes the differential signal proportional to the product of the two real field amplitudes. This is the photoelectric multiplication principle used by Hamerly et al.~\cite{hamerly2019large} and in the coherent photonic matrix processor of Zhu et al.~\cite{zhu2024matrix}. The measured products are subsequently summed numerically; the experiment does not implement a separate optical accumulator.
+
+\begin{figure}[htbp]
+    \centering
+    \textbf{(a)}\par\smallskip
+    \includegraphics[width=\linewidth,height=.28\textheight,keepaspectratio]{images/pam16/onchip-setup-numbered.pdf}\par\medskip
+    \textbf{(b)}\par\smallskip
+    \includegraphics[width=\linewidth,height=.34\textheight,keepaspectratio]{images/pam16/distributed-setup-original.pdf}
+    \caption[Second-chip implementation and distributed architecture]{\textbf{(a)} Numbered laboratory setup and micrograph of photonic chip (5). The labels denote (1) source laser, (2) off-chip EOM, (3) circulator, (4) injected laser, (5) photonic chip, (6) on-chip thermal phase shifter driven by LF differential PID feedback, (7) on-chip PN-junction MZM for amplitude modulation, and (8) on-chip thermal phase shifter for maximizing the HF multiplication cross term. \textbf{(b)} Original distributed architecture and local-node optical and feedback paths. The distributed complex-valued architecture is prospective; the chip experiment uses real PAM16 inputs.}
+    \label{fig:pam16_installation}
+\end{figure}
+
+Figures~\ref{fig:pam16_installation} and~\ref{fig:pam16_setup} distinguish the physical installation from the detailed signal path. One portion of the source field is retained for interference; another is sent through the attenuator and circulator to injection-lock the second laser. Its output returns to the chip and is modulated by the PN-junction MZM. The low-frequency (LF) outputs serve the phase-stabilization path, while the high-frequency (HF) complementary outputs feed balanced photodetection.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\linewidth,height=.65\textheight,keepaspectratio]{images/pam16/dual-pam16-balanced-pd.png}
+    \caption[Dual-PAM16 experimental schematic]{Detailed dual-PAM16 setup. The off-chip EOM and the on-chip PN-junction MZM encode the two operands. The LF branch supplies phase feedback; the HF balanced photodetector (BPD) reads the interference cross term.}
+    \label{fig:pam16_setup}
+\end{figure}
+
+\subsection{Field-Level Calibration}
+
+Each MZM was swept while the opposite arm supplied a constant nonzero coherent reference. The BPD voltage thus measures a field projection rather than the isolated-arm optical power. Sixteen voltages were selected for approximately uniform field-amplitude spacing and entered in separate AWG lookup tables. The two operational zeros were defined by different sweep references and do not establish absolute optical extinction. The lowest levels were retained in the ideal operands:
+\begin{equation}
+ u_l=\rho_1+(1-\rho_1)l/15,\qquad
+ v_l=\rho_2+(1-\rho_2)l/15,\qquad l=0,\ldots,15,
+\end{equation}
+where the target offsets are $\rho_1=0.109366$ and $\rho_2=0.241959$. The measured lowest levels are 0.108395 and 0.239494 in the corresponding normalized coordinates (34.918 and 82.324~mV). Figure~\ref{fig:pam16_sweeps} shows the initial voltage selection and Fig.~\ref{fig:pam16_levels} shows the resulting level response.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\linewidth,height=.65\textheight,keepaspectratio]{images/pam16/mzm-sweeps.png}
+    \caption{Interference-response sweeps and selected drive voltages for the off-chip (left) and on-chip (right) modulators. The upper panels show the full sweeps, the middle panels use operational reference coordinates, and the lower panels compare selected levels with their ideal targets.}
+    \label{fig:pam16_sweeps}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\linewidth,height=.65\textheight,keepaspectratio]{images/pam16/levels.pdf}
+    \caption{Measured sixteen-level responses. Upper panels show BPD voltage versus nominal AWG drive voltage; lower panels compare the normalized field responses with offset-inclusive ideal targets. Error bars show one standard deviation across ten records.}
+    \label{fig:pam16_levels}
+\end{figure}
+
+\subsection{Acquisition and Fixed-Vector Results}
+
+The measurements used CH1-only, CH2-only, and simultaneous Both modulation. In each single-channel condition the other arm remained present as a constant coherent reference. The waveform period was 8~$\mu$s: a 500~ns preamble, 590 symbols at 100~MBaud, and a 1.6~$\mu$s idle interval. At 2.5~GSa/s, each 10~ns payload symbol contains 25 samples. The mean of these samples gives the measured symbol value after affine voltage-to-symbol conversion. The preamble and idle interval are excluded from the product and MAC calculations.
+
+Group~0 used a fixed input pair and ten independently triggered acquisitions per condition. Aligned periods were averaged within each record and then across ten records. The 100 additional random input pairs used one acquired record per modulation condition and pair. Periodic repeats within a record were used for alignment and period averaging and are not counted as independent acquisitions.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=.76\linewidth,height=.20\textheight,keepaspectratio]{images/pam16/ch1.pdf}\par
+    \includegraphics[width=.76\linewidth,height=.20\textheight,keepaspectratio]{images/pam16/ch2.pdf}\par
+    \includegraphics[width=.76\linewidth,height=.20\textheight,keepaspectratio]{images/pam16/both.pdf}
+    \caption[Fixed-pair coherent waveforms]{Group~0 ten-acquisition mean traces under CH1-only, CH2-only, and simultaneous Both modulation, from top to bottom. Panels show the 6.4~$\mu$s analysis window and a view of the first fifty valid symbols. Dashed traces indicate offset-inclusive ideal references.}
+    \label{fig:pam16_fixed_traces}
+\end{figure}
+
+\subsection{Random-Vector Products, MACs, and Cumulative Error}
+
+For pair $g$, the ideal product is $p_{g,i}=u_{g,i}v_{g,i}$ and the measured product is $z_{g,i}$. The corresponding MACs are $P_g=\sum_{i=1}^{590}p_{g,i}$ and $Z_g=\sum_{i=1}^{590}z_{g,i}$. Separate affine regressions were fitted to the 59,000 symbol products and 100 full-sequence MACs. For ideal values $x_j$ and measured outputs $y_j$, the reported error metric is
+\begin{equation}
+\mathrm{NRMSE}
+=100\%\frac{\sqrt{N^{-1}\sum_j(y_j-\widehat y_j)^2}}
+ {\max_j x_j-\min_j x_j},\qquad \widehat y_j=ax_j+b .
+\end{equation}
+The ideal ranges are 0.973537841 for multiplication and 9.875004659 for MAC. The fitted responses are $\widehat z=0.829010379p+0.060242578$ and $\widehat Z=0.577651214P+86.606505679$. The respective NRMSE values are 3.066\% and 4.853\%. These are residuals about in-sample affine fits, not errors against an uncalibrated identity response. Products within one pair share acquisition conditions.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\linewidth,height=.65\textheight,keepaspectratio]{images/pam16/random100-fit.pdf}
+    \caption[Random PAM16 multiplication and MAC]{Multiplication (left) and full 590-symbol MAC (right) for 100 random pairs measured once per modulation condition and pair. Dashed lines are separate affine fits. The insets show per-point residuals relative to fitted values, which are distinct from the range-normalized NRMSE.}
+    \label{fig:pam16_random}
+\end{figure}
+
+The multiplication regression from the 100-pair dataset was also applied to Group~0 without refitting. Against its ideal sequence, Group~0 gives 4.773\% NRMSE and a final signed cumulative error of $+0.861$\%; against the fixed multiplication regression, it gives 3.418\% and $+0.122$\%. The cumulative quantity divides the running residual sum by the running reference sum, so opposite signs can cancel. It is neither the MAC regression residual nor the MAC NRMSE. The spectral and electrical datasets characterize different aspects of the platform and do not establish a dependence of multiplication error on injection ratio.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=.86\linewidth,height=.30\textheight,keepaspectratio]{images/pam16/set0-ideal-error.pdf}\par\smallskip
+    \includegraphics[width=.86\linewidth,height=.30\textheight,keepaspectratio]{images/pam16/set0-error.pdf}
+    \caption[Group 0 symbol and cumulative errors]{Group~0 errors for the same ten-acquisition mean output against the ideal products (top) and the fixed multiplication regression from the 100-pair experiment (bottom). Cumulative percentages are signed deviations relative to the running reference sum.}
+    \label{fig:pam16_temporal}
+\end{figure}
