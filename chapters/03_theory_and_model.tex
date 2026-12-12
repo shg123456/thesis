@@ -7,7 +7,7 @@ The simulation part of this work asks a system-level question: under what operat
 \begin{figure}[t]
     \centering
     \includegraphics[width=\textwidth]{fig2_full.png}
-    \caption{Continuous-wave locking maps. (a) Rate-equation sweep over injection ratio and detuning. (b) Relative intensity swing for $\alpha=0$ and 5; red contours mark $\Delta I/\bar I\leq0.10$. (c) Empirical locking mask requiring both low intensity swing and $\Delta\phi\leq0.10$~rad.}
+    \caption[Continuous-wave locking maps]{Continuous-wave locking maps. \textbf{(a)} Rate-equation workflow for sweeping injection ratio and optical detuning. \textbf{(b)} Relative intensity swing over that grid for $\alpha=0$ and $\alpha=5$; red contours outline the region satisfying $\Delta I/\bar I\leq0.10$. \textbf{(c)} Empirical locking maps for the same $\alpha$ values require both $\Delta I/\bar I\leq0.10$ and $\Delta\phi\leq0.10$~rad in the steady-state analysis window.}
     \label{fig:simulation_locking_overview}
 \end{figure}
 
@@ -46,11 +46,15 @@ gives their fundamental amplitudes. Dividing each by the corresponding
 drive amplitude ($\Delta E$ for AM or $\Delta\phi$ for PM) gives the
 respective transfer magnitude, reported as $20\log_{10}|H|$. At large
 depth this is a fundamental response, not a measure of harmonic distortion.
+The normalized depths are $m_a=\Delta E/E_0$ and $m_\phi=\Delta\phi/\pi$.
+The injection-ratio sweep uses 100 modulation-frequency points from
+0.1 to 10~GHz. A smaller fundamental response implies stronger suppression
+at the drive frequency; it does not rule out transfer to other harmonics.
 
 \begin{figure}[t]
     \centering
     \includegraphics[width=\textwidth]{fig3_full.png}
-    \caption{Injection-ratio sweep at zero detuning and 0.1\% normalized AM or PM drive depth. (a) Simulation arrangement. AM-to-AM maps and channel cuts for $\alpha=0$ (b,c) and $\alpha=5$ (d,e). (f) Extracted relaxation-oscillation peak versus injection ratio.}
+    \caption[Injection-ratio sweep and relaxation-oscillation peak]{Injection-ratio sweep at $\Delta\nu=0$ with normalized drive depths $m_a=m_\phi=0.1\%$. \textbf{(a)} Simulation arrangement for extracting frequency-dependent transfer. \textbf{(b,d)} AM-to-AM heatmaps for $\alpha=0$ and $\alpha=5$, showing $20\log_{10}|H|$ versus modulation frequency and injection ratio ($-60$ to $-20$~dB). \textbf{(c)} AM-to-AM and PM-to-PM responses for $\alpha=0$. \textbf{(e)} Direct responses and AM-to-PM and PM-to-AM crosstalk for $\alpha=5$. \textbf{(f)} The relaxation-oscillation peak shifts from roughly 2.0 to 2.2~GHz for $\alpha=0$ and from roughly 2.0 to 5~GHz for $\alpha=5$.}
     \label{fig:simulation_transfer_functions}
 \end{figure}
 
@@ -68,7 +72,7 @@ The simulations also show that injection ratio creates a direct trade-off. Stron
 \begin{figure}[t]
     \centering
     \includegraphics[width=\textwidth]{fig4_full.png}
-    \caption{Detuning-resolved transfer for 25\% AM or PM depth. (a) Simulation arrangement. (b,c) Injection ratio $-20$~dB for $\alpha=0$ and 5. (d,e) Corresponding results at $-50$~dB, with a zoomed detuning axis and full-range insets. Red dashed lines mark the empirical continuous-wave locking limits for comparison, not limits recalculated under modulation.}
+    \caption[Detuning-resolved modulation transfer]{Detuning-resolved transfer at $m_a=m_\phi=25\%$. \textbf{(a)} Simulation arrangement. \textbf{(b,c)} Injection ratio $-20$~dB for $\alpha=0$ and $\alpha=5$, respectively. \textbf{(d,e)} The corresponding $-50$~dB maps zoom to $\pm1$~GHz, with $\pm10$~GHz shown in the insets. Red dashed lines mark the empirical continuous-wave locking intervals: at $-20$~dB, $[-2.3,2.3]$~GHz and $[-7.2,0.8]$~GHz for $\alpha=0$ and $\alpha=5$; at $-50$~dB, $[-75,75]$~MHz and $[-320,320]$~MHz, respectively. These limits are not recalculated under modulation.}
     \label{fig:simulation_injection_tradeoff}
 \end{figure}
 
@@ -81,7 +85,7 @@ The theory paper further examines how modulation depth changes the injection-loc
 \begin{figure}[t]
     \centering
     \includegraphics[width=\textwidth]{fig5_full.png}
-    \caption{Modulation-depth sweep at $-50$~dB and zero detuning. (a,b) Fundamental transfer spectra for $\alpha=0$ and 5, respectively. (c,d) Phase response to PM at 2~GHz, for $\alpha=0$ and 5. (e) Corresponding PM-to-AM waveform for $\alpha=5$.}
+    \caption[Modulation-depth sweep and nonlinear response]{Modulation-depth sweep at $-50$~dB and $\Delta\nu=0$. \textbf{(a)} AM-to-AM and PM-to-PM responses for $\alpha=0$. \textbf{(b)} Direct responses and PM-driven crosstalk for $\alpha=5$; the dashed guide marks the relaxation-oscillation region where deep modulation can distort the response. \textbf{(c,d)} Time-domain phase response to a 2~GHz PM drive for $\alpha=0$ and $\alpha=5$, respectively. \textbf{(e)} The corresponding PM-to-AM waveform for $\alpha=5$. Depth is swept from 1\% to 100\% in 1\% increments; traces at 20\%, 40\%, 60\%, 80\%, and 100\% are shown.}
     \label{fig:simulation_modulation_depth}
 \end{figure}
 
@@ -110,7 +114,7 @@ The final simulation connects the laser dynamics to the computational output. A 
 \begin{figure}[t]
     \centering
     \includegraphics[width=\textwidth]{fig6_full.png}
-    \caption{Simulated coherent multiply-and-accumulate operation. (a) Optical paths and initial settling after continuous-wave injection. (b) Active remote and locally remodulated waveforms for $-30$, $-40$, and $-50$~dB. (c) Balanced-detector multiplication error and running accumulation. (d,e) Comparison with the ideal filtered-waveform result and error distributions over 1000 pairs of 1024 encoded symbols.}
+    \caption[Simulated coherent multiply-and-accumulate operation]{Simulated coherent multiply-and-accumulate operation. \textbf{(a)} Remote and local optical paths, with the injected field's initial settling under continuous-wave injection. \textbf{(b)} Remote input waveform (top) and locally remodulated injected-laser waveforms (bottom) at $-30$, $-40$, and $-50$~dB. The dashed reference assumes perfect mutual coherence and no residual injection modulation. \textbf{(c)} Differential balanced-detector multiplication error (top) and its signal's running accumulation (bottom). \textbf{(d)} Simulated versus ideal dot products for 1000 random vector pairs, each with 1024 encoded symbols, across injection ratios and $\alpha$ values. \textbf{(e)} Error histograms with Gaussian overlays based on the standard deviations of the trials in (d).}
     \label{fig:simulation_mac}
 \end{figure}
 
@@ -122,7 +126,10 @@ encoded stream. The drives are zero-order held and filtered at 20~GHz;
 active modulation begins after a 20~ns settling interval. Pairing
 removes the signed data's DC component, but instantaneous optical power
 can still vary. Opposite-polarity symbols partially cancel multiplication
-errors in the integrated result.
+errors in the integrated result. The example in
+Fig.~\ref{fig:simulation_mac}(a) displays the first 7.5~ns of settling;
+the active example runs from 20 to 40~ns. The initial settling interval
+is not repeated between consecutive operations once locking is established.
 
 The full complex injected field, including residual remote sidebands,
 is retained when applying the local weights. In the calibrated detection
