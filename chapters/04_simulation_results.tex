@@ -2,7 +2,7 @@
 
 \section{Experimental Objective}
 
-The fiber experiment tests whether the injection-locking behavior predicted by the rate-equation simulations appears in a physical optical link. The key comparison in this chapter uses an experimental injection ratio of -15~dB and compares it with the -40~dB simulation condition from Chapter~3. The difference between these numerical values reflects the parameter matching between the experimental laser powers and the normalized simulation model; throughout this comparison the simulation uses $\alpha=2$ and threshold 1.944, corresponding to the injected-laser output near 0~dBm.
+The fiber experiment tests whether the modeled injection-locking trends appear in a physical optical link. We compare an external injection ratio of $-15$~dB with an effective intracavity ratio of $-40$~dB in the simulation. The simulation uses $\alpha=2$ and a pump bias of approximately $1.94$ times threshold, corresponding to the injected-laser output near 0~dBm.
 
 The measurements are organized as a sequence of increasingly system-relevant tests. First, an unmodulated source laser is used to measure the baseline optical injection-locking response and to identify the locking boundary as the laser detuning is swept. Second, an electro-optic modulator is inserted in the source path so that the remote carrier carries sidebands before injection. This modulated-source case tests whether the locked laser behaves as a clean carrier recovery element or whether source modulation is transferred into the local laser output. Finally, the locked carrier is used in a coherent fiber interference setup, which connects the laser-level locking measurement to the optical multiplication mechanism required for distributed coherent processing.
 
@@ -34,12 +34,12 @@ The modulated setup in Fig.~\ref{fig:fiber_modulated_setup} keeps the same injec
 
 \begin{figure}[p]
     \centering
-    \includegraphics[width=\textwidth]{simulation_experiment_comparison_heatmaps.png}
-    \caption{Simulation and experiment comparison heatmaps. The figure compares optical injection-locking behavior in the unmodulated and modulated cases. The first row shows the unmodulated case: panel (a) is the simulated RF FFT spectrum of the injected/slave laser output intensity, and panel (b) is the injected-laser RF spectrum measured experimentally using the SVA spectrum mode. The second row shows the modulated case: panel (c) is the simulated AM-to-AM transfer function, and panel (d) is the experimental AM-to-AM transfer function measured in VNA mode after reference subtraction and optical-power normalization. All heat maps use RF modulation frequency on the horizontal axis, optical detuning on the vertical axis, and a common color scale from -60~dB to -10~dB.}
+    \includegraphics[width=\linewidth,height=.68\textheight,keepaspectratio]{review_experiment_comparison.pdf}
+    \caption{Fiber measurements and simulation. Under continuous-wave injection, (a) shows the simulated intensity spectrum and (b) the measured RF spectrum. Under modulation, (c) shows the simulated fundamental amplitude response with combined AM and PM, and (d) the VNA response after reference subtraction and optical-power normalization. The axes show RF frequency and optical detuning. All panels use color limits of $-60$ to $-10$~dB, with spectral normalization in the upper row and transfer-function normalization in the lower row.}
     \label{fig:fiber_experiment_neg15_summary}
 \end{figure}
 
-Figure~\ref{fig:fiber_experiment_neg15_summary} compares the unmodulated and modulated fiber measurements with the matched simulation results. The experimental -15~dB condition is not treated as numerically identical to the simulated -40~dB condition; instead, the simulation is fitted through the calibrated model parameters $\alpha=2$ and threshold 1.944, which correspond to the injected-laser operating point near 0~dBm. Under this matching, the unmodulated experiment and simulation show the same qualitative structure: a detuning-dependent locking boundary, strong residual oscillation features outside the stable region, and a lower-response region near the locked carrier. In the modulated case, the reference-subtracted and power-normalized experimental map isolates the sideband-induced response from the background source-laser contribution. The AM-to-AM simulation reproduces the same trend by showing strong modulation transfer near sensitive detuning branches and weaker transfer in the stable locked region.
+Figure~\ref{fig:fiber_experiment_neg15_summary} shows a central low-response band and detuning-dependent beat features under continuous-wave injection. For the modulated case, the model includes both a 10\% field-amplitude drive and an in-phase 0.10~rad peak phase drive to account for phase modulation accompanying the experimental intensity modulation. The phase drive is an effective modeling parameter, not an independent measurement of modulator chirp. The simulated fractional field-amplitude response at the drive frequency is divided by the input AM depth. Both maps exhibit a trench of suppressed response in a similar detuning region; the comparison is qualitative rather than a point-by-point fit.
 
 \begin{figure}[t]
     \centering
@@ -107,24 +107,11 @@ Therefore the nominal coupling rate used in the original simulation is
 \kappa_0=\gamma_c=\frac{1}{7\times10^{-12}}
 \approx 1.43\times10^{11}~\mathrm{s^{-1}}.
 \]
-By comparing the measured AM-to-AM transfer function with the simulation, the experimental curves show an overall vertical offset of approximately -25~dB relative to the simulated curves. Since the transfer function is represented as an amplitude ratio in dB,
-\[
-H_{\mathrm{dB}}
-=
-20\log_{10}
-\left(
-\frac{A_{\mathrm{out}}}{A_{\mathrm{in}}}
-\right),
-\]
-this offset can be approximated as a scaling of the effective injection coupling strength:
-\[
-20\log_{10}
-\left(
-\frac{\kappa_{\mathrm{eff}}}{\kappa_0}
-\right)
-\approx -25~\mathrm{dB}.
-\]
-Thus,
+Matching the measured $-15$~dB external injection to the simulated
+$-40$~dB effective intracavity injection gives a $-25$~dB power-ratio
+offset. It is not a vertical shift of the measured transfer function.
+If the entire offset is instead represented as an equivalent field
+scaling at fixed external injection, the equivalent coupling ratio is
 \[
 \frac{\kappa_{\mathrm{eff}}}{\kappa_0}
 =
@@ -141,13 +128,16 @@ and the corresponding effective coupling rate is
 \approx
 8.0\times10^9~\mathrm{s^{-1}}.
 \]
-Equivalently, the experiment can be represented in the simulation using $\kappa_{\mathrm{scale}}\approx0.056$. This estimate treats the overall vertical offset between experiment and simulation as primarily caused by a linear scaling of $\kappa$, so it should be interpreted as an effective coupling calibration rather than as a strict independent measurement of a device parameter.
+This is a reparameterization of the injection term, not an independent
+measurement of $\kappa$. The reported simulations retain
+$\kappa_{\mathrm{scale}}=1$ and use the effective injection ratio; applying
+both corrections would double-count the offset.
 
 \section{Comparison with the Simulation Model}
 
-The experimental -15~dB injection condition is compared with the -40~dB simulation condition using $\alpha=2$ and threshold 1.944. The threshold value is chosen because it matches the injected-laser output condition near 0~dBm. The comparison is therefore qualitative and model-matched rather than a direct equality between optical power ratios. In both experiment and simulation, the useful operating region is the one where the carrier remains locked while the residual RF response and sideband transfer remain low.
+The external ratio is evaluated at the circulator injection port using the power delivered to the laser relative to its 0~dBm output. The normalized pump setting used for the comparison follows from the device current--power curve. The two injection ratios refer to different reference planes and should not be equated.
 
-The threshold comparisons in Figs.~\ref{fig:threshold_115_locking_region} and~\ref{fig:threshold_194_locking_region} also explain why this matching is important. Changing the threshold changes the simulated locking boundary and residual response pattern, so the same nominal injection ratio can represent different physical operating regimes unless the threshold is matched to the laser output condition.
+Figures~\ref{fig:threshold_115_locking_region} and~\ref{fig:threshold_194_locking_region} show why matching the pump bias matters: the simulated locking boundary and residual response can change even at the same injection ratio.
 
 \section{Coherent Fiber Interference Setup}
 
@@ -188,4 +178,4 @@ Figures~\ref{fig:pid_phase_control_setup} and~\ref{fig:pid_with_without_comparis
 
 \section{Summary}
 
-The fiber measurements support the simulation-based design picture. Optical injection locking can provide a coherent local carrier, but the operating point must be selected using both carrier locking and residual modulation transfer. The -15~dB fiber measurements, interpreted through the $\alpha=2$, threshold 1.944 simulation model, show that modulation can modify the RF response even when the carrier-level locking signature remains visible. The next stage is to translate this fiber architecture into chip-scale and distributed system layouts.
+The fiber measurements support the modeled locking and modulation-transfer trends. They do not validate the predicted dot-product error statistics, which require a separate computational experiment. The next chapter considers how to translate the architecture into chip-scale and distributed layouts.

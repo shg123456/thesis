@@ -16,7 +16,11 @@ The use considered here differs from many communication-oriented uses of injecti
 
 \section{Locking Range and Spectral Selectivity}
 
-In a simplified oscillator picture, the locking range increases with injected field strength. For semiconductor lasers, the locking interval is also shaped by carrier dynamics and amplitude-phase coupling. A commonly used expression for the asymmetric semiconductor-laser locking range is
+In Adler's weak-injection approximation, an oscillator with free-running angular frequency $\omega_0$ and quality factor $Q$ can lock when
+\begin{equation}
+    |\Delta\omega|\leq\frac{\omega_0}{2Q}\frac{E_{\mathrm{in}}}{E_0},
+\end{equation}
+where $E_{\mathrm{in}}$ and $E_0$ are the injected and free-running field amplitudes \cite{adler1946study}. For semiconductor lasers, the corresponding interval is asymmetric when amplitude and phase are coupled:
 \begin{equation}
     -\kappa \sqrt{1+\alpha^2}\sqrt{\frac{P_{\mathrm{remote}}}{P_0}}
     < \Delta\omega <
@@ -40,7 +44,8 @@ To analyze these trade-offs beyond the static locking-range expression, this dis
 \begin{equation}
     \frac{dE}{dt}
     =
-    \frac{1}{2}(1+i\alpha)G\!\left(N,|E|^2\right)E
+    \left[\frac{1}{2}(1+i\alpha)G\!\left(N,|E|^2\right)
+    -i\Delta\omega\right]E
     +
     \kappa E_{\mathrm{inj}}(t),
     \label{eq:field_rate_equation}
@@ -76,6 +81,34 @@ The parameters $g_0$, $N_0$, $s$, and $\tau_s$ denote the differential gain, tra
 
 Equations~\ref{eq:field_rate_equation}--\ref{eq:net_gain} are the core of the theoretical paper's simulation framework. They make it possible to follow the time evolution of both the optical field and the carrier population after remote injection is applied. They also naturally include amplitude-phase coupling, carrier relaxation, gain saturation, and modulation-driven perturbations. These effects are exactly what determine whether the local laser behaves as a clean carrier-recovery element or as a nonlinear device that transfers unwanted remote modulation into the local processing path.
 
+The equations are written in the remote-laser rotating frame, with
+$\Delta\omega=2\pi(\nu_{\mathrm{remote}}-\nu_0)$. For continuous-wave injection,
+$E_{\mathrm{inj}}=A_{\mathrm{fr}}10^{R_{\mathrm{inj,dB}}/20}$, where
+$A_{\mathrm{fr}}$ is the model's free-running field amplitude. The baseline
+uses $\kappa=\kappa_{\mathrm{scale}}/t_{\mathrm{rt}}$, with
+$\kappa_{\mathrm{scale}}=1$ and $t_{\mathrm{rt}}=7$~ps, so the model injection
+ratio is interpreted as an effective intracavity power ratio.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Baseline rate-equation parameters used in the main simulation sweeps \cite{fragkos2012amplitude}.}
+    \label{tab:baseline_laser_parameters}
+    \begin{tabular}{lll}
+        \toprule
+        Parameter & Symbol & Value \\
+        \midrule
+        Differential gain & $g_0$ & $10^{-8}$~ps$^{-1}$ \\
+        Gain saturation & $s$ & $5\times10^{-7}$ \\
+        Linewidth enhancement factor & $\alpha$ & $0,\ 5$ \\
+        Carrier lifetime & $\tau_n$ & $2$~ns \\
+        Transparency carrier number & $N_0$ & $2.1\times10^8$ \\
+        Photon lifetime & $\tau_s$ & $3.2$~ps \\
+        Round-trip time & $t_{\mathrm{rt}}$ & $7$~ps \\
+        Pump bias & $R_p$ & $1.15R_{\mathrm{th}}$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
 \section{Locking Criteria Used in Simulation}
 
 For each injection ratio and detuning, the rate equations are integrated until the transient response has decayed. The remaining steady-state window is then evaluated using two metrics. The relative intensity swing is
@@ -96,4 +129,10 @@ and the phase excursion is
     \qquad \phi(t)=\arg(E(t)).
     \label{eq:phase_excursion}
 \end{equation}
-In the theory paper, an operating point is treated as locked when both the residual intensity swing and phase excursion are small. This practical definition identifies the region where the injected laser is sufficiently stable to serve as a coherent local carrier for downstream computation.
+The continuous-wave maps use a fixed-step fourth-order Runge--Kutta solver
+with a 0.2~ps step and an 18~ns trajectory, starting from zero field and a
+carrier number at threshold. Spontaneous-emission noise is omitted. The
+metrics are evaluated over the final 0.6~ns. The empirical mask requires
+$\Delta I/\bar I\leq0.10$ and $\Delta\phi\leq0.10$~rad. It identifies
+low-variation operation under these settings, not the exact mathematical
+boundary of existence or stability of a locked solution.

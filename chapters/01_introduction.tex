@@ -31,14 +31,22 @@ For distributed coherent photonic computing, the desired use of injection lockin
 
 \begin{figure}[t]
     \centering
-    \includegraphics[width=0.78\textwidth]{fig1d_coherent_setup_clean.png}
-    \caption{Proposed coherent optical processing setup enabled by optical injection locking. A remotely modulated signal is transmitted over fiber while a local injected laser recovers a coherent carrier reference for remodulation, interference, and balanced detection.}
+    \includegraphics[width=\linewidth,height=.66\textheight,keepaspectratio]{Figure1_v2.png}
+    \caption{From optical interconnects to distributed coherent processing. (a) Conversion boundaries in conventional digital processing. (b) Incoherent optical processing. (c) Injection locking and carrier recovery. (d) Local remodulation and interference with the original remote signal. (e) Extension to time-multiplexed matrix--vector operations.}
     \label{fig:proposed_architecture}
 \end{figure}
 
 The key design question is therefore not only whether locking occurs, but whether the locked local laser is useful as a coherent and modulation-isolated carrier for computation. Stronger injection generally broadens the locking range and improves detuning tolerance. However, stronger injection can also increase the transfer of remote modulation into the injected laser output, especially near relaxation-oscillation features in semiconductor laser dynamics. Weaker injection can produce a cleaner local carrier with less residual modulation, but the locking range becomes narrower. This trade-off motivates the theoretical and simulation-based work in this dissertation.
 
 \section{Scope of This Dissertation}
+
+The carrier-recovery and computation studies focus on short-reach fiber
+links, such as links between processors in a data center. Injection locking
+aligns the local laser to the incoming carrier but does not remove
+differential path-phase drift or polarization changes. Those effects
+motivate active stabilization at the receiver. The real-valued simulations
+below illustrate one quadrature of coherent multiplication rather than a
+full experimental demonstration of complex-valued matrix multiplication.
 
 This dissertation develops a theoretical framework for distributed coherent optical computing based on injection-locked photonic networks. The first part of the work formulates the rate-equation model used to describe semiconductor laser injection locking. The model captures the evolution of the injected laser field and carrier population, including amplitude-phase coupling through the linewidth enhancement factor. Using this framework, the locking region is mapped as a function of injection ratio, frequency detuning, and laser parameters.
 

@@ -7,7 +7,7 @@ The simulation part of this work asks a system-level question: under what operat
 \begin{figure}[t]
     \centering
     \includegraphics[width=\textwidth]{fig2_full.png}
-    \caption{Simulation overview and carrier-level locking-region maps. The rate-equation model is swept over injection ratio and frequency detuning to determine where the injected laser reaches stable intensity and phase behavior. These maps establish the operating window used for later modulation-transfer and computation-level simulations.}
+    \caption{Continuous-wave locking maps. (a) Rate-equation sweep over injection ratio and detuning. (b) Relative intensity swing for $\alpha=0$ and 5; red contours mark $\Delta I/\bar I\leq0.10$. (c) Empirical locking mask requiring both low intensity swing and $\Delta\phi\leq0.10$~rad.}
     \label{fig:simulation_locking_overview}
 \end{figure}
 
@@ -15,36 +15,51 @@ Figure~\ref{fig:simulation_locking_overview} summarizes the first stage of this 
 
 \section{Threshold-Dependent Locking Behavior}
 
-The supplementary simulations show that the locking map also depends on the operating threshold used in the rate-equation model. This matters when the simulation is compared with the fiber experiment, because the injected laser output power fixes the appropriate threshold normalization. In the experimental comparison used in this thesis, the injected laser output of 0~dBm is represented by a threshold value of 1.944. The simulation comparison therefore uses $\alpha=2$ and threshold 1.944. Under these parameters, a simulated injection ratio of -40~dB gives the closest qualitative comparison to the -15~dB fiber experiment.
+The supplementary simulations compare normalized pump biases of $1.15$ and approximately $1.94$ times threshold, not two different thresholds. The latter represents the 0~dBm injected-laser operating point used for the fiber comparison, where $\alpha=2$ and an effective simulated injection ratio of $-40$~dB are used to reproduce the main features of the $-15$~dB external-injection measurement.
 
 \begin{figure}[t]
     \centering
-    \includegraphics[width=\textwidth]{combined_2D_locking_regions_115.png}
-    \caption{Supplementary two-dimensional locking-region map for threshold 1.15. The red locking boundary is obtained from the empirical phase and intensity stability criteria, $\Delta I/\bar{I}\leq0.10$ and $\Delta\phi\leq0.10$ rad, and is overlaid on the relative intensity swing map for different linewidth enhancement factors.}
+    \includegraphics[width=\linewidth,height=.65\textheight,keepaspectratio]{combined_2D_locking_regions_115.png}
+    \caption{Locking maps at $1.15$ times threshold for $\alpha=0$--5. The upper panels show relative intensity swing with the empirical locking contour; the lower panels show the binary mask requiring both low intensity swing and low phase excursion.}
     \label{fig:threshold_115_locking_region}
 \end{figure}
 
 \begin{figure}[t]
     \centering
-    \includegraphics[width=\textwidth]{combined_2D_locking_regions_194.png}
-    \caption{Supplementary two-dimensional locking-region map for threshold 1.944. Compared with Fig.~\ref{fig:threshold_115_locking_region}, the phase- and intensity-defined locking boundary shifts across $\alpha$, confirming that the injected-laser operating condition changes the available stable operating region.}
+    \includegraphics[width=\linewidth,height=.65\textheight,keepaspectratio]{combined_2D_locking_regions_194.png}
+    \caption{Intensity-swing maps and binary locking masks at approximately $1.94$ times threshold. Comparing with Fig.~\ref{fig:threshold_115_locking_region} isolates how the pump operating point changes the extent and shape of the low-variation region.}
     \label{fig:threshold_194_locking_region}
 \end{figure}
 
-Figures~\ref{fig:threshold_115_locking_region} and~\ref{fig:threshold_194_locking_region} illustrate why threshold must be treated as an experimental matching parameter rather than a purely numerical detail. The supplementary analysis defines a conservative practical locking window by requiring both low relative intensity swing and small residual phase excursion. Changing the threshold or pump-normalized operating point alters both the residual intensity response and the phase-stable detuning range over which the field behaves as a clean locked carrier. The threshold 1.944 case is therefore used in the experimental comparison because it corresponds to the 0~dBm injected-laser operating condition used in the fiber measurements.
+Figures~\ref{fig:threshold_115_locking_region} and~\ref{fig:threshold_194_locking_region} show that the locking contour depends on both $\alpha$ and normalized pump bias. Asymmetry and local changes in boundary shape become visible at larger $\alpha$. A locking map obtained near threshold should therefore not be used directly to select the detuning margin at a different pump bias.
 
 \section{Frequency-Dependent Modulation Transfer}
 
 After the carrier-level locking region is known, the next issue is whether modulation on the remote source leaks through the injection-locked laser. This is tested by driving the remote injection field with controlled amplitude modulation and phase modulation. The resulting injected-laser field is decomposed into amplitude and phase response channels. This produces four transfer functions: amplitude-to-amplitude, amplitude-to-phase, phase-to-amplitude, and phase-to-phase.
 
+For a drive at $\Omega=2\pi f_{\mathrm{mod}}$, the input field is
+$E_{\mathrm{inj}}=A_m e^{i\theta_m}$. In an AM run, $A_m=E_0+\Delta E\sin\Omega t$
+and $\theta_m$ is constant; in a PM run, $A_m=E_0$ and
+$\theta_m=\phi_0+\Delta\phi\sin\Omega t$. A single-frequency Fourier
+projection of the steady-state field amplitude and unwrapped phase
+gives their fundamental amplitudes. Dividing each by the corresponding
+drive amplitude ($\Delta E$ for AM or $\Delta\phi$ for PM) gives the
+respective transfer magnitude, reported as $20\log_{10}|H|$. At large
+depth this is a fundamental response, not a measure of harmonic distortion.
+
 \begin{figure}[t]
     \centering
     \includegraphics[width=\textwidth]{fig3_full.png}
-    \caption{Frequency-dependent modulation-transfer analysis under injection locking. Amplitude and phase modulation on the remote laser are applied to the rate-equation model, and the corresponding amplitude and phase responses of the injected laser are extracted.}
+    \caption{Injection-ratio sweep at zero detuning and 0.1\% normalized AM or PM drive depth. (a) Simulation arrangement. AM-to-AM maps and channel cuts for $\alpha=0$ (b,c) and $\alpha=5$ (d,e). (f) Extracted relaxation-oscillation peak versus injection ratio.}
     \label{fig:simulation_transfer_functions}
 \end{figure}
 
 Figure~\ref{fig:simulation_transfer_functions} shows that the locked laser does not behave as an ideal static filter. Its response depends on modulation frequency, detuning, injection ratio, and the internal relaxation dynamics of the semiconductor laser. Near relaxation-oscillation frequencies, modulation transfer can be enhanced, and amplitude-phase mixing becomes more visible. This behavior is important for coherent computing because any residual modulation on the recovered carrier can interfere with the intended local data modulation.
+
+As injection increases from $-60$ to $-20$~dB, the AM-to-AM relaxation
+peak moves from approximately 2.0 to 2.2~GHz for $\alpha=0$ but reaches
+roughly 5~GHz for $\alpha=5$. Cross-channel transfer is negligible
+in the zero-detuning $\alpha=0$ sweep but must be considered for $\alpha=5$.
 
 \section{Injection Ratio and Detuning Trade-Offs}
 
@@ -53,7 +68,7 @@ The simulations also show that injection ratio creates a direct trade-off. Stron
 \begin{figure}[t]
     \centering
     \includegraphics[width=\textwidth]{fig4_full.png}
-    \caption{Injection-ratio and detuning dependence of the modulation-transfer response. The results show the trade-off between wider locking margin at stronger injection and reduced residual modulation transfer at weaker injection.}
+    \caption{Detuning-resolved transfer for 25\% AM or PM depth. (a) Simulation arrangement. (b,c) Injection ratio $-20$~dB for $\alpha=0$ and 5. (d,e) Corresponding results at $-50$~dB, with a zoomed detuning axis and full-range insets. Red dashed lines mark the empirical continuous-wave locking limits for comparison, not limits recalculated under modulation.}
     \label{fig:simulation_injection_tradeoff}
 \end{figure}
 
@@ -66,11 +81,18 @@ The theory paper further examines how modulation depth changes the injection-loc
 \begin{figure}[t]
     \centering
     \includegraphics[width=\textwidth]{fig5_full.png}
-    \caption{Modulation-depth dependence of the injection-locked response. Larger modulation depths can produce waveform distortion, amplitude-phase mixing, and nonlinear spectral features, especially near relaxation-oscillation-enhanced regions.}
+    \caption{Modulation-depth sweep at $-50$~dB and zero detuning. (a,b) Fundamental transfer spectra for $\alpha=0$ and 5, respectively. (c,d) Phase response to PM at 2~GHz, for $\alpha=0$ and 5. (e) Corresponding PM-to-AM waveform for $\alpha=5$.}
     \label{fig:simulation_modulation_depth}
 \end{figure}
 
 Figure~\ref{fig:simulation_modulation_depth} supports the same design principle from another angle. Even when a laser is nominally locked, the modulation format and modulation depth determine whether the local carrier remains clean enough for coherent processing. Avoiding operating points that excite strong relaxation-oscillation response or nonlinear mixing is therefore part of the system design, not merely a detail of the laser model.
+
+Across the 1--100\% sweep, AM-to-AM transfer is comparatively insensitive
+to depth, whereas PM-to-PM fundamental transfer decreases at larger depth.
+For $\alpha=5$ near the 2~GHz relaxation feature, deep PM (notably around
+80\%) distorts the response and enhances the component at twice the drive
+frequency. This is a localized effect, rather than a broadband breakdown
+of sideband suppression.
 
 \begin{figure}[t]
     \centering
@@ -88,11 +110,44 @@ The final simulation connects the laser dynamics to the computational output. A 
 \begin{figure}[t]
     \centering
     \includegraphics[width=\textwidth]{fig6_full.png}
-    \caption{End-to-end distributed coherent processing simulation. Symbol sequences are applied to the remote and local paths, the optical fields are interfered, and the balanced-detector output is integrated to form a running dot-product estimate.}
+    \caption{Simulated coherent multiply-and-accumulate operation. (a) Optical paths and initial settling after continuous-wave injection. (b) Active remote and locally remodulated waveforms for $-30$, $-40$, and $-50$~dB. (c) Balanced-detector multiplication error and running accumulation. (d,e) Comparison with the ideal filtered-waveform result and error distributions over 1000 pairs of 1024 encoded symbols.}
     \label{fig:simulation_mac}
 \end{figure}
 
 Figure~\ref{fig:simulation_mac} shows how the carrier-level and modulation-transfer results appear at the computation level. When the injection ratio is reduced while locking is still maintained, the injected laser output more closely resembles an ideal clean local carrier. The balanced-detector output and temporal accumulation then approach the ideal no-injection baseline more closely. This result confirms that lower injection ratio can improve computational fidelity by suppressing residual remote modulation, provided that the available locking range remains sufficient for the system.
+
+Each real input symbol is encoded as $(a,-a)$, with a $\pi$ phase shift
+for the negative symbol. The 5~Gbaud data stream thus becomes a 10~Gbaud
+encoded stream. The drives are zero-order held and filtered at 20~GHz;
+active modulation begins after a 20~ns settling interval. Pairing
+removes the signed data's DC component, but instantaneous optical power
+can still vary. Opposite-polarity symbols partially cancel multiplication
+errors in the integrated result.
+
+The full complex injected field, including residual remote sidebands,
+is retained when applying the local weights. In the calibrated detection
+quadrature, the sampled balanced signal is proportional to
+$2\operatorname{Re}\{x_j[E_{\mathrm{local},j}^{(\mathrm{mod})}]^*\}$.
+The ideal reference uses the same filtered waveforms and assumes perfectly
+coherent carriers without residual injection modulation. This comparison
+isolates injection-locking errors, not errors relative to unfiltered digital
+symbols or noise-limited performance. The influence of $\alpha$ is
+operating-point dependent: increasing it can slightly reduce the error
+at weak injection, but increases error in the $-30$~dB case.
+
+\begin{figure}[p]
+    \centering
+    \includegraphics[width=\linewidth,height=.66\textheight,keepaspectratio]{review_length_metrics_1000.pdf}
+    \caption{Accumulation accuracy versus encoded sequence length for 1000 input pairs. Rows show RMSE, normalized RMSE, and Pearson correlation; columns show injection ratios of $-50$, $-40$, and $-30$~dB. Solid and dashed curves compare zero and 30\% modeled facet power reflection. Axis scales vary between panels.}
+    \label{fig:simulation_length_metrics}
+\end{figure}
+
+Figure~\ref{fig:simulation_length_metrics} separates absolute error from
+error normalized by the ideal-output RMS at each length. Absolute error
+grows as more symbols are accumulated, while the normalized error and
+correlation stabilize comparatively quickly. The largest errors occur at
+strong injection and large $\alpha$; the modeled facet reflection has
+little effect for the tested parameters.
 
 \section{Summary of Simulation Design Guidelines}
 
