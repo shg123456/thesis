@@ -49,7 +49,16 @@ Figure~\ref{fig:chip_layout_and_micrograph} compares the photonic layout with th
     \label{fig:chip_layout_and_micrograph}
 \end{figure}
 
-The off-chip electro-optic modulator applied sinusoidal amplitude modulation at 10~kHz, while the on-chip phase modulator was driven by a 1~kHz square wave. The voltages at both output ports were recorded and subtracted to isolate the differential interference response. Figure~\ref{fig:chip_interference_comparison} compares these measurements with a two-port interference model whose modulation and detector parameters were calibrated from the recorded traces.
+Figure~\ref{fig:chip_interference_setup} shows the hybrid fiber--chip setup. An off-chip electro-optic modulator applies 10~kHz sinusoidal amplitude modulation to the source laser. A portion of that signal is routed through a variable optical attenuator and a circulator to the injected laser. The injected-laser output returns to the chip through a fiber stretcher. The low-frequency (LF) coupler provides two photodetector signals to a PID controller, which drives the stretcher to stabilize the relative optical phase. A 1~kHz square wave drives the on-chip phase shifter in the injected arm before the two fields are recombined at the high-frequency (HF) coupler.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\linewidth]{chip_interference_10khz_1khz_setup.png}
+    \caption[Hybrid fiber--chip interference setup]{Hybrid fiber--chip interference setup with 10~kHz sinusoidal amplitude modulation at the off-chip EOM and 1~kHz square-wave phase modulation at the on-chip phase shifter (PS). The LF coupler feeds the PID phase-stabilization loop via PD1 and PD2. The HF coupler provides the interference readout; one fast-detector connection is shown schematically.}
+    \label{fig:chip_interference_setup}
+\end{figure}
+
+The voltages at both HF output ports were recorded and subtracted to isolate the differential interference response. Figure~\ref{fig:chip_interference_comparison} compares these measurements with a two-port interference model whose modulation and detector parameters were calibrated from the recorded traces.
 
 \begin{figure}[p]
     \centering
