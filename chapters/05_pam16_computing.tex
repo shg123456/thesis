@@ -10,9 +10,9 @@ Holding the relative phase near the maximum of this cross term makes the differe
 \begin{figure}[htbp]
     \centering
     \textbf{(a)}\par\smallskip
-    \includegraphics[width=\linewidth,height=.28\textheight,keepaspectratio]{images/pam16/onchip-setup-numbered.pdf}\par\medskip
+    \includegraphics[width=\linewidth]{images/pam16/onchip-setup-numbered.pdf}\par\medskip
     \textbf{(b)}\par\smallskip
-    \includegraphics[width=\linewidth,height=.34\textheight,keepaspectratio]{images/pam16/distributed-setup-original.pdf}
+    \includegraphics[width=\linewidth]{images/pam16/distributed-setup-original.pdf}
     \caption[Second-chip implementation and distributed architecture]{\textbf{(a)} Numbered laboratory setup and micrograph of photonic chip (5). The labels denote (1) source laser, (2) off-chip EOM, (3) circulator, (4) injected laser, (5) photonic chip, (6) on-chip thermal phase shifter driven by LF differential PID feedback, (7) on-chip PN-junction MZM for amplitude modulation, and (8) on-chip thermal phase shifter for maximizing the HF multiplication cross term. \textbf{(b)} Original distributed architecture and local-node optical and feedback paths. The distributed complex-valued architecture is prospective; the chip experiment uses real PAM16 inputs.}
     \label{fig:pam16_installation}
 \end{figure}
@@ -55,11 +55,11 @@ The measurements used CH1-only, CH2-only, and simultaneous Both modulation. In e
 
 Group~0 used a fixed input pair and ten independently triggered acquisitions per condition. Aligned periods were averaged within each record and then across ten records. The 100 additional random input pairs used one acquired record per modulation condition and pair. Periodic repeats within a record were used for alignment and period averaging and are not counted as independent acquisitions.
 
-\begin{figure}[htbp]
+\begin{figure}[p]
     \centering
-    \includegraphics[width=.76\linewidth,height=.20\textheight,keepaspectratio]{images/pam16/ch1.pdf}\par
-    \includegraphics[width=.76\linewidth,height=.20\textheight,keepaspectratio]{images/pam16/ch2.pdf}\par
-    \includegraphics[width=.76\linewidth,height=.20\textheight,keepaspectratio]{images/pam16/both.pdf}
+    \includegraphics[width=.79\linewidth]{images/pam16/ch1.pdf}\par\smallskip
+    \includegraphics[width=.79\linewidth]{images/pam16/ch2.pdf}\par\smallskip
+    \includegraphics[width=.79\linewidth]{images/pam16/both.pdf}
     \caption[Fixed-pair coherent waveforms]{Group~0 ten-acquisition mean traces under CH1-only, CH2-only, and simultaneous Both modulation, from top to bottom. Panels show the 6.4~$\mu$s analysis window and a view of the first fifty valid symbols. Dashed traces indicate offset-inclusive ideal references.}
     \label{fig:pam16_fixed_traces}
 \end{figure}
@@ -76,7 +76,7 @@ The ideal ranges are 0.973537841 for multiplication and 9.875004659 for MAC. The
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=\linewidth,height=.65\textheight,keepaspectratio]{images/pam16/random100-fit.pdf}
+    \includegraphics[width=\linewidth]{images/pam16/thesis-random100-fit.pdf}
     \caption[Random PAM16 multiplication and MAC]{Multiplication (left) and full 590-symbol MAC (right) for 100 random pairs measured once per modulation condition and pair. Dashed lines are separate affine fits. The insets show per-point residuals relative to fitted values, which are distinct from the range-normalized NRMSE.}
     \label{fig:pam16_random}
 \end{figure}
@@ -85,8 +85,7 @@ The multiplication regression from the 100-pair dataset was also applied to Grou
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=.86\linewidth,height=.30\textheight,keepaspectratio]{images/pam16/set0-ideal-error.pdf}\par\smallskip
-    \includegraphics[width=.86\linewidth,height=.30\textheight,keepaspectratio]{images/pam16/set0-error.pdf}
+    \includegraphics[width=\linewidth]{images/pam16/thesis-set0-errors.pdf}
     \caption[Group 0 symbol and cumulative errors]{Group~0 errors for the same ten-acquisition mean output against the ideal products (top) and the fixed multiplication regression from the 100-pair experiment (bottom). Cumulative percentages are signed deviations relative to the running reference sum.}
     \label{fig:pam16_temporal}
 \end{figure}
