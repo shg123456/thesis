@@ -19,7 +19,17 @@ The dominant peak was refined by quadratic interpolation in logarithmic power. A
     \label{fig:wa_edges}
 \end{figure}
 
-Figures~\ref{fig:wa_spectra} and~\ref{fig:wa_edges} show that the full inferred width increases from 374.2~MHz at $-25$~dB to 972.9~MHz at $-15$~dB. The corresponding edge pairs are $(-172.4,+201.8)$ and $(-482.5,+490.4)$~MHz. Over the measured range the difference between the two edge regressions gives $W_{\mathrm{fit}}(x)=(5164.49\,10^{x/20}+79.11)$~MHz, where $x$ is the nominal injection ratio in dB. The intercept is not extrapolated to zero injection.
+Figures~\ref{fig:wa_spectra} and~\ref{fig:wa_edges} show that the inferred
+locking width grows from 374.2 to 972.9~MHz across the measured range.
+At $-25$~dB, the detuning extends from $-172.4$ to $+201.8$~MHz.
+At $-15$~dB, it extends from $-482.5$ to $+490.4$~MHz.
+
+Subtracting the two edge fits gives the empirical locking width
+\[
+    W_{\mathrm{fit}}(x) = \bigl(5164.49\,10^{x/20}+79.11\bigr)\,\mathrm{MHz},
+\]
+where $x$ is the nominal injection ratio in dB. The fit is used only over
+the measured range; its intercept is not extrapolated to zero injection.
 
 For the comparison with the $\alpha=2$ rate-equation model, the simulated locking mask requires both $\Delta I/\bar I\leq0.10$ and $\Delta\phi\leq0.10$~rad. The connected region containing zero detuning supplies the model boundary. A single horizontal shift fitted to the 22 measured edges, with no detuning translation, gives $x_{\mathrm{model}}=x_{\mathrm{nominal}}-25.3570$~dB and a joint boundary RMSE of 22.41~MHz. The background in Fig.~\ref{fig:wa_model} classifies the model's calculated phase and intensity behavior; only the overlaid triangles come from the optical spectra.
 
