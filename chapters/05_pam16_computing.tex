@@ -1,23 +1,34 @@
-\section{Coherent PAM16 Computing on the Second Chip}
+\section{Second Chip: PAM16 Multiplication and Accumulation}
 \label{sec:pam16_chip}
 
-The first chip experiment used a 1~kHz square-wave phase drive to test differential interference. The second chip instead uses an on-chip PN-junction Mach--Zehnder modulator (MZM) to encode one PAM16 operand in field amplitude, with the other operand encoded by an off-chip electro-optic modulator (EOM). At an ideal balanced coupler,
-\begin{equation}
- P_+-P_-=2\operatorname{Re}(E_1E_2^*).
-\end{equation}
-Holding the relative phase near the maximum of this cross term makes the differential signal proportional to the product of the two real field amplitudes. This is the photoelectric multiplication principle used by Hamerly et al.~\cite{hamerly2019large} and in the coherent photonic matrix processor of Zhu et al.~\cite{zhu2024matrix}. The measured products are subsequently summed numerically; the experiment does not implement a separate optical accumulator.
+The second chip tests the multiplication principle simulated in
+Fig.~\ref{fig:simulation_mac}. Instead of switching the injected field's
+phase, we modulated the amplitudes of both fields independently. The
+off-chip EOM encoded the first operand on the source field, and an
+on-chip PN-junction Mach--Zehnder modulator (MZM) encoded the second
+on the injection-locked field. Both drives used sixteen-level pulse
+amplitude modulation (PAM16). We measured the products by balanced
+detection and accumulated them numerically to obtain multiply--accumulate
+(MAC) results. The experiment tests the readout principle with real,
+offset-inclusive inputs rather than reproducing the antipodal sequences
+or the injection-ratio sweep of Chapter~3.
 
 \begin{figure}[htbp]
     \centering
-    \textbf{(a)}\par\smallskip
-    \includegraphics[width=\linewidth]{images/pam16/onchip-setup-numbered.pdf}\par\medskip
-    \textbf{(b)}\par\smallskip
-    \includegraphics[width=\linewidth]{images/pam16/distributed-setup-original.pdf}
-    \caption[Second-chip implementation and distributed architecture]{\textbf{(a)} Numbered laboratory setup and micrograph of photonic chip (5). The labels denote (1) source laser, (2) off-chip EOM, (3) circulator, (4) injected laser, (5) photonic chip, (6) on-chip thermal phase shifter driven by LF differential PID feedback, (7) on-chip PN-junction MZM for amplitude modulation, and (8) on-chip thermal phase shifter for maximizing the HF multiplication cross term. \textbf{(b)} Original distributed architecture and local-node optical and feedback paths. The distributed complex-valued architecture is prospective; the chip experiment uses real PAM16 inputs.}
+    \includegraphics[width=\linewidth]{images/pam16/onchip-setup-numbered.pdf}
+    \caption[Second-chip implementation]{Laboratory setup and micrograph of the second chip: (1) source laser, (2) off-chip EOM, (3) circulator, (4) injected laser, (5) photonic chip, (6) thermal phase shifter for LF feedback, (7) PN-junction MZM, and (8) thermal phase shifter for HF readout. Devices 6--8 are on chip (5).}
     \label{fig:pam16_installation}
 \end{figure}
 
-Figures~\ref{fig:pam16_installation} and~\ref{fig:pam16_setup} distinguish the physical installation from the detailed signal path. One portion of the source field is retained for interference; another is sent through the attenuator and circulator to injection-lock the second laser. Its output returns to the chip and is modulated by the PN-junction MZM. The low-frequency (LF) outputs serve the phase-stabilization path, while the high-frequency (HF) complementary outputs feed balanced photodetection.
+The two thermal phase shifters in Fig.~\ref{fig:pam16_installation}
+serve different purposes. The LF differential PID loop drives phase
+shifter~6 to stabilize the interference bias. Phase shifter~8 sets the
+HF phase near the maximum of the cross term in
+Eq.~\eqref{eq:chip_differential_power}. At this bias the balanced
+photodetector (BPD) output is proportional to the product of the two
+field amplitudes. The synchronized arbitrary waveform generator (AWG)
+channels drive the two modulators so that corresponding symbols overlap
+at the HF coupler (Fig.~\ref{fig:pam16_setup}).
 
 \begin{figure}[htbp]
     \centering
@@ -55,7 +66,12 @@ The measurements used CH1-only, CH2-only, and simultaneous Both modulation. In e
 
 Group~0 used a fixed input pair and ten independently triggered acquisitions per condition. Aligned periods were averaged within each record and then across ten records. The 100 additional random input pairs used one acquired record per modulation condition and pair. Periodic repeats within a record were used for alignment and period averaging and are not counted as independent acquisitions.
 
-\begin{figure}[p]
+Figure~\ref{fig:pam16_fixed_traces} compares the two single-channel
+responses with the simultaneous drive for the same Group~0 pair.
+The first two traces use the individual PAM16 levels as references;
+the third uses their symbol-by-symbol product.
+
+\begin{figure}[!htbp]
     \centering
     \includegraphics[width=.79\linewidth]{images/pam16/ch1.pdf}\par\smallskip
     \includegraphics[width=.79\linewidth]{images/pam16/ch2.pdf}\par\smallskip
@@ -64,7 +80,11 @@ Group~0 used a fixed input pair and ten independently triggered acquisitions per
     \label{fig:pam16_fixed_traces}
 \end{figure}
 
+\clearpage
 \subsection{Random-Vector Products, MACs, and Cumulative Error}
+
+Figure~\ref{fig:pam16_random} compares two levels of readout: one point
+per symbol for multiplication and one point per input pair for MAC.
 
 For pair $g$, the ideal product is $p_{g,i}=u_{g,i}v_{g,i}$ and the measured product is $z_{g,i}$. The corresponding MACs are $P_g=\sum_{i=1}^{590}p_{g,i}$ and $Z_g=\sum_{i=1}^{590}z_{g,i}$. Separate affine regressions were fitted to the 59,000 symbol products and 100 full-sequence MACs. For ideal values $x_j$ and measured outputs $y_j$, the reported error metric is
 \begin{equation}
@@ -82,6 +102,10 @@ The ideal ranges are 0.973537841 for multiplication and 9.875004659 for MAC. The
 \end{figure}
 
 The multiplication regression from the 100-pair dataset was also applied to Group~0 without refitting. Against its ideal sequence, Group~0 gives 4.773\% NRMSE and a final signed cumulative error of $+0.861$\%; against the fixed multiplication regression, it gives 3.418\% and $+0.122$\%. The cumulative quantity divides the running residual sum by the running reference sum, so opposite signs can cancel. It is neither the MAC regression residual nor the MAC NRMSE. The spectral and electrical datasets characterize different aspects of the platform and do not establish a dependence of multiplication error on injection ratio.
+
+Figure~\ref{fig:pam16_temporal} illustrates why the distinction matters:
+the accumulated deviation can approach zero even when individual
+symbol errors remain appreciable.
 
 \begin{figure}[htbp]
     \centering

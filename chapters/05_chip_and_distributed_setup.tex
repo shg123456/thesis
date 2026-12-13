@@ -1,63 +1,87 @@
 \chapter{Chip-Scale Coherent Detection and Photonic Computing}
 \label{ch:chip_detection}
 
-Chapter~\ref{ch:oil_validation} characterized the injected laser through
-its optical spectrum and RF response. Here we interfere its output with
-a retained portion of the source field on a photonic chip. The first
-chip tests phase stabilization and differential detection with known
-modulation waveforms. The second chip uses an integrated PN-junction
-modulator to encode one of two PAM16 operands for coherent multiplication.
+Chapter~\ref{ch:oil_validation} established that the injected laser can
+follow the source carrier. We now test coherent detection by independently
+modulating the source and injected-laser fields and interfering them on
+a photonic chip.
 
-\section{Motivation for Chip-Scale Integration}
+\section{Principle and Setup of Chip-Scale Coherent Detection}
 
-Injection locking provides a common carrier reference, but the relative
-phase at the detector also depends on the optical paths between the
-lasers and the combiner. Integrating the couplers, phase shifters, and
-waveguides shortens the separate optical paths. The experiments retain
-external lasers and fiber connections, so active control of the
-interference phase remains necessary.
+An off-chip electro-optic modulator (EOM) applies amplitude modulation
+(AM) to the source field. On the chip, a splitter retains part of this
+field for interference and directs another part through an attenuator
+and a circulator to injection-lock the second laser. The locked output
+returns to the chip, where a second modulator applies an independent
+signal. The first chip uses phase modulation (PM) in this arm; the
+second uses AM.
 
-\begin{figure}[t]
-    \centering
-    \includegraphics[width=0.92\textwidth]{onchip_devices_layout.png}
-    \caption{Conceptual chip-scale implementation of the injection-locking and coherent-processing node. The chip-level layout is intended to replace the fiber components used in the validation experiment with integrated optical routing, modulation, interference, and detection.}
-    \label{fig:onchip_setup_concept}
-\end{figure}
+The two fields meet at a balanced coupler. Let $A_s(t)$ and $A_i(t)$
+denote their field amplitudes, and let $\Delta\phi(t)$ include the
+relative path phase and the fixed phase convention of the coupler.
+For matched optical modes, the difference between the complementary
+output powers is
+\begin{equation}
+    P_+(t)-P_-(t)=2A_s(t)A_i(t)\cos\!\bigl[\Delta\phi(t)\bigr].
+    \label{eq:chip_differential_power}
+\end{equation}
+Subtraction cancels the individual arm powers and retains the
+interference term. This term is sensitive to small phase changes near
+quadrature, whereas at a phase that maximizes the cross term it reads
+out the product of the field amplitudes
+\cite{hamerly2019large,zhu2024matrix}.
 
-Figure~\ref{fig:onchip_setup_concept} shows the planned chip-scale direction. In this implementation, the injected laser, optical routing, modulation stage, interferometric combiner, and detection path are treated as parts of one integrated coherent processing node. The goal is not only to shrink the experiment, but also to make the relative phase and polarization state more stable than in a long fiber setup.
+The first requirement is therefore a stable phase bias. Injection
+locking provides a common carrier frequency, but changes in the optical
+path lengths after injection can still shift the interference phase.
+Both chips use a low-frequency (LF) interference path to monitor this
+drift and a separate high-frequency (HF) path to read out the applied
+modulation.
 
-\section{Distributed Coherent Processing Concept}
+\section{PID Phase Stabilization on the First Chip}
 
-The long-term system target is a distributed architecture in which a remote optical signal carries data to one or more local processing nodes. Each node recovers coherence through optical injection locking, remodulates a local carrier, and performs interference-based computation with the retained remote signal. This approach avoids transmitting a separate high-power local oscillator to every processing node while preserving the phase reference needed for coherent detection.
+We first disabled both modulation drives so that changes in the LF
+interference signal could be observed without a data waveform. Two
+photodetectors monitored the complementary LF outputs. Their voltage
+difference, $D(t)=V_{\mathrm{LF1}}(t)-V_{\mathrm{LF2}}(t)$, provides
+a signed indication of phase drift near the balanced operating point.
+The controller compares this difference with its setpoint to form
+the error $e(t)=D_{\mathrm{set}}-D(t)$.
 
-\begin{figure}[p]
-    \centering
-    \includegraphics[width=0.78\textwidth]{distributed_matrix.png}
-    \vspace{0.5em}
+A proportional--integral--derivative (PID) controller converts this
+error into a correction signal. In the ideal continuous-time description,
+\begin{equation}
+    u(t)=K_P e(t)+K_I\int_0^t e(\tau)\,d\tau
+         +K_D\frac{de(t)}{dt}.
+\end{equation}
+The proportional term responds to the present imbalance, the integral
+term corrects persistent offsets, and the derivative term responds to
+the rate of change of the error. In the first-chip setup, the feedback
+signal drives a fiber stretcher in the injected-laser return path
+(Fig.~\ref{fig:chip_interference_setup}). Changing the optical path
+length compensates for phase drift at the LF coupler.
 
-    \includegraphics[width=0.78\textwidth]{distributed_local_matrix.png}
-    \caption{Distributed and local-node matrix-processing concepts. The upper layout shows how one source laser can be modulated with global data and distributed through long fiber to multiple data-center or processing-node locations, where each node uses injection locking to recover a coherent local carrier. The lower layout expands one local node: a single injected laser is locked to the received source, its output is split into multiple branches, and each branch is modulated differently before interfering with the retained source signal to form dot-product outputs.}
-    \label{fig:distributed_matrix}
-\end{figure}
+\clearpage
+Figure~\ref{fig:chip_lf_pid_comparison} compares the two LF ports with
+the loop open and closed.
 
-Figure~\ref{fig:distributed_matrix} separates the proposed architecture into two scaling levels. At the network level, the same source laser can be injected into multiple remote processing sites, allowing separate data-center nodes to share a coherent optical reference without distributing a high-power local oscillator to every receiver. At the local-node level, one injection-locked laser can provide the coherent carrier for several local modulation branches. The split local carrier is independently modulated by different weights or local data streams, then interfered with the retained source signal so that each branch produces an optical dot-product term.
-
-\section{Chip-Scale Interference Experiment}
-
-\subsection{Phase Stabilization Without Data Modulation}
-
-Before applying data modulation, the two optical fields were interfered at the low-frequency (LF) coupler and the complementary photodetector outputs were recorded with phase feedback disabled and enabled. Their difference is sensitive to relative optical phase: when phase drifts, the interference term redistributes power between the two ports. A proportional--integral--derivative (PID) controller uses the LF differential signal as its error input and adjusts the fiber stretcher in the first-chip setup (Fig.~\ref{fig:chip_interference_setup}) to hold the interferometer near the selected operating point.
-
-\begin{figure}[htbp]
+\begin{figure}[!hbp]
     \centering
     \includegraphics[width=\linewidth,height=.65\textheight,keepaspectratio]{lf_ports_pid_off_on.pdf}
     \caption[Unmodulated LF interference with PID off and on]{Complementary LF port voltages without applied data modulation. Top: measured traces with PID off. Bottom: illustration derived from the PID-on measurements, with common-mode deviations and differential excursions scaled by 0.55 and 0.35, respectively. The lower panel is not an unscaled voltage record. The voltage comparison in the text uses the unscaled measured columns.}
     \label{fig:chip_lf_pid_comparison}
 \end{figure}
 
-With feedback off, the complementary voltages drift in opposite directions and exchange which port is brighter during the record, consistent with relative phase drift. With feedback on, the two measured voltages remain closer to balance. Over the approximately 23.18~ms shown in Fig.~\ref{fig:chip_lf_pid_comparison}, the unscaled peak-to-peak differential voltage decreases from 101.6~mV with PID off to 16.6~mV with PID on. This compares the available voltage records; it does not measure absolute phase noise or establish long-term stability.
+With feedback disabled, the two voltages drift in opposite directions
+and the brighter port changes during the acquisition. With feedback
+enabled, the ports remain closer to balance. In the unscaled 23.18~ms
+records, the peak-to-peak differential voltage fell from 101.6~mV
+to 16.6~mV. This reduction indicates better control of the interference
+bias over the acquisition window; it does not establish long-term phase
+stability.
 
-\subsection{Interference With Applied Modulation}
+\clearpage
+\section{First Chip: Source AM and Injected-Laser PM}
 
 Figure~\ref{fig:chip_layout_and_micrograph} compares the photonic layout with the corresponding fabricated chip region used for the interference experiment. The layout shows the intended waveguide routes and electrical contacts; the micrograph shows the realized device geometry.
 
@@ -77,7 +101,12 @@ Figure~\ref{fig:chip_layout_and_micrograph} compares the photonic layout with th
     \label{fig:chip_layout_and_micrograph}
 \end{figure}
 
-Figure~\ref{fig:chip_interference_setup} shows the hybrid fiber--chip setup. An off-chip electro-optic modulator applies 10~kHz sinusoidal amplitude modulation to the source laser. A portion of that signal is routed through a variable optical attenuator and a circulator to the injected laser. The injected-laser output returns to the chip through a fiber stretcher. The low-frequency (LF) coupler provides two photodetector signals to a PID controller, which drives the stretcher to stabilize the relative optical phase. A 1~kHz square wave drives the on-chip phase shifter in the injected arm before the two fields are recombined at the high-frequency (HF) coupler.
+With the LF feedback loop engaged, we drove the source EOM with a
+10~kHz sinusoid and the on-chip phase shifter in the injected arm
+with a 1~kHz square wave (Fig.~\ref{fig:chip_interference_setup}).
+The phase drive acts on the HF branch after the LF tap. This separation
+allows the loop to stabilize the bias without using the intentionally
+applied phase modulation as its error signal.
 
 \begin{figure}[htbp]
     \centering
@@ -86,7 +115,14 @@ Figure~\ref{fig:chip_interference_setup} shows the hybrid fiber--chip setup. An 
     \label{fig:chip_interference_setup}
 \end{figure}
 
-The voltages at both HF output ports were recorded and subtracted to isolate the differential interference response. Figure~\ref{fig:chip_interference_comparison} compares these measurements with a two-port interference model whose modulation and detector parameters were calibrated from the recorded traces.
+We recorded both HF output voltages and subtracted port~2 from port~1.
+In the two-port model, the phase alternates between $\pi/2-\beta$ and
+$\pi/2+\beta$, where $\beta$ is the phase excursion from quadrature.
+Equation~\eqref{eq:chip_differential_power} then predicts opposite signs
+for the two states, with the 10~kHz amplitude envelope superimposed on
+the switching signal. Figure~\ref{fig:chip_interference_comparison}
+compares this prediction with the measured traces. The model uses
+modulation and detector parameters calibrated from those traces.
 
 \begin{figure}[p]
     \centering
@@ -97,4 +133,42 @@ The voltages at both HF output ports were recorded and subtracted to isolate the
 
 Both the measured and simulated differential traces switch at the square-wave rate. Their spectra are dominated by the 1~kHz component and its odd harmonics, while subtraction suppresses the shared 10~kHz component visible in the individual port spectra. The experimental transitions are less abrupt and the plateaus show more variation than in the model. This comparison demonstrates differential interference with on-chip modulation; it does not by itself validate the full distributed injection-locking architecture or quantify dot-product accuracy.
 
+\clearpage
 \input{chapters/05_pam16_computing}
+\clearpage
+
+\section{Proposed Distributed Coherent Processing}
+
+The two-chip experiments tested a single interference unit at a time.
+Figure~\ref{fig:distributed_node_concept} shows how the same principle
+could extend to multiple nodes. A source would broadcast a modulated
+input vector to several receivers. Each receiver would use part of
+the received light to lock its own laser and retain the rest as the
+input to its local interference circuit.
+
+\begin{figure}[!hbp]
+    \centering
+    \includegraphics[width=\linewidth]{images/pam16/distributed-setup-original.pdf}
+    \caption[Proposed distributed coherent processing]{Proposed distribution of a common source signal to multiple processing nodes. The node detail shows the local injection and feedback paths. The network and complex-valued operation are proposed extensions of the real-valued, single-node experiment.}
+    \label{fig:distributed_node_concept}
+\end{figure}
+
+Within a node, the recovered carrier could be split among parallel
+modulators. Each branch would encode a different row of weights and
+interfere with a copy of the same input sequence. Summing the products
+over time would yield one dot product per branch. Testing this extension
+would require measuring whether each node retains sufficient injection
+power after splitting and whether the interference bias and symbol
+timing remain stable across branches.
+
+\section{Summary}
+
+The first chip established phase-sensitive readout: feedback reduced
+the LF port imbalance, and the HF difference followed the applied phase
+switching in the presence of source AM. The second chip used AM in
+both arms to measure PAM16 products. Across 100 input pairs, the
+range-normalized residuals about separate affine fits were 3.066\%
+for multiplication and 4.853\% for numerical accumulation over
+590 symbols. These experiments demonstrate the local operations needed
+for a distributed processor. Parallel operation across nodes remains
+to be tested.
