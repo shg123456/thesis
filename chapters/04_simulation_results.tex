@@ -1,34 +1,34 @@
 \chapter{Experimental Validation of Optical Injection Locking}
 \label{ch:oil_validation}
 
-Can an injected laser follow the source carrier without reproducing the
-modulation carried by the source? The rate-equation simulations in
-Chapter~3 predict that increasing injection strength broadens the locking
-range but can also increase modulation transfer. We test these two
-predictions in a fiber link using optical spectra and radio-frequency
-(RF) measurements.
+This chapter experimentally tests whether optical injection locking can
+recover a source laser's carrier in a fiber link while suppressing
+modulation carried by the source.
 
-\section{Experimental Approach and Model Parameters}
+\section{Experimental Setup and Instrumentation}
 
-The first comparison concerns the locking range. With the source
-unmodulated, we measure how the detuning interval over which the injected
-laser follows the source changes with injection ratio. The second
-comparison concerns the dynamics within and around that interval. We
-measure the RF spectrum without an applied drive, then modulate the
-source and measure how much of that modulation appears at the
-injected-laser output.
+A Santec TSL-570 tunable laser supplied the optical carrier. Tuning its
+wavelength varied the frequency detuning relative to the free-running
+injected laser. For the modulation-transfer measurements, a low-$V_\pi$,
+Z-cut electro-optic intensity modulator (EOM, model LNLVL-IM-Z) imposed
+amplitude modulation on the source field. A variable optical attenuator
+(VOA) controlled the power delivered to the injected laser.
 
-The simulations use the field and carrier equations in
-Eqs.~\eqref{eq:field_rate_equation} and~\eqref{eq:carrier_rate_equation}.
-For the experimental comparison, the injected laser operates near
-0~dBm. Its current--power curve gives a normalized bias of approximately
-1.94 times threshold, and the linewidth enhancement factor is
-$\alpha=2$. Matching this operating point matters because the locking
-boundaries change with bias even at the same injection ratio
-(Figs.~\ref{fig:threshold_115_locking_region}
-and~\ref{fig:threshold_194_locking_region}).
+A three-port optical circulator separated the injection and return
+paths. Light from the source entered port~1 and left port~2 to seed an
+Eblana Photonics EP1550-NLW-B-100 semiconductor laser. This injected
+laser operated at a free-running output power of 0~dBm. Its output
+returned through port~2 and exited port~3 toward the measurement
+instruments.
 
-\section{Locking Range versus Injection Ratio}
+For optical measurements, a Finisar WaveAnalyzer 1500S recorded the
+output spectrum directly. For radio-frequency (RF) measurements, a
+New Focus Model~1544 infrared photoreceiver converted optical intensity
+variations into an electrical signal. A Siglent SVA1075X spectrum and
+vector network analyzer (SVA) measured either the RF spectrum or the
+response to a modulation tone.
+
+\section{WaveAnalyzer Measurements of the Locking Range}
 \label{sec:waveanalyzer}
 
 With the source unmodulated, we swept its wavelength at eleven nominal injection ratios from $-25$ to $-15$~dB in 1~dB steps. At each ratio, the WaveAnalyzer recorded 200 optical spectra of the injected laser (Fig.~\ref{fig:fiber_unmodulated_setup}). We inferred the locking range from the detuning interval over which the dominant optical peak followed the source.
@@ -43,16 +43,14 @@ With the source unmodulated, we swept its wavelength at eleven nominal injection
 \input{chapters/04_waveanalyzer}
 \clearpage
 
-\section{RF Response under Unmodulated and Modulated Injection}
+\section{SVA Measurements and Comparison with Simulation}
 \label{sec:oil_rf}
 
 We selected the nominal $-15$~dB operating point from the optical sweep
 for a closer comparison of the laser dynamics. The fitted shift in
 Section~\ref{sec:waveanalyzer} places this point near $-40$~dB on the
 simulation grid. Figure~\ref{fig:fiber_modulated_setup} shows the
-electrical readout: a photodetector (PD) converts the injected-laser
-output into an RF signal for the spectrum and vector network analyzer
-(SVA).
+photodetector (PD) and SVA readout used for both measurements.
 
 \begin{figure}[!hbp]
     \centering
@@ -61,9 +59,17 @@ output into an RF signal for the spectrum and vector network analyzer
     \label{fig:fiber_modulated_setup}
 \end{figure}
 
+We solved Eqs.~\eqref{eq:field_rate_equation} and~\eqref{eq:carrier_rate_equation}
+with $\alpha=2$ and a pump bias of approximately 1.94 times threshold.
+This bias corresponds to the 0~dBm operating point on the injected
+laser's current--power curve. Matching the bias matters because the
+locking boundaries change with pump level even at a fixed injection
+ratio (Figs.~\ref{fig:threshold_115_locking_region}
+and~\ref{fig:threshold_194_locking_region}).
+
 \subsection{RF Spectrum without Source Modulation}
 
-With the source electro-optic modulator (EOM) undriven, we recorded the
+With the source EOM undriven, we recorded the
 RF spectrum in SVA spectrum mode as we varied optical detuning. The
 simulation uses the Fourier transform of the injected-laser intensity
 $|E(t)|^2$. Because there is no applied modulation tone, neither spectrum
