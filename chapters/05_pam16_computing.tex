@@ -1,11 +1,11 @@
-\section{Second Chip: PAM16 Multiplication and Accumulation}
+\section{AM--AM Detection for PAM16 Multiplication and Accumulation}
 \label{sec:pam16_chip}
 
-The second chip tests the multiplication principle simulated in
+The AM--AM circuit tests the multiplication principle simulated in
 Fig.~\ref{fig:simulation_mac}. Instead of switching the injected field's
 phase, we modulated the amplitudes of both fields independently. The
 off-chip EOM encoded the first operand on the source field, and an
-on-chip PN-junction Mach--Zehnder modulator (MZM) encoded the second
+on-chip PN-junction MZM encoded the second
 on the injection-locked field. Both drives used sixteen-level pulse
 amplitude modulation (PAM16). We measured the products by balanced
 detection and accumulated them numerically to obtain multiply--accumulate
@@ -16,19 +16,46 @@ or the injection-ratio sweep of Chapter~3.
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=\linewidth]{images/pam16/onchip-setup-numbered.pdf}
-    \caption[Second-chip implementation]{Laboratory setup and micrograph of the second chip: (1) source laser, (2) off-chip EOM, (3) circulator, (4) injected laser, (5) photonic chip, (6) thermal phase shifter for LF feedback, (7) PN-junction MZM, and (8) thermal phase shifter for HF readout. Devices 6--8 are on chip (5).}
+    \caption[AM--AM implementation with a PN-junction MZM]{AM--AM laboratory setup and chip micrograph: (1) source laser, (2) off-chip EOM, (3) circulator, (4) injected laser, (5) photonic chip, (6) thermal phase shifter for LF feedback, (7) PN-junction MZM for local amplitude modulation, and (8) thermal phase shifter for the HF interference bias. Devices 6--8 are on chip (5).}
     \label{fig:pam16_installation}
 \end{figure}
 
-The two thermal phase shifters in Fig.~\ref{fig:pam16_installation}
-serve different purposes. The LF differential PID loop drives phase
-shifter~6 to stabilize the interference bias. Phase shifter~8 sets the
-HF phase near the maximum of the cross term in
-Eq.~\eqref{eq:chip_differential_power}. At this bias the balanced
-photodetector (BPD) output is proportional to the product of the two
-field amplitudes. The synchronized arbitrary waveform generator (AWG)
-channels drive the two modulators so that corresponding symbols overlap
-at the HF coupler (Fig.~\ref{fig:pam16_setup}).
+\subsection{Phase Control and Amplitude Encoding}
+
+The two heaters in Fig.~\ref{fig:pam16_installation} control different
+parts of the interferometer. The differential signal from the two LF
+ports feeds the PID controller, which drives thermal phase shifter~6
+in the injected-laser return path. This loop stabilizes the shared
+relative phase near LF quadrature. Thermal phase shifter~8 then adjusts
+the phase of the HF branch independently. With the input amplitudes
+held fixed, we set the HF bias for constructive interference at one
+port and destructive interference at the other.
+
+In the convention of Eq.~\eqref{eq:chip_differential_power}, the
+positive interference maximum occurs at $\Delta\phi_{\mathrm{HF}}=0$
+modulo $2\pi$. The cross term then reaches $2A_s A_i$, giving the
+largest positive differential signal for a given pair of amplitudes.
+The LF ports thus remain sensitive to drift while the HF balanced
+photodetector (BPD) reads out the amplitude product. A small residual
+phase error $\epsilon$ reduces the product by a factor
+$\cos\epsilon\simeq 1-\epsilon^2/2$.
+
+The PN-junction MZM (device~7) encodes the local operand. Its input
+splitter divides the locked field between two waveguide arms. The
+electrical drive changes the carrier distribution in the junction,
+altering the effective refractive index and hence the phase difference
+$\delta_{\mathrm{MZM}}$ between the arms. Recombination converts this
+internal phase difference into amplitude modulation. For an ideal
+balanced MZM, the field magnitude at one output is
+\[
+    |E_{\mathrm{out}}|=|E_{\mathrm{in}}|
+    \left|\cos\!\left(\delta_{\mathrm{MZM}}/2\right)\right|.
+\]
+This internal interference sets the amplitude of the injected field
+before it meets the source field at the HF coupler. The synchronized
+arbitrary waveform generator (AWG) channels drive the two modulators
+so that corresponding symbols overlap at that coupler
+(Fig.~\ref{fig:pam16_setup}).
 
 \begin{figure}[htbp]
     \centering

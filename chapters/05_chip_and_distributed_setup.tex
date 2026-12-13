@@ -11,10 +11,12 @@ a photonic chip.
 An off-chip electro-optic modulator (EOM) applies amplitude modulation
 (AM) to the source field. On the chip, a splitter retains part of this
 field for interference and directs another part through an attenuator
-and a circulator to injection-lock the second laser. The locked output
-returns to the chip, where a second modulator applies an independent
-signal. The first chip uses phase modulation (PM) in this arm; the
-second uses AM.
+and a circulator to injection-lock the local laser. Its output returns
+to the chip, where the choice of modulator determines which property of
+the field carries the local signal. In the AM--PM configuration, a
+thermal phase shifter applies phase modulation (PM). In the AM--AM
+configuration, a PN-junction Mach--Zehnder modulator (MZM) varies the
+field amplitude.
 
 The two fields meet at a balanced coupler. Let $A_s(t)$ and $A_i(t)$
 denote their field amplitudes, and let $\Delta\phi(t)$ include the
@@ -31,21 +33,29 @@ quadrature, whereas at a phase that maximizes the cross term it reads
 out the product of the field amplitudes
 \cite{hamerly2019large,zhu2024matrix}.
 
-The first requirement is therefore a stable phase bias. Injection
-locking provides a common carrier frequency, but changes in the optical
-path lengths after injection can still shift the interference phase.
-Both chips use a low-frequency (LF) interference path to monitor this
-drift and a separate high-frequency (HF) path to read out the applied
-modulation.
+Injection locking provides a common carrier frequency, but changes in
+the optical path lengths still shift the relative phase at the coupler.
+Both circuits split the source and injected fields between two
+interferometers. The two complementary ports of the low-frequency (LF)
+coupler monitor the relative phase accumulated along the shared paths.
+The high-frequency (HF) coupler combines the fields after local modulation
+for signal readout. A thermal phase shifter in the HF source arm adds
+an adjustable phase offset after the LF tap. This permits a different
+operating point at the HF coupler without disturbing the LF feedback
+signal.
 
-\section{PID Phase Stabilization on the First Chip}
+\section{Phase Stabilization Using Differential LF Feedback}
 
 We first disabled both modulation drives so that changes in the LF
 interference signal could be observed without a data waveform. Two
 photodetectors monitored the complementary LF outputs. Their voltage
 difference, $D(t)=V_{\mathrm{LF1}}(t)-V_{\mathrm{LF2}}(t)$, provides
 a signed indication of phase drift near the balanced operating point.
-The controller compares this difference with its setpoint to form
+At quadrature the ideal LF powers are equal, and the slope of the
+interference signal with respect to phase is largest in magnitude.
+Small phase drifts therefore produce opposite changes in the two
+photodetector voltages. The controller compares their difference with
+its setpoint to form
 the error $e(t)=D_{\mathrm{set}}-D(t)$.
 
 A proportional--integral--derivative (PID) controller converts this
@@ -56,10 +66,12 @@ error into a correction signal. In the ideal continuous-time description,
 \end{equation}
 The proportional term responds to the present imbalance, the integral
 term corrects persistent offsets, and the derivative term responds to
-the rate of change of the error. In the first-chip setup, the feedback
-signal drives a fiber stretcher in the injected-laser return path
-(Fig.~\ref{fig:chip_interference_setup}). Changing the optical path
-length compensates for phase drift at the LF coupler.
+the rate of change of the error. In the AM--PM setup, the controller
+drives a fiber stretcher in the injected-laser return path
+(Fig.~\ref{fig:chip_interference_setup}). Because the stretcher precedes
+the split into LF and HF branches, the correction compensates for
+relative phase drift common to both interferometers. The LF feedback
+does not sense additional drift introduced after the split.
 
 \clearpage
 Figure~\ref{fig:chip_lf_pid_comparison} compares the two LF ports with
@@ -81,9 +93,15 @@ bias over the acquisition window; it does not establish long-term phase
 stability.
 
 \clearpage
-\section{First Chip: Source AM and Injected-Laser PM}
+\section{AM--PM Interference with Thermal Phase Modulation}
 
-Figure~\ref{fig:chip_layout_and_micrograph} compares the photonic layout with the corresponding fabricated chip region used for the interference experiment. The layout shows the intended waveguide routes and electrical contacts; the micrograph shows the realized device geometry.
+Figure~\ref{fig:chip_layout_and_micrograph} shows the AM--PM circuit.
+Its thermal phase shifters use resistive heating to change the effective
+refractive index of a waveguide. For a heated length $L$ and vacuum
+wavelength $\lambda$, a change $\Delta n_{\mathrm{eff}}$ produces a phase
+shift $\Delta\phi_{\mathrm{th}}=2\pi L\Delta n_{\mathrm{eff}}/\lambda$.
+The source-arm heater sets the HF phase bias, while the injected-arm
+heater varies the phase about that bias to encode the local waveform.
 
 \begin{figure}[htbp]
     \centering
@@ -102,7 +120,7 @@ Figure~\ref{fig:chip_layout_and_micrograph} compares the photonic layout with th
 \end{figure}
 
 With the LF feedback loop engaged, we drove the source EOM with a
-10~kHz sinusoid and the on-chip phase shifter in the injected arm
+10~kHz sinusoid and the on-chip thermal phase shifter in the injected arm
 with a 1~kHz square wave (Fig.~\ref{fig:chip_interference_setup}).
 The phase drive acts on the HF branch after the LF tap. This separation
 allows the loop to stabilize the bias without using the intentionally
@@ -111,7 +129,7 @@ applied phase modulation as its error signal.
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=\linewidth]{chip_interference_10khz_1khz_setup.png}
-    \caption[Hybrid fiber--chip interference setup]{Hybrid fiber--chip interference setup with 10~kHz sinusoidal amplitude modulation at the off-chip EOM and 1~kHz square-wave phase modulation at the on-chip phase shifter (PS). The LF coupler feeds the PID phase-stabilization loop via PD1 and PD2. The HF coupler provides the interference readout; one fast-detector connection is shown schematically.}
+    \caption[AM--PM interference setup]{AM--PM interference setup. The off-chip EOM applies 10~kHz source AM. The upper thermal phase shifter (PS) sets the HF bias and the lower PS applies 1~kHz square-wave PM to the injected field. PD1 and PD2 monitor the LF outputs for feedback to the fiber stretcher. One HF detector connection is shown.}
     \label{fig:chip_interference_setup}
 \end{figure}
 
@@ -139,7 +157,7 @@ Both the measured and simulated differential traces switch at the square-wave ra
 
 \section{Proposed Distributed Coherent Processing}
 
-The two-chip experiments tested a single interference unit at a time.
+The AM--PM and AM--AM experiments each used a single interference unit.
 Figure~\ref{fig:distributed_node_concept} shows how the same principle
 could extend to multiple nodes. A source would broadcast a modulated
 input vector to several receivers. Each receiver would use part of
@@ -163,10 +181,12 @@ timing remain stable across branches.
 
 \section{Summary}
 
-The first chip established phase-sensitive readout: feedback reduced
-the LF port imbalance, and the HF difference followed the applied phase
-switching in the presence of source AM. The second chip used AM in
-both arms to measure PAM16 products. Across 100 input pairs, the
+Differential LF feedback reduced phase drift in the shared paths.
+In the AM--PM experiment, the HF difference followed the phase
+switching imposed by the injected-arm heater. In the AM--AM experiment,
+the PN-junction MZM encoded the local operand, and the HF thermal
+phase shifter set the bias for maximum product readout.
+Across 100 input pairs, the
 range-normalized residuals about separate affine fits were 3.066\%
 for multiplication and 4.853\% for numerical accumulation over
 590 symbols. These experiments demonstrate the local operations needed
