@@ -64,14 +64,60 @@ so that corresponding symbols overlap at that coupler
     \label{fig:pam16_setup}
 \end{figure}
 
-\subsection{Field-Level Calibration}
+\subsection{Why the Operands Are Encoded in Field Amplitude}
 
-Each MZM was swept while the opposite arm supplied a constant nonzero coherent reference. The BPD voltage thus measures a field projection rather than the isolated-arm optical power. Sixteen voltages were selected for approximately uniform field-amplitude spacing and entered in separate AWG lookup tables. The two operational zeros were defined by different sweep references and do not establish absolute optical extinction. The lowest levels were retained in the ideal operands:
+Each photodiode measures optical power, yet the quantity that must be
+linear in each operand is the optical field amplitude. The distinction
+follows from the balanced homodyne multiplier described by Hamerly
+et al.~\cite{hamerly2019large}. In the phase convention of
+Eq.~\eqref{eq:chip_differential_power}, let $P_s=|E_s|^2$ and
+$P_i=|E_i|^2$ be the powers incident on an ideal 50:50 coupler. Its
+two output powers are
 \begin{equation}
- u_l=\rho_1+(1-\rho_1)l/15,\qquad
- v_l=\rho_2+(1-\rho_2)l/15,\qquad l=0,\ldots,15,
+    P_\pm=\frac{P_s+P_i}{2}
+    \ \pm\sqrt{P_sP_i}\cos\Delta\phi_{\mathrm{HF}}.
 \end{equation}
-where the target offsets are $\rho_1=0.109366$ and $\rho_2=0.241959$. The measured lowest levels are 0.108395 and 0.239494 in the corresponding normalized coordinates (34.918 and 82.324~mV). Figure~\ref{fig:pam16_sweeps} shows the initial voltage selection and Fig.~\ref{fig:pam16_levels} shows the resulting level response.
+The balanced receiver subtracts the two photocurrents. For matched
+responsivity $\mathcal{R}$ and a phase bias at the positive interference
+maximum, the difference is $2\mathcal{R}\sqrt{P_sP_i}$. The individual
+input powers cancel, leaving the product of the two field amplitudes.
+
+For example, if nonnegative inputs $u$ and $v$ were encoded as
+$P_s=P_{s,\max}u$ and $P_i=P_{i,\max}v$, the normalized differential
+output would be $\sqrt{uv}$. For $u=v=0.5$ this would give 0.5 instead
+of the desired 0.25. Encoding the fields as $A_s=A_{s,\max}u$ and
+$A_i=A_{i,\max}v$ instead gives the required product $uv$. In this
+case the corresponding optical powers vary as $u^2$ and $v^2$.
+Consequently, equal steps in optical power do not give the required
+PAM16 spacing. Equal voltage steps also fail in general because the
+MZM field response is nonlinear.
+
+\subsection{Reference-Assisted Calibration of the Two MZMs}
+
+Zhu et al.~\cite{zhu2024matrix} describe a separate lookup table for
+each modulator and use a constant field in the other arm to measure
+the coherent response (Supporting Information, Sec.~S1,
+Figs.~S1--S3). Their five-level example uses signed inputs. Here we
+apply the same reference principle to sixteen nonnegative levels on
+two different devices: the off-chip source MZM (CH1) and the on-chip
+PN-junction MZM in the injected arm (CH2).
+
+We swept the CH1 drive voltage while holding CH2 at a fixed nonzero
+field, then exchanged the roles of the two arms. With the reference
+amplitude and interference bias held fixed, the voltage variation
+measured by the BPD is proportional to the projection of the swept
+field onto the reference. This procedure probes the same field
+component that enters the multiplication. Blocking the reference arm
+would remove the cross term needed for this measurement.
+
+Figure~\ref{fig:pam16_sweeps} shows the usable monotonic branch of
+each response. To increase the encoded level, the nominal AWG voltage
+increased from $-1.341$ to $+0.338$~V on CH1 but decreased from
+$+0.400$ to $-0.200$~V on CH2. We selected the drive voltages at
+the desired response levels, loaded them into separate AWG lookup
+tables, and adjusted the entries using the observed oscilloscope
+plateaus. The opposite slopes and unequal voltage increments preclude
+using a common voltage table for both channels.
 
 \begin{figure}[htbp]
     \centering
@@ -80,6 +126,30 @@ where the target offsets are $\rho_1=0.109366$ and $\rho_2=0.241959$. The measur
     \label{fig:pam16_sweeps}
 \end{figure}
 
+We defined the CH1 zero at a designated point on the initial sweep
+and the CH2 zero at a sweep minimum. Neither reference establishes
+absolute optical extinction. To stay within the selected response
+branches, we allowed the lowest encoded level in each arm to lie above
+its reference. For level index $\ell=0,\ldots,15$, the target fields
+in normalized symbol coordinates were
+\begin{equation}
+ u_\ell=\rho_1+(1-\rho_1)\frac{\ell}{15},\qquad
+ v_\ell=\rho_2+(1-\rho_2)\frac{\ell}{15},
+ \label{eq:pam16_targets}
+\end{equation}
+with $\rho_1=0.109366$ and $\rho_2=0.241959$. Sixteen levels span
+fifteen intervals, giving target steps of 0.05938 and 0.05054,
+respectively. Table~\ref{tab:pam16_levels} compares the voltage
+settings and the mean coherent responses with these targets.
+
+\input{chapters/pam16_level_table}
+
+For the 100-pair experiment, separate training and validation captures
+allowed bounded adjustments to interior drive voltages while keeping
+the endpoints and target coordinates fixed. Of the 200 channel--pair
+combinations, 155 retained a correction and 45 retained the initial
+table. These adjustments preceded the measurement used for evaluation.
+
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=\linewidth,height=.65\textheight,keepaspectratio]{images/pam16/levels.pdf}
@@ -87,16 +157,61 @@ where the target offsets are $\rho_1=0.109366$ and $\rho_2=0.241959$. The measur
     \label{fig:pam16_levels}
 \end{figure}
 
+Figure~\ref{fig:pam16_levels} distinguishes the spacing of the mean
+levels from their variation across ten records. The measured lowest
+levels were 0.108395 and 0.239494, corresponding to 34.918 and
+82.324~mV above the respective voltage references. Across the sixteen
+levels, the RMS difference between the mean response and its target
+was 0.00451 on CH1 and 0.02047 on CH2, approximately 0.08 and 0.41
+of the respective target steps. The on-chip channel also showed larger
+record-to-record variation. These measurements quantify the quality of
+the two calibrations; they do not isolate the contribution of either
+modulator to the final product error.
+
+Keeping the offsets in Eq.~\eqref{eq:pam16_targets} matters for the
+definition of an ideal product. For logical coordinates $x,y$ on the
+grid $0,1/15,\ldots,1$, the encoded product is
+\begin{equation}
+\begin{aligned}
+ uv={}&\rho_1\rho_2+\rho_2(1-\rho_1)x+\rho_1(1-\rho_2)y\\
+      &+(1-\rho_1)(1-\rho_2)xy .
+\end{aligned}
+\end{equation}
+Subtracting a constant output offset would leave terms proportional
+to each input separately. We therefore evaluate the measured products
+against $uv$, including both offsets, throughout the following analysis.
+
+\clearpage
 \subsection{Acquisition and Fixed-Vector Results}
 
 The measurements used CH1-only, CH2-only, and simultaneous Both modulation. In each single-channel condition the other arm remained present as a constant coherent reference. The waveform period was 8~$\mu$s: a 500~ns preamble, 590 symbols at 100~MBaud, and a 1.6~$\mu$s idle interval. At 2.5~GSa/s, each 10~ns payload symbol contains 25 samples. The mean of these samples gives the measured symbol value after affine voltage-to-symbol conversion. The preamble and idle interval are excluded from the product and MAC calculations.
 
-Group~0 used a fixed input pair and ten independently triggered acquisitions per condition. Aligned periods were averaged within each record and then across ten records. The 100 additional random input pairs used one acquired record per modulation condition and pair. Periodic repeats within a record were used for alignment and period averaging and are not counted as independent acquisitions.
+The AWG operated at 1~GSa/s. Each oscilloscope acquisition contained
+100,000 samples spanning 40~$\mu$s. For the fixed input pair (Group~0),
+we used ten independently triggered acquisitions per condition.
+Correlation alignment identified four complete periods per record.
+The first two established the voltage-to-symbol mapping; the remaining
+two were averaged within each record and then across the ten records.
+For the 100 additional random input pairs we used one acquisition
+per modulation condition and pair. Repeated periods within a record
+do not constitute independent acquisitions.
+
+The voltage-to-symbol conversion serves a different purpose from the
+drive lookup tables. The tables set the optical inputs, whereas the
+conversion expresses each received RF voltage as
+$s=(V_{\mathrm{RF}}-V_0)/G$. The pairs $(G,V_0)$, in volts per symbol
+and volts, were $(0.322141,-0.171923)$ for CH1,
+$(0.343743,-0.218807)$ for CH2, and $(0.608050,-0.212603)$ for
+simultaneous modulation. We used the same constants for all 100
+random pairs. These coordinates do not restore the absolute DC level
+of the AC-coupled receiver.
 
 Figure~\ref{fig:pam16_fixed_traces} compares the two single-channel
 responses with the simultaneous drive for the same Group~0 pair.
 The first two traces use the individual PAM16 levels as references;
-the third uses their symbol-by-symbol product.
+the third uses their symbol-by-symbol product. The simultaneous output
+was acquired directly from the BPD with both drives active. It was
+not constructed by multiplying the two single-channel recordings.
 
 \begin{figure}[!htbp]
     \centering
@@ -108,18 +223,54 @@ the third uses their symbol-by-symbol product.
 \end{figure}
 
 \clearpage
-\subsection{Random-Vector Products, MACs, and Cumulative Error}
+\subsection{Multiplication and Accumulation over 100 Input Pairs}
 
 Figure~\ref{fig:pam16_random} compares two levels of readout: one point
 per symbol for multiplication and one point per input pair for MAC.
 
-For pair $g$, the ideal product is $p_{g,i}=u_{g,i}v_{g,i}$ and the measured product is $z_{g,i}$. The corresponding MACs are $P_g=\sum_{i=1}^{590}p_{g,i}$ and $Z_g=\sum_{i=1}^{590}z_{g,i}$. Separate affine regressions were fitted to the 59,000 symbol products and 100 full-sequence MACs. For ideal values $x_j$ and measured outputs $y_j$, the reported error metric is
+For pair $g$ and symbol index $i$, the target is
+$p_{g,i}=u_{g,i}v_{g,i}$ and $z_{g,i}$ is the measured mean of the
+25 converted samples in the corresponding symbol window. Following the
+dot-product formulation of Hamerly et al.~\cite{hamerly2019large},
+we compare the sums
+\begin{equation}
+ P_g=\sum_{i=1}^{590}p_{g,i},\qquad Z_g=\sum_{i=1}^{590}z_{g,i}.
+\end{equation}
+In this implementation, interference and photodetection perform the
+multiplication, while the accumulation is a numerical sum of the
+recorded products. The 100 MACs are thus derived from the same 59,000
+products, not from a second hardware measurement.
+
+We fitted separate least-squares lines to the products and the sums.
+For ideal values $x_j$ and measured outputs $y_j$, we define
 \begin{equation}
 \mathrm{NRMSE}
 =100\%\frac{\sqrt{N^{-1}\sum_j(y_j-\widehat y_j)^2}}
  {\max_j x_j-\min_j x_j},\qquad \widehat y_j=ax_j+b .
 \end{equation}
-The ideal ranges are 0.973537841 for multiplication and 9.875004659 for MAC. The fitted responses are $\widehat z=0.829010379p+0.060242578$ and $\widehat Z=0.577651214P+86.606505679$. The respective NRMSE values are 3.066\% and 4.853\%. These are residuals about in-sample affine fits, not errors against an uncalibrated identity response. Products within one pair share acquisition conditions.
+The denominator is the observed range of the ideal values at the
+corresponding level of calculation. Table~\ref{tab:pam16_accuracy}
+also reports the error relative to the identity line, obtained by
+replacing $\widehat y_j$ with $x_j$ while keeping the same denominator.
+
+\begin{table}[htbp]
+    \centering
+    \caption[PAM16 product and MAC errors]{PAM16 results for 100 input pairs. The fitted residuals quantify scatter after accounting for gain and offset. The identity comparison retains both effects.}
+    \label{tab:pam16_accuracy}
+    \begin{tabular}{lrr}
+        \toprule
+        Quantity & Product & 590-symbol MAC \\
+        \midrule
+        Number of points & 59,000 & 100 \\
+        Ideal range & 0.973538 & 9.875005 \\
+        Fitted slope & 0.829010 & 0.577651 \\
+        Fitted intercept & 0.060243 & 86.606506 \\
+        Residual RMS & 0.029844 & 0.479271 \\
+        Fit-residual NRMSE & 3.066\% & 4.853\% \\
+        Identity-reference NRMSE & 4.974\% & 12.684\% \\
+        \bottomrule
+    \end{tabular}
+\end{table}
 
 \begin{figure}[htbp]
     \centering
@@ -128,11 +279,59 @@ The ideal ranges are 0.973537841 for multiplication and 9.875004659 for MAC. The
     \label{fig:pam16_random}
 \end{figure}
 
-The multiplication regression from the 100-pair dataset was also applied to Group~0 without refitting. Against its ideal sequence, Group~0 gives 4.773\% NRMSE and a final signed cumulative error of $+0.861$\%; against the fixed multiplication regression, it gives 3.418\% and $+0.122$\%. The cumulative quantity divides the running residual sum by the running reference sum, so opposite signs can cancel. It is neither the MAC regression residual nor the MAC NRMSE. The spectral and electrical datasets characterize different aspects of the platform and do not establish a dependence of multiplication error on injection ratio.
+The 59,000 products cover all $16\times16$ input combinations.
+The fitted slope below unity and positive intercept indicate a
+compressed response. For ideal products below 0.25, the mean signed
+difference $z-p$ was $+0.0348$; for products of 0.75 or greater, it was
+$-0.0900$. The change in sign explains why a single offset correction
+cannot align the entire product range. The 3.066\% fitted residual
+describes the scatter remaining about the line. Products from a given
+record share acquisition conditions and are not independent trials.
+
+For the MACs, the ideal sums span only 198.001 to 207.876. A residual
+RMS of 0.4793 is therefore 4.853\% of the observed span, not 4.853\%
+of a typical sum. The difference between the product and MAC NRMSE
+does not by itself imply that accumulation amplifies the error: the
+two fits use different ranges and group the residuals differently.
+
+To see why the lines differ, write the measured product as
+$z_{g,i}=a_p p_{g,i}+b_p+r_{g,i}$, where $r_{g,i}$ is the product-fit
+residual. Summing over one input pair gives
+\begin{equation}
+ Z_g=a_pP_g+590b_p+\sum_{i=1}^{590}r_{g,i}.
+ \label{eq:pam16_sum_residuals}
+\end{equation}
+The product fit minimizes error across individual symbols, not across
+their sums. Opposite signs can cancel within a record, whereas a
+persistent offset contributes at every symbol. Using the summed
+product fit without refitting gives a residual RMS of 0.6881, or
+6.968\% of the ideal MAC range. Refitting the 100 sums reduces this to
+4.853\%. The latter is an in-sample measure of MAC scatter, not a
+prediction obtained from the product calibration alone.
+
+\subsection{Cumulative Error for the Fixed Input Pair}
+
+Group~0 provides a separate test of the product fit. We applied the
+100-pair multiplication coefficients without refitting to this sequence.
+For a reference $q_i$ equal to either $p_i$ or $a_p p_i+b_p$, the
+signed cumulative deviation after $k$ symbols is
+\begin{equation}
+ C_k=100\%\frac{\sum_{i=1}^{k}(z_i-q_i)}{\sum_{i=1}^{k}q_i}.
+\end{equation}
+The fitted reference includes the product intercept once per symbol,
+as in Eq.~\eqref{eq:pam16_sum_residuals}. It does not use the MAC
+regression. Against the ideal products, the symbol NRMSE was 4.773\%
+and $C_{590}=+0.861\%$. Against the fixed product fit, the corresponding
+values were 3.418\% and $+0.122\%$.
 
 Figure~\ref{fig:pam16_temporal} illustrates why the distinction matters:
 the accumulated deviation can approach zero even when individual
-symbol errors remain appreciable.
+symbol errors remain appreciable. The early cumulative values are more
+sensitive to individual symbols because the running denominator is
+small. The final $+0.122\%$ is a signed deviation for one averaged
+sequence, not the error of each multiplication. Group~0 and the
+random-pair measurements differ in both input sequences and acquisition
+averaging, so their differences cannot be assigned to averaging alone.
 
 \begin{figure}[htbp]
     \centering
