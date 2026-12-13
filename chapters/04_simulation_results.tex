@@ -1,35 +1,102 @@
-\chapter{Fiber Experimental Validation}
+\chapter{Experimental Validation of Optical Injection Locking}
+\label{ch:oil_validation}
 
-This chapter first uses optical spectra to infer locking ranges at different injection ratios. It then compares electrical spectra and modulation responses with the rate-equation simulations.
+Can an injected laser follow the source carrier without reproducing the
+modulation carried by the source? The rate-equation simulations in
+Chapter~3 predict that increasing injection strength broadens the locking
+range but can also increase modulation transfer. We test these two
+predictions in a fiber link using optical spectra and radio-frequency
+(RF) measurements.
 
-\section{Experimental Objective}
+\section{Experimental Approach and Model Parameters}
 
-The fiber experiment tests whether the modeled injection-locking trends appear in a physical optical link. We compare an external injection ratio of $-15$~dB with an effective intracavity ratio of $-40$~dB in the simulation. The simulation uses $\alpha=2$ and a pump bias of approximately $1.94$ times threshold, corresponding to the injected-laser output near 0~dBm.
+The first comparison concerns the locking range. With the source
+unmodulated, we measure how the detuning interval over which the injected
+laser follows the source changes with injection ratio. The second
+comparison concerns the dynamics within and around that interval. We
+measure the RF spectrum without an applied drive, then modulate the
+source and measure how much of that modulation appears at the
+injected-laser output.
 
-\section{Unmodulated Optical Locking-Range Measurements}
+The simulations use the field and carrier equations in
+Eqs.~\eqref{eq:field_rate_equation} and~\eqref{eq:carrier_rate_equation}.
+For the experimental comparison, the injected laser operates near
+0~dBm. Its current--power curve gives a normalized bias of approximately
+1.94 times threshold, and the linewidth enhancement factor is
+$\alpha=2$. Matching this operating point matters because the locking
+boundaries change with bias even at the same injection ratio
+(Figs.~\ref{fig:threshold_115_locking_region}
+and~\ref{fig:threshold_194_locking_region}).
 
-We first swept the unmodulated source wavelength at eleven nominal injection ratios and recorded the injected-laser spectrum with a WaveAnalyzer. The wavelength interval over which the dominant optical line followed the source was used to infer the locking range at each injection ratio. In Fig.~\ref{fig:fiber_unmodulated_setup}, the variable optical attenuator (VOA) sets the injection level, and the circulator routes the injected-laser output directly to the WaveAnalyzer.
+\section{Locking Range versus Injection Ratio}
+\label{sec:waveanalyzer}
 
-\begin{figure}[t]
+With the source unmodulated, we swept its wavelength at eleven nominal injection ratios from $-25$ to $-15$~dB in 1~dB steps. At each ratio, the WaveAnalyzer recorded 200 optical spectra of the injected laser (Fig.~\ref{fig:fiber_unmodulated_setup}). We inferred the locking range from the detuning interval over which the dominant optical peak followed the source.
+
+\begin{figure}[!hbp]
     \centering
     \includegraphics[width=\linewidth]{fiber_waveanalyzer_setup.png}
-    \caption{WaveAnalyzer setup for unmodulated optical locking-range measurements. The circulator routes the injected-laser output directly to the optical analyzer.}
+    \caption{Unmodulated injection setup. The variable optical attenuator (VOA) sets the injection level, and the circulator routes the laser output to the WaveAnalyzer.}
     \label{fig:fiber_unmodulated_setup}
 \end{figure}
 
 \input{chapters/04_waveanalyzer}
 \clearpage
 
-\section{Unmodulated and Modulated RF Response}
+\section{RF Response under Unmodulated and Modulated Injection}
+\label{sec:oil_rf}
 
-After measuring the optical locking ranges, we used the spectrum and vector network analyzer (SVA) to characterize the injected-laser RF response at the nominal $-15$~dB injection ratio used for the subsequent model comparison. With no modulation applied to the source electro-optic modulator (EOM), the SVA in spectrum mode recorded RF intensity spectra across optical detuning. We then drove the source EOM and used the same SVA in vector network analyzer (VNA) mode to measure the response at the modulation frequency. In both cases, the photodetector (PD) converted the injected-laser output to the electrical signal read by the SVA.
+We selected the nominal $-15$~dB operating point from the optical sweep
+for a closer comparison of the laser dynamics. The fitted shift in
+Section~\ref{sec:waveanalyzer} places this point near $-40$~dB on the
+simulation grid. Figure~\ref{fig:fiber_modulated_setup} shows the
+electrical readout: a photodetector (PD) converts the injected-laser
+output into an RF signal for the spectrum and vector network analyzer
+(SVA).
 
-\begin{figure}[t]
+\begin{figure}[!hbp]
     \centering
     \includegraphics[width=\linewidth]{fiber_sva_setup.png}
-    \caption{SVA setup for unmodulated and modulated injection. With the EOM drive off, the SVA records the RF spectrum. With the EOM driven, the SVA measures the modulation response in VNA mode.}
+    \caption{SVA setup for RF spectrum measurements under unmodulated injection and VNA measurements under modulated injection.}
     \label{fig:fiber_modulated_setup}
 \end{figure}
+
+\subsection{RF Spectrum without Source Modulation}
+
+With the source electro-optic modulator (EOM) undriven, we recorded the
+RF spectrum in SVA spectrum mode as we varied optical detuning. The
+simulation uses the Fourier transform of the injected-laser intensity
+$|E(t)|^2$. Because there is no applied modulation tone, neither spectrum
+is divided by a source response.
+
+The upper panels of Fig.~\ref{fig:fiber_experiment_neg15_summary} show
+a band of weak RF activity near zero detuning. Outside this band,
+the beat frequency changes with detuning in both the measured and
+simulated spectra. The optical sweep tracks the dominant spectral line;
+the RF measurement additionally reveals residual intensity oscillations.
+
+\subsection{Modulation Transfer from the Source}
+
+We next drove the source EOM and used the same SVA in vector network
+analyzer (VNA) mode. At each injection ratio, we measured the injected
+laser output and a source reference taken after the EOM but before the
+circulator. Both measurements used the same photodetector and RF chain.
+With the two $S_{21}$ responses expressed in dB, the experimental
+amplitude transfer is
+\begin{equation}
+\begin{aligned}
+H_{\mathrm{exp,dB}}(f)
+  &= S_{21,\mathrm{slave}}(f)-S_{21,\mathrm{master}}(f)\\
+  &\quad -20\log_{10}\!\left(\frac{P_{\mathrm{opt,slave}}}
+                                      {P_{\mathrm{opt,master}}}\right).
+\end{aligned}
+\end{equation}
+Here the subscripts slave and master denote the injected-laser output
+and source reference, respectively. Reference subtraction removes the
+common frequency response. The last term corrects for the ratio of
+average optical powers incident on the detector. In dBm coordinates
+the correction is twice the power difference, so the 0~dBm output and
+$-15$~dBm reference require subtracting an additional 30~dB.
 
 \begin{figure}[p]
     \centering
@@ -38,106 +105,64 @@ After measuring the optical locking ranges, we used the spectrum and vector netw
     \label{fig:fiber_experiment_neg15_summary}
 \end{figure}
 
-Figure~\ref{fig:fiber_experiment_neg15_summary} shows a central low-response band and detuning-dependent beat features under continuous-wave injection. For the modulated case, the model includes both a 10\% field-amplitude drive and an in-phase 0.10~rad peak phase drive to account for phase modulation accompanying the experimental intensity modulation. The phase drive is an effective modeling parameter, not an independent measurement of modulator chirp. The simulated fractional field-amplitude response at the drive frequency is divided by the input AM depth. Both maps exhibit a trench of suppressed response in a similar detuning region; the comparison is qualitative rather than a point-by-point fit.
+The modulated simulation uses a 10\% field-amplitude drive and an
+in-phase 0.10~rad peak phase drive. The phase drive represents possible
+phase modulation accompanying the intensity modulation; it is not an
+independent measurement of EOM chirp. We divide the fractional output
+field-amplitude response at the drive frequency by the input AM depth.
+In the lower panels of Fig.~\ref{fig:fiber_experiment_neg15_summary},
+the simulation and measurement both show suppressed transfer over a
+similar detuning interval. The agreement concerns the location and
+shape of this feature, not an exact match of the response at every
+frequency.
 
-\begin{figure}[t]
+Figure~\ref{fig:injection_ratio_sweep_transfer_function} extends this
+comparison to five injection ratios near zero detuning. The curves
+show how much modulation remains at each drive frequency, a quantity
+that cannot be inferred from the width of the optical locking range alone.
+
+\begin{figure}[htbp]
     \centering
     \includegraphics[width=\textwidth]{injection_ratio_sweep_transfer_function.png}
-    \caption{Injection-ratio sweep transfer function. The figure compares the AM-to-AM transfer function at different injection ratios. The left panel shows the simulation transfer function extracted at detuning 0~GHz for injection ratios of -35, -40, -45, -50, and -55~dB. The right panel shows the experimental VNA-measured AM-to-AM response extracted at detuning +0.037420~GHz for injection ratios of -10, -15, -20, -25, and -30~dB. The experimental data are processed using source-modulation reference subtraction and optical-power normalization so that they correspond to the AM-to-AM transfer function defined in the simulation.}
+    \caption[Modulation transfer versus injection ratio]{AM-to-AM transfer near zero detuning. Left: simulation at zero detuning for injection ratios from $-35$ to $-55$~dB. Right: normalized VNA measurements at $+0.037420$~GHz detuning for nominal injection ratios from $-10$ to $-30$~dB. The curves in each panel are spaced by 5~dB in injection ratio.}
     \label{fig:injection_ratio_sweep_transfer_function}
 \end{figure}
 
-\section{Experimental Processing Method}
+\clearpage
+\section{Model Calibration and Scope of Validation}
 
-In the modulated experiment, the VNA response is measured through the same photodetector and RF chain. For each injection ratio, the response at the injected/slave laser output is first measured and denoted as $S_{21,\mathrm{slave}}(f)$. The reference response is measured after the source laser is modulated but before the signal enters the circulator and is injected into the slave laser; this reference is denoted as $S_{21,\mathrm{master}}(f)$. The experimental AM-to-AM transfer function is therefore processed as
+The optical and RF comparisons use different measures of agreement.
+The optical sweep provides 22 spectral boundaries for fitting a common
+injection-strength offset. The RF comparison tests whether the model
+at the corresponding operating point reproduces the observed beat
+features and suppression of source modulation. The 22.41~MHz boundary
+error describes the fit to the optical data, not the accuracy of the
+RF transfer curves.
+
+The experimental injection ratio refers to power delivered at the
+circulator injection port relative to the free-running laser output.
+The model uses an effective intracavity ratio. The fitted $-25.36$~dB
+shift therefore acts on the injection-ratio axis, not on the vertical
+scale of the VNA response. In particular, it is distinct from the
+30~dB detector-power correction in Section~\ref{sec:oil_rf}.
+
+The injection term $\kappa E_{\mathrm{inj}}$ allows an equivalent
+description in terms of field coupling. With a round-trip time of
+7~ps, the nominal coupling rate is
+$\kappa_0=1/t_{\mathrm{rt}}\approx1.43\times10^{11}~\mathrm{s}^{-1}$.
+At fixed external injection, the rounded $-25$~dB offset used for the
+RF comparison would correspond to
 \[
-H_{\mathrm{AM}\rightarrow\mathrm{AM,exp,dB}}(f)
-=
-S_{21,\mathrm{slave}}(f)
--
-S_{21,\mathrm{master}}(f)
--
-20\log_{10}
-\left(
-\frac{P_{\mathrm{opt,slave}}}{P_{\mathrm{opt,master}}}
-\right).
+\frac{\kappa_{\mathrm{eff}}}{\kappa_0}=10^{-25/20}\approx0.056,
+\qquad
+\kappa_{\mathrm{eff}}\approx8.0\times10^9~\mathrm{s}^{-1}.
 \]
-Here, $P_{\mathrm{opt,slave}}$ and $P_{\mathrm{opt,master}}$ are the average optical powers entering the same photodetector and RF chain for the slave-output measurement and the source-reference measurement, respectively. Because the VNA data are already recorded in dB scale, subtracting the reference removes the source modulation response together with the common photodetector and RF-chain frequency responses. The final term compensates for the AM modulation-depth scaling caused by different average optical powers at the photodetector.
+This is an equivalent parameterization, not an independent measurement
+of $\kappa$. The simulations keep $\kappa_{\mathrm{scale}}=1$ and use
+the shifted injection ratio only.
 
-If the optical powers are expressed in dBm, then
-\[
-20\log_{10}
-\left(
-\frac{P_{\mathrm{opt,slave}}}{P_{\mathrm{opt,master}}}
-\right)
-=
-2\left(
-P_{\mathrm{opt,slave,dBm}}
--
-P_{\mathrm{opt,master,dBm}}
-\right).
-\]
-For example, in the -15~dB injection-ratio experiment, $P_{\mathrm{opt,slave}}=0$~dBm and $P_{\mathrm{opt,master}}=-15$~dBm, so an additional 30~dB is subtracted:
-\[
-H_{\mathrm{exp,dB}}(f)
-=
-S_{21,\mathrm{slave}}(f)
--
-S_{21,\mathrm{master}}(f)
--
-30~\mathrm{dB}.
-\]
-In the unmodulated case, no external modulation is applied. The experiment therefore uses the injected-laser RF spectrum measured directly in the SVA spectrum mode. The corresponding simulation is obtained by taking the FFT of the slave-laser output intensity, without dividing by a source-modulation response.
-
-\section{Effective Coupling Calibration}
-
-In the rate-equation simulation code, the injection term is written as $\kappa E_{\mathrm{inj}}$. The original simulation uses
-\[
-\kappa_{\mathrm{scale}} = 1.0,\qquad
-\kappa = \kappa_{\mathrm{scale}}\gamma_c,
-\]
-where
-\[
-\gamma_c=\frac{1}{t_{\mathrm{rt}}},\qquad
-t_{\mathrm{rt}}=7\times10^{-12}~\mathrm{s}.
-\]
-Therefore the nominal coupling rate used in the original simulation is
-\[
-\kappa_0=\gamma_c=\frac{1}{7\times10^{-12}}
-\approx 1.43\times10^{11}~\mathrm{s^{-1}}.
-\]
-Matching the measured $-15$~dB external injection to the simulated
-$-40$~dB effective intracavity injection gives a $-25$~dB power-ratio
-offset. It is not a vertical shift of the measured transfer function.
-If the entire offset is instead represented as an equivalent field
-scaling at fixed external injection, the equivalent coupling ratio is
-\[
-\frac{\kappa_{\mathrm{eff}}}{\kappa_0}
-=
-10^{-25/20}
-\approx 0.056,
-\]
-and the corresponding effective coupling rate is
-\[
-\kappa_{\mathrm{eff}}
-=
-0.056\gamma_c
-\approx
-0.056\times1.43\times10^{11}
-\approx
-8.0\times10^9~\mathrm{s^{-1}}.
-\]
-This is a reparameterization of the injection term, not an independent
-measurement of $\kappa$. The reported simulations retain
-$\kappa_{\mathrm{scale}}=1$ and use the effective injection ratio; applying
-both corrections would double-count the offset.
-
-\section{Comparison with the Simulation Model}
-
-The external ratio is evaluated at the circulator injection port using the power delivered to the laser relative to its 0~dBm output. The normalized pump setting used for the comparison follows from the device current--power curve. The two injection ratios refer to different reference planes and should not be equated.
-
-Figures~\ref{fig:threshold_115_locking_region} and~\ref{fig:threshold_194_locking_region} show why matching the pump bias matters: the simulated locking boundary and residual response can change even at the same injection ratio.
-
-\section{Summary}
-
-The fiber measurements support the modeled locking and modulation-transfer trends. The optical sweeps independently characterize spectral following but do not directly measure relative phase. Neither measurement tests dot-product accuracy; the next chapter reports the separate chip-scale interference and PAM16 computation experiments.
+The measurements support the predicted broadening of the locking range
+and identify where the injected laser suppresses source modulation.
+Neither optical spectral following nor a weak RF response directly
+measures the relative phase between two interfering paths. Chapter~\ref{ch:chip_detection}
+tests that phase relationship through coherent detection on a photonic chip.

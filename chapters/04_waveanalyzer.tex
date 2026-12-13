@@ -1,16 +1,13 @@
-\subsection{WaveAnalyzer Spectra and Model Comparison}
-\label{sec:waveanalyzer}
-
-Optical spectral following was measured with a Santec TSL-570 source and a Finisar WaveAnalyzer 1500S. Eleven nominal injection ratios from $-25$ to $-15$~dB were tested in 1~dB steps. At each setting the source was swept upward from 1550.3002 to 1550.3400~nm in steps of 0.0002~nm, yielding 200 spectra per sweep and 2200 in total. The source step corresponds to about 24.95~MHz, distinct from the analyzer's 100~MHz native grid. Each setting was measured with one increasing-wavelength sweep, so these scans do not establish hysteresis or repeatability.
+The locking range broadened monotonically as the injection ratio increased
+(Figs.~\ref{fig:wa_spectra} and~\ref{fig:wa_edges}). Its full width grew
+from 374.2~MHz at $-25$~dB to 972.9~MHz at $-15$~dB, a factor of 2.6.
 
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=\linewidth]{images/pam16/spectra-zoom.pdf}
-    \caption[WaveAnalyzer optical spectra]{Optical spectra near the inferred locking intervals. Each panel represents one nominal injection ratio; the horizontal axis is the source setting and the vertical axis is the measured spectral wavelength. Dashed lines mark fitted transitions of the dominant peak. The maps show spectral following, not a direct measurement of relative phase.}
+    \caption[WaveAnalyzer optical spectra]{Measured optical spectra versus source wavelength at eleven injection ratios. Dashed lines mark the interval over which the dominant peak follows the source.}
     \label{fig:wa_spectra}
 \end{figure}
-
-The dominant peak was refined by quadratic interpolation in logarithmic power. A three-segment fit to its wavelength trajectory used a unit-slope central branch and independently fitted outer branches. The minimum-residual transitions were placed midway between adjacent source settings. Detuning was defined as source frequency minus the per-sweep injected-laser reference. That reference was estimated from the two unlocked ends of the sweep (25 spectra per side), and the source coordinate was corrected using resolved source peaks. These corrections affect the placement of both boundaries, but a common frequency-reference shift leaves their separation unchanged.
 
 \begin{figure}[htbp]
     \centering
@@ -19,25 +16,16 @@ The dominant peak was refined by quadratic interpolation in logarithmic power. A
     \label{fig:wa_edges}
 \end{figure}
 
-Figures~\ref{fig:wa_spectra} and~\ref{fig:wa_edges} show that the inferred
-locking width grows from 374.2 to 972.9~MHz across the measured range.
-At $-25$~dB, the detuning extends from $-172.4$ to $+201.8$~MHz.
-At $-15$~dB, it extends from $-482.5$ to $+490.4$~MHz.
-
-Subtracting the two edge fits gives the empirical locking width
-\[
-    W_{\mathrm{fit}}(x) = \bigl(5164.49\,10^{x/20}+79.11\bigr)\,\mathrm{MHz},
-\]
-where $x$ is the nominal injection ratio in dB. The fit is used only over
-the measured range; its intercept is not extrapolated to zero injection.
-
-For the comparison with the $\alpha=2$ rate-equation model, the simulated locking mask requires both $\Delta I/\bar I\leq0.10$ and $\Delta\phi\leq0.10$~rad. The connected region containing zero detuning supplies the model boundary. A single horizontal shift fitted to the 22 measured edges, with no detuning translation, gives $x_{\mathrm{model}}=x_{\mathrm{nominal}}-25.3570$~dB and a joint boundary RMSE of 22.41~MHz. The background in Fig.~\ref{fig:wa_model} classifies the model's calculated phase and intensity behavior; only the overlaid triangles come from the optical spectra.
+The $\alpha=2$ rate-equation simulation reproduced the observed broadening
+(Fig.~\ref{fig:wa_model}). Fitting a single offset of $-25.36$~dB to the
+injection-ratio axis, without shifting detuning, gave an RMS difference of
+22.41~MHz across the 22 measured boundaries. This offset aligns the
+experimental and simulated injection strengths; it is not a measurement
+of the coupling coefficient $\kappa$.
 
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=\linewidth,height=.65\textheight,keepaspectratio]{images/pam16/model-locking.pdf}
-    \caption[WaveAnalyzer boundaries and simulated locking map]{Calculated $\alpha=2$ locking mask and measured spectral boundaries. The left panel shows the model domain; the right panel enlarges the shifted experimental points. Red curves mark calculated boundaries, and triangles show the experimentally inferred edges after horizontal alignment.}
+    \caption[WaveAnalyzer boundaries and simulated locking map]{WaveAnalyzer spectral boundaries (triangles) overlaid on the simulated locking region for $\alpha=2$. The background and red boundaries come from simulated intensity and phase criteria. The right panel enlarges the comparison.}
     \label{fig:wa_model}
 \end{figure}
-
-The approximately $-25.36$~dB offset is an effective injection-strength coordinate alignment, not a measured optical loss or the value of $\kappa$. In a model where injected-field amplitude scales with the square root of optical power, the same offset corresponds to a dimensionless field scale of $10^{-25.3570/20}\approx0.0540$. The absolute coupling coefficient remains dependent on the model normalization. This multi-ratio spectral fit is distinct from the single-condition RF/VNA comparison.

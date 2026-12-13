@@ -1,8 +1,21 @@
-\chapter{Chip-Scale and Distributed System Concepts}
+\chapter{Chip-Scale Coherent Detection and Photonic Computing}
+\label{ch:chip_detection}
+
+Chapter~\ref{ch:oil_validation} characterized the injected laser through
+its optical spectrum and RF response. Here we interfere its output with
+a retained portion of the source field on a photonic chip. The first
+chip tests phase stabilization and differential detection with known
+modulation waveforms. The second chip uses an integrated PN-junction
+modulator to encode one of two PAM16 operands for coherent multiplication.
 
 \section{Motivation for Chip-Scale Integration}
 
-The fiber experiments validate the basic optical injection-locking and coherent-interference workflow, but a practical distributed photonic processor requires a compact and stable implementation. Chip-scale integration reduces optical path drift, improves mechanical stability, and makes it possible to replicate injection-locked coherent processing nodes across many wavelengths or spatial channels.
+Injection locking provides a common carrier reference, but the relative
+phase at the detector also depends on the optical paths between the
+lasers and the combiner. Integrating the couplers, phase shifters, and
+waveguides shortens the separate optical paths. The experiments retain
+external lasers and fiber connections, so active control of the
+interference phase remains necessary.
 
 \begin{figure}[t]
     \centering
