@@ -126,23 +126,14 @@ using a common voltage table for both channels.
     \label{fig:pam16_sweeps}
 \end{figure}
 
-We defined the CH1 zero at a designated point on the initial sweep
-and the CH2 zero at a sweep minimum. Neither reference establishes
-absolute optical extinction. To stay within the selected response
-branches, we allowed the lowest encoded level in each arm to lie above
-its reference. For level index $\ell=0,\ldots,15$, the target fields
-in normalized symbol coordinates were
-\begin{equation}
- u_\ell=\rho_1+(1-\rho_1)\frac{\ell}{15},\qquad
- v_\ell=\rho_2+(1-\rho_2)\frac{\ell}{15},
- \label{eq:pam16_targets}
-\end{equation}
-with $\rho_1=0.109366$ and $\rho_2=0.241959$. Sixteen levels span
-fifteen intervals, giving target steps of 0.05938 and 0.05054,
-respectively. Table~\ref{tab:pam16_levels} compares the voltage
-settings and the mean coherent responses with these targets.
-
-\input{chapters/pam16_level_table}
+With one arm held constant and the phase bias fixed, equally spaced
+field amplitudes produce equally spaced BPD voltages. The voltage
+therefore varies linearly with the symbol index, up to a gain and an
+offset (Fig.~\ref{fig:pam16_levels}). Equal spacing does not require
+the lowest level to be zero. Both calibrated fields retain a positive
+offset, so their product $E_1E_2$ is not rescaled to span $[0,1]$.
+We retain these offsets in the ideal symbols $u$ and $v$ and compare
+the simultaneous BPD output with their product $uv$.
 
 For the 100-pair experiment, separate training and validation captures
 allowed bounded adjustments to interior drive voltages while keeping
@@ -156,30 +147,6 @@ table. These adjustments preceded the measurement used for evaluation.
     \caption{Measured sixteen-level responses. Upper panels show BPD voltage versus nominal AWG drive voltage; lower panels compare the normalized field responses with offset-inclusive ideal targets. Error bars show one standard deviation across ten records.}
     \label{fig:pam16_levels}
 \end{figure}
-
-Figure~\ref{fig:pam16_levels} distinguishes the spacing of the mean
-levels from their variation across ten records. The measured lowest
-levels were 0.108395 and 0.239494, corresponding to 34.918 and
-82.324~mV above the respective voltage references. Across the sixteen
-levels, the RMS difference between the mean response and its target
-was 0.00451 on CH1 and 0.02047 on CH2, approximately 0.08 and 0.41
-of the respective target steps. The on-chip channel also showed larger
-record-to-record variation. These measurements quantify the quality of
-the two calibrations; they do not isolate the contribution of either
-modulator to the final product error.
-
-Keeping the offsets in Eq.~\eqref{eq:pam16_targets} matters for the
-definition of an ideal product. For logical coordinates $x,y$ on the
-grid $0,1/15,\ldots,1$, the encoded product is
-\begin{equation}
-\begin{aligned}
- uv={}&\rho_1\rho_2+\rho_2(1-\rho_1)x+\rho_1(1-\rho_2)y\\
-      &+(1-\rho_1)(1-\rho_2)xy .
-\end{aligned}
-\end{equation}
-Subtracting a constant output offset would leave terms proportional
-to each input separately. We therefore evaluate the measured products
-against $uv$, including both offsets, throughout the following analysis.
 
 \clearpage
 \subsection{Acquisition and Fixed-Vector Results}
