@@ -1,36 +1,33 @@
 \chapter{Fiber Experimental Validation}
 
-This chapter uses two complementary measurements: RF spectra and VNA responses characterize the injected laser's dynamics, while optical spectra from a WaveAnalyzer track the dominant optical line during a source-wavelength sweep. The optical measurements are introduced here and reported after the RF/VNA comparison.
+This chapter first uses optical spectra to infer locking ranges at different injection ratios. It then compares electrical spectra and modulation responses with the rate-equation simulations.
 
 \section{Experimental Objective}
 
 The fiber experiment tests whether the modeled injection-locking trends appear in a physical optical link. We compare an external injection ratio of $-15$~dB with an effective intracavity ratio of $-40$~dB in the simulation. The simulation uses $\alpha=2$ and a pump bias of approximately $1.94$ times threshold, corresponding to the injected-laser output near 0~dBm.
 
-The measurements are organized as a sequence of increasingly system-relevant tests. First, an unmodulated source laser is used to measure the baseline optical injection-locking response and to identify the locking boundary as the laser detuning is swept. Second, an electro-optic modulator is inserted in the source path so that the remote carrier carries sidebands before injection. This modulated-source case tests whether the locked laser behaves as a clean carrier recovery element or whether source modulation is transferred into the local laser output. Finally, the locked carrier is used in a coherent fiber interference setup, which connects the laser-level locking measurement to the optical multiplication mechanism required for distributed coherent processing.
+\section{Unmodulated Optical Locking-Range Measurements}
 
-\section{Unmodulated Source Injection}
-
-The unmodulated experiment measures the baseline carrier-locking behavior. A tunable source laser is injected into the target laser through a fiber-based injection path, and the injected laser output is monitored while the detuning is swept. This measurement establishes the locking range and identifies the residual RF features that remain after the carrier is locked.
-
-Figure~\ref{fig:fiber_unmodulated_setup} shows the unmodulated injection-locking setup. The source laser provides the master optical field. A polarization controller (PC1) aligns the input polarization, and a variable optical attenuator (VOA) sets the injection ratio before the signal enters the optical circulator. The injected laser is connected to another port of the circulator through PC2, which controls the polarization of the injected field at the laser input. The circulator routes the injection signal into the laser while directing the laser output toward the measurement path. PC3 is used to optimize the output polarization before a 50/50 splitter sends the signal to the optical spectrum analyzer (OSA) and to a photodetector (PD). The OSA records the optical spectrum during the detuning sweep, while the PD and spectrum/vector analyzer (SVA) measure the RF response of residual intensity oscillations.
+We first swept the unmodulated source wavelength at eleven nominal injection ratios and recorded the injected-laser spectrum with a WaveAnalyzer. The wavelength interval over which the dominant optical line followed the source was used to infer the locking range at each injection ratio. In Fig.~\ref{fig:fiber_unmodulated_setup}, the variable optical attenuator (VOA) sets the injection level, and the circulator routes the injected-laser output directly to the WaveAnalyzer.
 
 \begin{figure}[t]
     \centering
-    \includegraphics[width=0.92\textwidth]{fiber_unmodulated_source_setup.png}
-    \caption{Fiber setup for unmodulated-source optical injection locking. This configuration measures the baseline locking response before modulation sidebands are added to the source.}
+    \includegraphics[width=\linewidth]{fiber_waveanalyzer_setup.png}
+    \caption{WaveAnalyzer setup for unmodulated optical locking-range measurements. The circulator routes the injected-laser output directly to the optical analyzer.}
     \label{fig:fiber_unmodulated_setup}
 \end{figure}
 
-\section{Modulated Source Injection}
+\input{chapters/04_waveanalyzer}
+\clearpage
 
-The modulated-source experiment adds data-like sidebands to the source before injection. This configuration is closer to the intended distributed coherent computing system, where the remote optical carrier also carries information. The measurement probes whether the injected laser locks primarily to the carrier or whether source modulation leaks into the recovered local carrier.
+\section{Unmodulated and Modulated RF Response}
 
-The modulated setup in Fig.~\ref{fig:fiber_modulated_setup} keeps the same injection and monitoring path as the unmodulated measurement, but adds an electro-optic modulator (EOM1) after the source laser. Waveform generator WG1 drives the modulator and sets the modulation format and depth. PC1 before the EOM adjusts the source polarization for efficient modulation, and the VOA after the modulated path again controls the injection ratio. After the circulator, PC3, splitter, PD, OSA, and SVA play the same roles as in the unmodulated experiment. This matched layout is important because changes between the two measurements can then be attributed primarily to the presence of source modulation rather than to a different optical path.
+After measuring the optical locking ranges, we used the spectrum and vector network analyzer (SVA) to characterize the injected-laser RF response at the nominal $-15$~dB injection ratio used for the subsequent model comparison. With no modulation applied to the source electro-optic modulator (EOM), the SVA in spectrum mode recorded RF intensity spectra across optical detuning. We then drove the source EOM and used the same SVA in vector network analyzer (VNA) mode to measure the response at the modulation frequency. In both cases, the photodetector (PD) converted the injected-laser output to the electrical signal read by the SVA.
 
 \begin{figure}[t]
     \centering
-    \includegraphics[width=0.92\textwidth]{fiber_modulated_source_setup.png}
-    \caption{Fiber setup for modulated-source injection locking. The source laser is modulated before injection so that the carrier-locking process can be evaluated in the presence of sidebands.}
+    \includegraphics[width=\linewidth]{fiber_sva_setup.png}
+    \caption{SVA setup for unmodulated and modulated injection. With the EOM drive off, the SVA records the RF spectrum. With the EOM driven, the SVA measures the modulation response in VNA mode.}
     \label{fig:fiber_modulated_setup}
 \end{figure}
 
@@ -91,10 +88,6 @@ S_{21,\mathrm{master}}(f)
 30~\mathrm{dB}.
 \]
 In the unmodulated case, no external modulation is applied. The experiment therefore uses the injected-laser RF spectrum measured directly in the SVA spectrum mode. The corresponding simulation is obtained by taking the FFT of the slave-laser output intensity, without dividing by a source-modulation response.
-
-\clearpage
-\input{chapters/04_waveanalyzer}
-\clearpage
 
 \section{Effective Coupling Calibration}
 
