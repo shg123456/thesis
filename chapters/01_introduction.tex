@@ -144,96 +144,121 @@ enough power for the required detection precision after splitting
 and propagation losses. These costs accompany the potential energy
 savings of photoelectric multiplication \cite{hamerly2019large}.
 
+A further cost arises when the input arrives over fiber. A digital
+receiver first detects and digitizes the waveform. A local optical
+processor must then encode those values onto light again. Whether
+the receiver can avoid that conversion depends on how the processor
+represents its operands and reads out their product.
+
+\section{Photonic Architectures for a Weighted Sum}
+
+Consider again the nine pixels of an image patch. They can arrive
+on nine wavelengths, in nine waveguides, or in nine successive
+time slots. Each choice changes where the weights are applied and
+what the detector measures.
+
+\subsection{Wavelength Channels and Microring Weight Banks}
+
+In the broadcast-and-weight network of Tait et al.\
+\cite{tait2017neuromorphic}, each input modulates a different
+wavelength. The multiplexer in Fig.~\ref{fig:intro_rings}(a)
+combines the channels, and a splitter sends the same set to each
+weight bank. Tuning a microring resonance relative to one channel
+changes how much power reaches each of two detector inputs.
+If a fraction $T$ reaches the positive input and the rest reaches
+the negative input, an ideal balanced receiver assigns the
+channel a weight $T-(1-T)=2T-1$. Equal splitting gives zero weight
+without turning off the input.
+
 \begin{figure}[!htb]
- \centering
- \includegraphics[width=.97\linewidth]{comparison_conventional_vs_oil.png}
- \caption[Digital and coherent processing of a received optical signal]{Processing an optical input at a receiving node.
- \textbf{(a)} Conventional digital processing recovers and buffers the input.
- \textbf{(b)} Carrier recovery allows the received field to participate
- directly in a coherent operation before electrical readout.}
- \label{fig:intro_comparison}
+\centering
+\includegraphics[width=\linewidth]{tait2017-fig1.png}
+\caption[Microring weight banks for broadcast-and-weight processing]{Microring
+weight banks. (a) Wavelength broadcast and differential readout.
+(b,c) Four-node chip and splitter. (d) Experimental subnetwork.
+Reproduced from Tait et al.~\cite{tait2017neuromorphic},
+\href{https://doi.org/10.1038/s41598-017-07754-z}{Fig.~1},
+\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.}
+\label{fig:intro_rings}
 \end{figure}
 
-Figure~\ref{fig:intro_comparison} identifies the conversion step addressed
-here. In the digital path, the receiver detects the optical waveform,
-digitizes it, and makes the input available to the processor. Feeding
-that input to a local optical multiplier would require encoding it
-onto light again. In the second path, a portion of the arriving signal
-remains optical up to the interference stage. The potential saving is
-in the intermediate conversion and buffering of the input. The
-architecture still requires optical sources, electronic control, and
-detection of the output. The experiments below evaluate the physical
-operation rather than claim a measured system-level energy advantage.
+When the beat frequencies between channels lie outside the
+electrical bandwidth, the receiver sums weighted powers without
+requiring stable relative optical phases. The price of parallelism
+is visible in Fig.~\ref{fig:intro_rings}(b): four inputs and four
+outputs require sixteen rings. Two simultaneous nine-pixel filters
+would require eighteen weights. Each ring must remain aligned to
+its assigned wavelength without appreciably changing the response
+of its neighbors. Chip area and spectral selectivity therefore
+limit different dimensions of the array.
 
-\section{Architectures for Weights and Outputs}
+\subsection{Coherent Interferometer Meshes}
 
-\subsection{Where the Weights Reside}
+A coherent mesh combines fields before detection. Follow one input
+in Fig.~\ref{fig:intro_mesh}(a). Each Mach--Zehnder interferometer
+(MZI) divides the field between two paths. The internal phase in
+panel (b) sets the splitting ratio, while a second phase controls
+how fields interfere at later stages. Several paths can reach the
+same output, so their complex amplitudes jointly determine a matrix
+entry \cite{shen2017deep,hamerly2022fault}.
 
-One way to implement a matrix is to assign a physical element to
-each weight. In a wavelength-multiplexed system, for example, the
-different inputs can occupy different wavelengths. A bank of tunable
-filters selects the fraction of each wavelength that reaches a
-receiver \cite{tait2017neuromorphic}. In a coherent interferometer
-mesh, tunable phase shifts and coupling ratios jointly determine the
-transformation between input and output waveguides
-\cite{shen2017deep,bogaerts2020programmable}. In the latter case
-a single phase shifter need not correspond to a single matrix entry.
-
-Spatially retaining a matrix allows many inputs to pass through the
-same settings. The cost is physical size. For a direct array with
-one weight element per coefficient, an $M$-by-$N$ transformation
-requires $MN$ elements. Doubling both dimensions quadruples the
-number of weights. Waveguide routing, electrical contacts, thermal
-isolation, and monitoring occupy additional area. As a result, the
-number of coefficients that can be set and maintained simultaneously
-may constrain the matrix size before the symbol rate of an individual
-modulator becomes limiting.
-
-A different approach is to encode successive coefficients on one
-modulator. A branch assigned to row $m$ carries the waveform
-$w_{m1},w_{m2},\ldots,w_{mN}$ in synchrony with the input. The branch
-can evaluate a longer row by extending the sequence rather than
-adding a new device for each column. This changes the constraint
-from the area of a static weight array to the bandwidth of the weight
-source, the alignment of two waveforms, and the time available for
-accumulation. The receiver investigated here uses this sequential
-representation.
-
-\subsection{How the Outputs Are Formed}
-
-A second architectural choice concerns where addition occurs. In a
-coherent mesh, contributions can add as fields before detection.
-Measuring the resulting power then squares the magnitude of the
-field sum. In an intensity-weighted system, independent optical
-channels can contribute photocurrents at the same detector. In a
-time-multiplexed coherent multiplier, a pair of detectors can instead
-produce one signed product per symbol. Integration of the current,
-or numerical summation of the sampled products, then gives the row
-output \cite{hamerly2019large,zhu2024matrix}.
-
-\begin{table}[!htbp]
+\begin{figure}[!htb]
 \centering
-\caption{Physical choices for implementing a linear operation.}
-\label{tab:intro_architectures}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.26\linewidth}>{\raggedright\arraybackslash}p{.32\linewidth}>{\raggedright\arraybackslash}p{.32\linewidth}@{}}
-\toprule
-Architecture & Weight encoding & Output formation\\
-\midrule
-Wavelength bank & Transmission at each wavelength & Sum of detected powers or difference of two sums\\
-Coherent mesh & Coupling ratios and phase shifts & Field superposition at each output port\\
-Temporal multiplier & Synchronized weight waveform & Balanced detection followed by accumulation\\
-\bottomrule
-\end{tabular}
-\end{table}
+\includegraphics[width=.62\linewidth]{hamerly2022-fig1.png}
+\caption[Coherent matrix transformation in an interferometer mesh]{A
+six-mode mesh (a), its phase controls (b), splitting errors (c),
+and two alternative couplers (d,e). Reproduced from Hamerly
+et al.~\cite{hamerly2022fault},
+\href{https://doi.org/10.1038/s41467-022-34308-3}{Fig.~1},
+\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.}
+\label{fig:intro_mesh}
+\end{figure}
 
-Table~\ref{tab:intro_architectures} separates the location of the
-weights from the way the result is read out. For example, a temporal
-multiplier with one receiver produces one dot product per input
-sequence. To obtain several rows during the same sequence, each row
-needs its own weight stream and readout path. If only one such path
-is available, the input has to be repeated or stored. Output
-parallelism therefore matters even when the number of weights per
-row is no longer set by chip area.
+An ideal lossless mesh implements a unitary matrix $U$. For
+two identical inputs, an output that subtracts the two fields
+can be dark even though each input carries power. A single
+photodiode measures $|(U\mathbf{x})_m|^2$, however, so it cannot
+distinguish opposite signs of the output field. Recovering the
+sign requires a reference or an alternative encoding. A general
+nonunitary filter also needs additional degrees of freedom, such
+as adjustable attenuation between two meshes. The triangular
+mesh alone uses $N(N-1)/2$ tunable couplers for $N$ modes.
+Fabrication errors can restrict the splitting ratios available
+to each coupler [Fig.~\ref{fig:intro_mesh}(c)], complicating the
+calibration of a large transformation.
+
+\subsection{Time-Encoded Weights and Balanced Detection}
+
+A third approach reuses one multiplier for successive entries of
+a row. In Fig.~\ref{fig:intro_homodyne}(b), the input pulses
+travel horizontally and copies of the same sequence reach
+different receivers. Each vertical stream supplies the weights
+for one output \cite{hamerly2019large}. The inset shows where
+multiplication occurs. A beam splitter superposes the input and
+weight fields. Subtracting the two photocurrents cancels the
+individual powers and retains the interference term. For aligned
+real fields, integrating the current over nine pulse pairs gives
+one nine-pixel filter response.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=.78\linewidth]{hamerly2019-fig1.pdf}
+\caption[Photoelectric multiplication with synchronized pulse streams]{A
+neural network (a) and a layer with balanced homodyne receivers
+(b). The integrators accumulate products before activation.
+Reproduced from Hamerly et al.~\cite{hamerly2019large},
+\href{https://doi.org/10.1103/PhysRevX.9.021032}{Fig.~1},
+\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.}
+\label{fig:intro_homodyne}
+\end{figure}
+
+Increasing the filter length now requires more time slots rather
+than more rings or interferometers. Each simultaneous output still
+needs its own weight stream and receiver. More importantly, pulse
+overlap alone does not guarantee the desired product. The fields
+must also maintain a known relative optical phase. This requirement
+becomes particularly important when the input and weights originate
+at different sites.
 
 \section{The Locality Constraint in Coherent Processing}
 
@@ -270,16 +295,56 @@ data in the original field. A common carrier solves the frequency
 problem, but any additional difference in the two optical path
 lengths must still be controlled.
 
-\section{Direct Processing of a Received Optical Field}
+\section{From Carrier Recovery to Direct Optical Processing}
 
-Optical injection locking (OIL) provides a way to derive the local
-reference from the arriving signal \cite{liu2020optical,liu2015homodyne}.
-In our proposed architecture \cite{gao2026coherent}, the receiver
-splits the incident light before photodetection. One branch retains
-the original data. A second branch injects a fraction of the field
-into a local semiconductor laser. Within an appropriate range of
-detuning and injected power, the local laser oscillates at the
-source frequency with a bounded relative phase.
+Why not simply split the incoming light and apply a weight to one
+copy? If the received field amplitude is $x_n$, the weighted copy
+has amplitude $w_n x_n$. Their interference then gives a term
+proportional to $w_n x_n^2$ rather than $w_n x_n$. An independent
+laser avoids the extra factor of $x_n$ but introduces the beat in
+Eq.~\eqref{eq:intro_beat}. The receiver needs a local field that
+follows the incoming carrier without copying its data.
+
+\subsection{A Reference Derived from the Received Signal}
+
+Liu and Slav\'ik describe a related problem in carrier-assisted
+orthogonal frequency-division multiplexing (OFDM)
+\cite{liu2020optical,liu2015homodyne}. In Fig.~15 of their review,
+the transmitter leaves a carrier tone between two groups of data
+subcarriers. The receiver directs 1\% of the received power to
+a local laser and sends the remaining 99\% to the signal port.
+Through optical injection locking (OIL), the laser synchronizes
+to the tone and acts as the local oscillator for homodyne detection
+[Fig.~\ref{fig:intro_carrier}(a)]. A guard band separates the
+tone from the nearest data subcarriers. Widening it eases carrier
+selection but leaves less spectrum for data.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=.97\linewidth]{carrier-reference.pdf}
+\caption[Carrier recovery for communication and multiplication]{Two uses
+of a recovered optical carrier. (a) Homodyne reception, illustrated
+here from the principle in Liu and Slav\'ik~\cite{liu2020optical},
+\href{https://doi.org/10.1109/JLT.2019.2945718}{Fig.~15}.
+(b) Local modulation of the recovered field for multiplication
+\cite{gao2026coherent}. Blue denotes the received field and green
+the local laser output.}
+\label{fig:intro_carrier}
+\end{figure}
+
+\subsection{Applying a Local Weight to the Recovered Carrier}
+
+In Fig.~\ref{fig:intro_carrier}(b), we insert a weight modulator
+between the locked laser and the interference coupler. The receiver
+now measures products rather than decoding each input before
+computation. Unlike the OFDM example, our amplitude sequence
+need not leave a vacant band beside the carrier. Slow variations
+of the input can therefore appear on the local field even when
+the laser remains locked. The relevant question is how much
+modulation transfers at each frequency, not simply whether the
+carrier is recovered. The tap fraction must also be chosen for the
+available optical power and detuning; the 1\% value above belongs
+to the communication example.
 
 \begin{figure}[!htb]
     \centering
@@ -292,58 +357,32 @@ source frequency with a bounded relative phase.
     \label{fig:proposed_architecture}
 \end{figure}
 
-The two branches in Fig.~\ref{fig:proposed_architecture} have opposite
-requirements. The bypass must preserve the incident modulation. The
-local laser should follow the carrier while rejecting as much of
-that modulation as possible. Otherwise the local weight modulator
-acts on a field that already contains the input sequence. For
-example, if a residual fractional modulation $\epsilon x_n$ remains
-on the local carrier, the measured product at fixed phase scales as
+In the multiplier of Fig.~\ref{fig:proposed_architecture}(d),
+consider imperfect carrier recovery. If a fractional modulation
+$\epsilon x_n$ remains on the local field before weighting,
+the product at fixed phase scales as
 \begin{equation}
  x_n w_n(1+\epsilon x_n)=x_n w_n+\epsilon x_n^2 w_n .
  \label{eq:intro_leakage}
 \end{equation}
-This simple example assumes instantaneous leakage. It shows why
-a constant receiver offset cannot in general remove the error.
-The actual laser has a frequency-dependent response, so the error
-can also depend on preceding symbols.
-
-A direct optical receiver must therefore satisfy two independent
-tests. First, changes in the incoming data should have little effect
-on the nominally unmodulated local field. Second, when a known
-weight is applied, the detected product should follow both operands
-over the desired range. Measuring the frequency of the recovered
-carrier answers neither question by itself.
+The error depends on the data and cannot be removed by subtracting
+a constant offset. This example assumes instantaneous leakage.
+A frequency-dependent response can also introduce errors from
+preceding symbols.
 
 \section{Scope of the Dissertation}
 
-The central question is whether a modulated optical input can
-provide both the data and the carrier reference required for a
-coherent operation at a receiving node. We examine this question
-at three scales: the response of a single laser, the product of
-two optical fields, and the sum of a sequence of products. The
-distinction matters because a small error in a sum can conceal
-large errors of opposite sign in its individual terms. We
-therefore compare individual products as well as complete dot
-products with their numerical values.
+We test how much modulation reaches the locked laser and how
+accurately the receiver multiplies two real, nonnegative field
+amplitudes. We assess both individual products and their sums
+because errors of opposite sign can cancel during accumulation.
+The measurements address one receiver, not the energy efficiency
+of an entire network.
 
-The experiments use real, nonnegative field amplitudes for the
-two operands. Reversing the sign of an interference signal by
-changing the relative phase tests a separate property of the
-receiver. A processor that handles arbitrary signed weights
-would also need to control that phase for each weight. Similarly,
-the measured accuracy of one receiver does not determine the
-energy per operation of a network. That calculation would have
-to include the laser power, losses from splitting the light,
-modulator drivers, phase control, and electronic readout.
-
-Chapter~\ref{ch:oil_background}
-introduces injection locking, its use in optical communications,
-and the dynamics that govern modulation transfer.
-Chapter~\ref{ch:theory} develops the numerical model and tests
-carrier recovery and dot-product formation under controlled
-conditions. Chapter~\ref{ch:slow} compares the laser model with
-fiber measurements and examines slow modulation and balanced
-detection on chip. Chapter~\ref{ch:fast} is reserved for high-speed
-experiments. Chapter~\ref{ch:conclusion} summarizes the results and
-considers how one source could serve multiple processing nodes.
+Chapter~\ref{ch:oil_background} introduces injection locking and
+its use in telecommunications. Chapter~\ref{ch:theory} models
+carrier recovery and dot products. Chapter~\ref{ch:slow} examines
+locking in fiber and coherent detection on chip.
+Chapter~\ref{ch:fast} is reserved for high-speed experiments.
+Chapter~\ref{ch:conclusion} considers how one source could serve
+multiple processing nodes.
