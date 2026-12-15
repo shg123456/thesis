@@ -110,37 +110,37 @@ which quantity stays in place, not whether the light is coherent.
 
 \begin{figure}[!htb]
 \centering
-\includegraphics[width=\linewidth]{dataflow-comparison.pdf}
-\caption[Weight-stationary and output-stationary data flow]{Data flow
-for a fixed matrix (a) and a time-multiplexed crossbar (b).
-In (a) an array cell stores a coefficient. In (b) a cell accumulates
-one output over successive input pairs \cite{rahimi2024realization}.}
+\makebox[.47\linewidth][l]{\sffamily\bfseries (a)}\hfill
+\makebox[.49\linewidth][l]{\sffamily\bfseries (b)}\par
+\raisebox{-.5\height}{\includegraphics[width=.47\linewidth]{weight-stationary.png}}\hfill
+\raisebox{-.5\height}{\includegraphics[width=.49\linewidth]{output-stationary.png}}
+\caption[Weight-stationary and output-stationary data flow]{%
+\textbf{(a)} Fixed-weight matrix--vector multiplication.
+\textbf{(b)} Time-multiplexed matrix--matrix multiplication.
+Rates are illustrative. Both panels from N.~Youngblood,
+ONR Annual Review, Dec.~11, 2026, slide~8.}
 \label{fig:intro_dataflow}
 \end{figure}
 
-In Fig.~\ref{fig:intro_dataflow}(a), a complete input vector can
-traverse the programmed array in one pass. Reusing the same weights
-spreads their programming cost over many input vectors. The
-readout, however, must accept a new output vector on each pass.
-What happens if the weights do not fit? For illustration, ten
-million cells on a $25~\mu$m square pitch occupy $62.5$~cm$^2$
-before peripheral circuitry. A $64\times64$ array holds only
-4,096 coefficients. Even with perfect packing, it would take at
-least 2,442 loads to process all ten million coefficients. Tiling
-the matrix saves chip area at the expense of repeated programming
-and, when a row spans tiles, combining partial sums.
+In Fig.~\ref{fig:intro_dataflow}(a), high-bandwidth memory (HBM)
+streams successive input vectors into a fixed photonic array.
+The six entries $x_{11},\ldots,x_{16}$ arrive together, and the
+array returns $y_{11},\ldots,y_{16}$. Reusing the weights saves
+programming energy, but the readout must keep pace with the input.
 
-In Fig.~\ref{fig:intro_dataflow}(b), row $i$ supplies $a_{ik}$
-and column $j$ supplies $b_{kj}$ at time step $k$. Their intersection
-retains the sum $c_{ij}=\sum_{k=1}^{K}a_{ik}b_{kj}$.
-The array dimensions now set the number of simultaneous outputs,
-while the sequence length sets the inner dimension $K$. An
-integrating receiver can read out one value per $K$ products,
-but both operands must arrive in synchrony. At symbol rate $R_s$,
-the payload takes $K/R_s$. For the 590 symbols at 100~MBaud in
-Chapter~\ref{ch:slow}, this is $5.9~\mu$s. Our experiment samples
-each product and accumulates it numerically, so it does not measure
-the energy savings of an integrating receiver.
+Array size limits how many weights can remain in place.
+For example, ten million cells on a $25~\mu$m square pitch occupy
+$62.5$~cm$^2$ before peripheral circuitry. A $64\times64$ array
+would need at least 2,442 loads to process the same weights.
+
+In Fig.~\ref{fig:intro_dataflow}(b), HBM supplies inputs $x_{kj}$
+from above and weights $y_{ik}$ from the left. Here $y_{ik}$ is
+a weight, not an output. Each intersection accumulates
+$c_{ij}=\sum_{k=1}^{K}y_{ik}x_{kj}$ before the full matrix is read
+out. This reduces readout frequency but requires synchronous streams
+for $K/R_s$ at symbol rate $R_s$. For 590 symbols at 100~MBaud,
+this is $5.9~\mu$s. In Chapter~\ref{ch:slow}, we instead sample
+each product and sum numerically.
 
 \section{Photonic Architectures for a Weighted Sum}
 
