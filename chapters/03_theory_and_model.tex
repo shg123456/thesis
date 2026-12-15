@@ -3,14 +3,11 @@
 
 \section{From Carrier Recovery to a Dot Product}
 
-A small modulation component on the recovered carrier can change a
-dot product even when the two lasers remain locked. The simple
-example in Eq.~\eqref{eq:intro_leakage} assumes that this component
-depends only on the current symbol. The frequency dependence in
-Fig.~\ref{fig:ro_sweeps} suggests a different picture: the local
-laser responds to a sequence of earlier symbols as well. Whether
-these contributions cancel depends on the timing and signs of the
-two input sequences.
+The instantaneous leakage model in Eq.~\eqref{eq:intro_leakage}
+cannot account for the frequency dependence in Fig.~\ref{fig:ro_sweeps}.
+In a laser with a finite response time, an earlier symbol can affect
+the current product. Whether these contributions cancel depends
+on the timing and signs of the two input sequences.
 
 In our theoretical study \cite{gao2026coherent}, we followed the
 complex field through one receiving node. Part of the incoming
@@ -36,7 +33,7 @@ rate equations govern all three calculations.
         \midrule
         Differential gain & $g_0$ & $10^{-8}$~ps$^{-1}$ \\
         Gain saturation & $s$ & $5\times10^{-7}$ \\
-        Linewidth enhancement factor & $\alpha$ & $0,\ 5$ \\
+        Linewidth enhancement factor & $\alpha$ & $0,\ 5$ (also 2 for MAC) \\
         Carrier lifetime & $\tau_n$ & $2$~ns \\
         Transparency carrier number & $N_0$ & $2.1\times10^8$ \\
         Photon lifetime & $\tau_s$ & $3.2$~ps \\
@@ -65,14 +62,15 @@ Eq.~\eqref{eq:net_gain} and imposing carrier balance gives
  \qquad E_0=A_{\rm fr}\,10^{R_{\rm inj}/20}.
  \label{eq:sim_seed}
 \end{equation}
-Here $E_0$ denotes the unmodulated seed amplitude and $R_{\rm inj}$
-is in dB. We fix $\kappa=1/t_{\rm rt}$ so that a change in injection
+Here $E_0$ is the seed amplitude $A_{\rm inj}$ of
+Eq.~\eqref{eq:ratio_convention} before modulation. We fix
+$\kappa=1/t_{\rm rt}$ so that a change in injection
 ratio changes only the applied field, not the coupling coefficient.
 The resulting ratio is an effective intracavity quantity. A power
 ratio measured at an external fiber port need not have the same
 numerical value.
 
-For each $\alpha$ in Table~\ref{tab:baseline_laser_parameters}, we
+For each of the two baseline cases $\alpha=0$ and 5, we
 scan $R_{\rm inj}$ from $-60$ to 0~dB in 1~dB increments and
 $\Delta\nu$ from $-30$ to $+30$~GHz in 100~MHz increments
 \cite{gao2026coherent}. Each of the $61\times601$ operating points
@@ -96,7 +94,7 @@ We quantify the first effect by the relative intensity swing
 \end{equation}
 and the second by the excursion of the unwrapped phase,
 \begin{equation}
-    \Delta\phi
+    \Delta\phi_{\rm pp}
     =
     \max\!\left(\phi_{\mathrm{unwrap}}\right)
     -
@@ -108,7 +106,7 @@ Unwrapping removes artificial jumps at the phase branch cut. We
 retain any linear phase drift at this stage because a nonzero
 frequency offset is precisely what the phase test should detect.
 We accept a point only if $\Delta I/\bar I\leq0.10$ and
-$\Delta\phi\leq0.10$~rad. A constant phase offset passes this test:
+$\Delta\phi_{\rm pp}\leq0.10$~rad. A constant phase offset passes this test:
 it can be compensated at the receiver.
 
 \begin{figure}[!htb]
@@ -119,7 +117,7 @@ it can be compensated at the receiver.
     geometry and intensity measurement. \textbf{(b)} Relative
     intensity swing for $\alpha=0$ and 5, with the 0.10 contour
     in red. \textbf{(c)} Yellow marks points that also satisfy
-    $\Delta\phi\leq0.10$~rad.}
+    $\Delta\phi_{\rm pp}\leq0.10$~rad.}
     \label{fig:simulation_locking_overview}
 \end{figure}
 
@@ -211,10 +209,11 @@ The plotted transfer is
     \label{fig:simulation_transfer_functions}
 \end{figure}
 
-The AM input amplitude is thus $\Delta E/E_0=m_a$ in fractional
-field units, and the PM input amplitude is $\Delta\phi=\pi m_\phi$
-in radians. Using the full field rather than its intensity avoids
-confusing a change in optical power with a change in field amplitude.
+The imposed AM depth is $m_a$ in fractional field units, and the
+peak phase drive is $\pi m_\phi$ in radians. We use the projected
+input in Eq.~\eqref{eq:sim_transfer} so that both traces undergo
+the same processing. In the small-signal limit the AM-to-AM ratio
+is the fractional response calculated in Eq.~\eqref{eq:ro_small_signal}.
 The direct responses quantify how much of the original modulation
 remains. The other two responses measure conversion between amplitude
 and phase. A weak AM-to-AM signal alone could therefore conceal
@@ -338,14 +337,15 @@ harmonics and its phase relative to the data.
 \subsection{Encoding the Remote Data and Local Weights}
 
 Let $x(t)$ and $y(t)$ be the signed, filtered waveforms of the
-remote data and local weights, respectively. Each input magnitude
-$a$ is encoded as two consecutive symbols $(+a,-a)$, with a
-$\pi$ phase change for the negative symbol. The pair has zero
-signed area before filtering. When both inputs reverse sign
-together, however, the ideal product is unchanged:
-$(-a)(-b)=ab$. This choice suppresses low-frequency content in the
-drive without cancelling the desired product. It does not make
-the instantaneous optical power constant.
+remote data and local weights, respectively. For each stream we
+independently draw a magnitude from eight equally spaced levels
+between zero and one and assign a random sign. A signed value $a$
+is transmitted as the antipodal pair $(a,-a)$. The signed field
+changes phase by $\pi$ between nonzero members of a pair.
+Before filtering, the pairs $(a,-a)$ and $(b,-b)$ each sum to
+zero, yet their two products are both $ab$, which can have either
+sign. This suppresses low-frequency content in the drive without
+cancelling the desired product or requiring constant optical power.
 
 Encoding doubles the rate from 5~Gbaud to 10~Gbaud, giving a
 100~ps encoded symbol interval. We apply a zero-order hold and a
@@ -388,9 +388,12 @@ after local modulation are
 The calibration removes the steady gain and phase offset of the
 locked laser. Since the denominator is fixed, it does not remove
 data-dependent fluctuations. The laser sees the carrier plus
-data, $1+x_j$, whereas the signed data field in the computational
-arm is $x_j$. The offset used to display the waveforms in
-Fig.~\ref{fig:simulation_mac}(b) is not part of the multiplication.
+data, $1+x_j$, whereas the model uses only the signed data field
+$x_j$ in the computational arm. Physically, retaining the carrier
+there would add a term proportional to the local weight. The
+signed-field calculation assumes that contribution is excluded.
+Chapter~\ref{ch:slow} instead retains the target field
+offsets in the definition of the two positive operands.
 
 A 3~dB coupler combines the fields. Subtracting the photocurrents
 cancels the two individual power terms and retains the interference
@@ -410,7 +413,7 @@ product.
 
 Writing $C_j=(1+a_j)e^{i\varphi_j}$ separates the residual
 fractional amplitude $a_j$ from the residual phase $\varphi_j$.
-For small deviations about the calibrated quadrature,
+For small deviations about the positive interference maximum,
 \begin{align}
  D_j-D_j^{\rm ideal}
  &=2x_jy_j\big[(1+a_j)\cos\varphi_j-1\big] \notag\\
@@ -443,14 +446,15 @@ other inputs, we next compare an ensemble of longer vectors.
 \subsection{Accuracy over Random Vector Pairs}
 
 At zero detuning we simulate $Q=1000$ independent pairs of remote
-and local vectors. Each contains 1024 active encoded symbols
-generated from eight magnitude levels at 100\% field modulation
-depth. The same input pairs are used for all nine combinations of
+and local vectors at 100\% field modulation depth. Each vector
+contains 512 signed values, or 1024 active encoded symbols.
+The same input pairs are used for all nine combinations of
 injection ratio and $\alpha$ in Fig.~\ref{fig:simulation_mac}(d).
 For vector pair $q$ define the accumulated error
-$\epsilon_q(L)=A_q(L)-A_q^{\rm ideal}(L)$. We report
+$\epsilon_q(L)=A_q(L)-A_q^{\rm ideal}(L)$. The normalized
+root-mean-square error (NRMSE) for the simulation is
 \begin{equation}
- {\rm NRMSE}(L)=100\%
+ {\rm NRMSE}_{\rm sim}(L)=100\%
  \sqrt{\frac{\sum_{q=1}^{Q}\epsilon_q(L)^2}
              {\sum_{q=1}^{Q}[A_q^{\rm ideal}(L)]^2}} .
  \label{eq:sim_nrmse}
@@ -495,12 +499,8 @@ shot noise and thermal noise. It therefore identifies a useful
 operating regime for testing, not an accuracy limit for a physical
 receiver.
 
-Chapter~\ref{ch:slow} first measures how far the source frequency
-can drift while the local laser follows it. The RF measurements
-then test how much modulation remains inside that interval.
-Finally, the chip experiments stabilize the interference phase
-and measure products and sums. Those experiments use a different
-encoding and report fitted residuals relative to the ideal range.
-Their percentages are not directly comparable to the RMS-normalized
-errors in Eq.~\eqref{eq:sim_nrmse}. The 10~Gbaud results here
-refer to the simulated encoded stream.
+The model specifies the injected field at the cavity. In the
+laboratory the accessible quantity is instead the power delivered
+to the laser port. To connect the two, Chapter~\ref{ch:slow} uses
+the measured locking boundaries to calibrate the injection axis
+before comparing modulation transfer.

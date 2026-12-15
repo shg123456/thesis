@@ -268,14 +268,16 @@ Detecting, digitizing, and remodulating the input would restore a
 common local source at the cost of an intermediate conversion.
 Can a separate local laser serve the same purpose?
 
-To illustrate the problem, consider two optical fields with constant
-amplitudes $A_s$ and $A_i$ during one symbol. Let $\Delta\nu$ be their
-frequency difference and $\phi_0$ their relative phase at the start
-of the symbol. Up to a fixed coupler phase, the interference term is
+Consider two optical fields with constant amplitudes $A_s$ and
+$A_i$ during one symbol. Let $\nu_b=\nu_s-\nu_i$ be the signed
+difference between their actual optical frequencies at the coupler
+and $\phi_0$ the relative phase at the start of the symbol. The
+interference term, including the coupler phase in $\phi_0$, is
 \begin{equation}
- 2A_s A_i\cos(2\pi\Delta\nu t+\phi_0).
+ 2A_s A_i\cos(2\pi\nu_b t+\phi_0).
  \label{eq:intro_beat}
 \end{equation}
+
 With a common frequency and an appropriate phase bias, this term
 is proportional to the desired amplitude product. With different
 frequencies, it changes during the symbol. A full beat cycle within
@@ -390,18 +392,13 @@ the input and the weights originate on different chips.
     \label{fig:proposed_architecture}
 \end{figure}
 
-Figure~\ref{fig:proposed_architecture}(a) traces the signal between
-two photonic accelerators through a digital router. The first
-interface detects and digitizes the waveform. The second converts
-the samples back to an analog drive and modulates another optical
-carrier. In Fig.~\ref{fig:proposed_architecture}(b), an optical
-circuit switch instead routes the modulated field to a selected
-node. If several nodes need the same vector simultaneously, an
-optical splitter supplies copies to the corresponding routes.
-Each node derives its reference from the copy it receives. The
-optical phase must be stable between the two arms at that node,
-but it need not be identical at different nodes when they return
-electrical results.
+Figure~\ref{fig:proposed_architecture}(a,b) contrasts two ways of
+moving an input between accelerators. A digital router requires
+detection and reconstruction of the optical waveform. An optical
+circuit switch can instead route the original field to a receiver
+that supplies its own weights. Chapter~\ref{ch:conclusion} considers
+how to extend this point-to-point link to simultaneous delivery
+of the same input to several sites.
 
 Consider the receiving node in Fig.~\ref{fig:proposed_architecture}(c).
 The illustrated 1:99 splitter taps 1\% of the light and preserves
@@ -413,20 +410,14 @@ modulator. The tap fraction is a design choice; the power reaching
 the laser after attenuation determines the injection ratio for
 a given local laser output.
 
-At symbol time $n$, let $x_n$ denote the received field envelope
-and $w_{mn}$ the weight applied to the recovered carrier at node
-$m$. The two balanced receivers in the proposed I/Q circuit differ
-by a $90^\circ$ phase shift. Subtraction at each receiver cancels
-the individual optical powers. With calibrated phase and detector
-polarity, the two differences give the real and imaginary parts
-of $x_n w_{mn}^{*}$, respectively. For real amplitudes only the
-in-phase output is needed. Accumulating it over $N$ aligned symbol
-pairs gives a signal proportional to
-$y_m=\sum_{n=1}^{N}w_{mn}x_n$. Nodes assigned different rows of
-the weight matrix can therefore compute different entries of
-$\mathbf{W}\mathbf{x}$ from the same transmitted vector. The
-theoretical study tests a single real-valued dot product; the
-multi-node I/Q network is a proposed extension \cite{gao2026coherent}.
+For real-valued fields, one balanced receiver measures a signal
+proportional to $w_{mn}x_n$ at the appropriate phase bias.
+Summing over time gives one row of Eq.~\eqref{eq:intro_mvm}.
+The proposed circuit also shows a second receiver with a
+$90^\circ$ phase shift for reading the other quadrature of a
+complex product. Our theoretical study tests a single real-valued
+dot product; the multi-node in-phase and quadrature (I/Q) network
+is a proposed extension \cite{gao2026coherent}.
 
 \subsection{Carrier Purity and Computational Accuracy}
 
@@ -445,27 +436,19 @@ For example, fractional leakage $\epsilon x_n$ changes the product to
  x_n w_n(1+\epsilon x_n)=x_n w_n+\epsilon x_n^2 w_n .
  \label{eq:intro_leakage}
 \end{equation}
-This data-dependent error cannot be removed by subtracting a constant.
-The example assumes instantaneous leakage. In a laser with a finite
-response time, earlier symbols can also affect the measured product.
-In our rate-equation simulations, weaker injection reduced residual
-modulation and improved dot-product accuracy as long as the laser
-remained locked \cite{gao2026coherent}. This trade-off motivates
-the two measurements in Chapter~\ref{ch:slow}: the detuning range
-over which locking is maintained and the frequency-dependent
-transfer of modulation within that range.
+A constant receiver offset cannot correct this error. Moreover,
+a real laser responds over a finite time, so preceding symbols
+can affect the current product. The central question is how much
+of the source modulation can be rejected without losing lock.
 
 \section{Scope of the Dissertation}
 
-We measure modulation transfer and multiplication accuracy at
-one receiver. We evaluate individual products of real, nonnegative
-field amplitudes as well as their sums because errors of opposite
-sign can cancel during accumulation.
-
-Chapter~\ref{ch:oil_background} introduces injection locking and
-its use in telecommunications. Chapter~\ref{ch:theory} models
-carrier recovery and dot products. Chapter~\ref{ch:slow} examines
-locking in fiber and coherent detection on chip.
-Chapter~\ref{ch:fast} is reserved for high-speed experiments.
-Chapter~\ref{ch:conclusion} considers how one source could serve
-multiple processing nodes.
+Chapter~\ref{ch:oil_background} develops the distinction between
+locking to a carrier and responding to its modulation. Chapter~\ref{ch:theory}
+uses the resulting rate equations to follow a signed input sequence
+through one simulated receiver. Chapter~\ref{ch:slow} tests carrier
+recovery in fiber and measures products of positive field amplitudes
+on chip. Both studies examine individual products as well as their
+sums, since errors of opposite sign can cancel. Chapter~\ref{ch:conclusion}
+draws on those results to propose a distributed matrix processor.
+The experiments reported here address a single receiving node.

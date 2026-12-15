@@ -3,10 +3,9 @@
 
 \section{Optical and RF Sweeps}
 
-Each optical sweep used 200 wavelength settings from 1550.3002 to
-1550.3400~nm in 0.0002~nm steps. Detuning is the source frequency
-minus the local reference estimated from the unlocked ends of
-each sweep.
+Section~\ref{sec:waveanalyzer} defines the edge extraction and
+the frequency reference. Here we examine the sensitivity of
+that reference to the spectra selected at the ends of each scan.
 
 \begin{figure}[!htbp]
     \centering
@@ -33,23 +32,24 @@ is a confidence interval.
 
 
 
-Figure~\ref{fig:injection_ratio_sweep_transfer_function} compares
-the amplitude transfer near zero detuning at five injection ratios.
+Figure~\ref{fig:injection_ratio_sweep_transfer_function} pairs
+the RF traces using a rounded shift of $-25$~dB to match the
+available simulation grid. The outermost settings, $-10$ and
+$-30$~dB, lie outside the optical calibration interval.
 
-The injection term $\kappa E_{\mathrm{inj}}$ allows an equivalent
-description in terms of field coupling. With a round-trip time of
-7~ps, the nominal coupling rate is
-$\kappa_0=1/t_{\mathrm{rt}}\approx1.43\times10^{11}~\mathrm{s}^{-1}$.
-At fixed external injection, the rounded $-25$~dB offset used for the
-RF comparison would correspond to
+At fixed seed power the equivalent coupling follows from
+Eqs.~\eqref{eq:sim_seed} and~\eqref{eq:wa_offset}:
 \[
-\frac{\kappa_{\mathrm{eff}}}{\kappa_0}=10^{-25/20}\approx0.056,
-\qquad
-\kappa_{\mathrm{eff}}\approx8.0\times10^9~\mathrm{s}^{-1}.
+ \kappa_{\rm eff}=\kappa_0\,10^{\delta/20},\qquad
+ \kappa_0=1/t_{\rm rt}\simeq1.43\times10^{11}~{\rm s}^{-1}.
 \]
-This is an equivalent parameterization, not an independent measurement
-of $\kappa$. The simulations keep $\kappa_{\mathrm{scale}}=1$ and use
-the shifted injection ratio only.
+The spectral fit gives $0.0540\kappa_0$ or approximately
+$7.71\times10^9~{\rm s}^{-1}$. The rounded RF shift would give
+$0.0562\kappa_0$ or $8.03\times10^9~{\rm s}^{-1}$. These are
+alternative descriptions of the injection scale. The model
+keeps $\kappa_0$ fixed and shifts the ratio only. The detector
+power correction in Eq.~\eqref{eq:exp_transfer} acts separately
+on the measured RF amplitude.
 
 \clearpage
 \section{Phase Control and Chip Layout}
@@ -82,14 +82,11 @@ offset for CH1 and 0.8~V peak-to-peak with zero offset for CH2.
 These are instrument settings, not independent measurements at
 the electrodes of the devices in Fig.~\ref{fig:pam16_installation}.
 
-Figure~\ref{fig:pam16_sweeps} shows the usable monotonic branch of
-each response. To increase the encoded level, the nominal AWG voltage
-increased from $-1.341$ to $+0.338$~V on CH1 but decreased from
-$+0.400$ to $-0.200$~V on CH2. We selected the drive voltages at
-the desired response levels, loaded them into separate AWG lookup
-tables, and adjusted the entries using the observed oscilloscope
-plateaus. The opposite slopes and unequal voltage increments preclude
-using a common voltage table for both channels.
+The middle panels of Fig.~\ref{fig:pam16_sweeps} use a designated
+point on the initial CH1 sweep and a minimum of the CH2 sweep as
+their respective zeros. These references define the coordinates
+for selecting drive voltages. They differ from the voltage offsets
+used below to convert receiver samples to symbol values.
 
 \begin{figure}[!htbp]
     \centering
@@ -115,19 +112,16 @@ simultaneous modulation. We used the same constants for all 100
 random pairs. These coordinates do not restore the absolute DC level
 of the AC-coupled receiver.
 
-Figure~\ref{fig:pam16_fixed_traces} compares the two single-channel
-responses with the simultaneous drive for the same Group~0 pair.
-The first two traces use the individual PAM16 levels as references;
-the third uses their symbol-by-symbol product. The simultaneous output
-was acquired directly from the BPD with both drives active. It was
-not constructed by multiplying the two single-channel recordings.
+In Fig.~\ref{fig:pam16_fixed_traces}, the dashed references are
+$u_i$, $v_i$ and $u_iv_i$, respectively, using the target levels
+of Eq.~\eqref{eq:pam16_alphabets}.
 
 \begin{figure}[!htbp]
     \centering
-    \includegraphics[width=.79\linewidth]{images/pam16/ch1.pdf}\par\smallskip
-    \includegraphics[width=.79\linewidth]{images/pam16/ch2.pdf}\par\smallskip
-    \includegraphics[width=.79\linewidth]{images/pam16/both.pdf}
-    \caption[Fixed-pair coherent waveforms]{Group~0 ten-acquisition mean traces under CH1-only, CH2-only, and simultaneous Both modulation, from top to bottom. Panels show the 6.4~$\mu$s analysis window and a view of the first fifty valid symbols. Dashed traces indicate offset-inclusive ideal references.}
+    \includegraphics[width=.70\linewidth,height=.265\textheight,keepaspectratio]{images/pam16/ch1.pdf}\par\smallskip
+    \includegraphics[width=.70\linewidth,height=.265\textheight,keepaspectratio]{images/pam16/ch2.pdf}\par\smallskip
+    \includegraphics[width=.70\linewidth,height=.265\textheight,keepaspectratio]{images/pam16/both.pdf}
+    \caption[Fixed-pair coherent waveforms]{Group~0 averages over ten acquisitions for CH1 alone, CH2 alone and both drives (top to bottom). Each pair of traces shows the 6.4~$\mu$s window and the first 50 payload symbols.}
     \label{fig:pam16_fixed_traces}
 \end{figure}
 

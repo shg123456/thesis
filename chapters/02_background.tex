@@ -3,14 +3,12 @@
 
 \section{From Oscillator Synchronization to Laser Locking}
 
-An oscillator driven by a weak periodic signal need not respond as
-a passive resonator. The oscillator already has a source of energy
-and a preferred frequency. A small applied signal can determine
-the timing of successive cycles without supplying most of the
-output power. In a laser, the electrical pump sustains oscillation,
-while the field entering the cavity can establish the optical
-frequency and a phase reference. This distinction is the basis of
-optical injection locking.
+The receiver in Fig.~\ref{fig:proposed_architecture} diverts only a
+small fraction of the received power to the local laser. How can
+such a weak signal control its output? The electrical pump sustains
+oscillation, while the injected field can set the timing of successive
+cycles. The source of optical power and the source of the phase
+reference can therefore be different.
 
 Adler's 1946 analysis of electrical oscillators described the
 competition between the free-running frequency difference and the
@@ -40,17 +38,21 @@ Let the angular frequencies of the source and free-running oscillator
 be $\omega_s$ and $\omega_0$, respectively. We define the phase
 difference $\psi=\phi_s-\phi_i$ and detuning
 $\Delta\omega=\omega_s-\omega_0$, where $\phi_i$ is the phase of
-the driven oscillator. Without injection the phase difference changes
-at the rate $\Delta\omega$. In the weak-injection limit, treating
+the driven oscillator. The detuning refers to the free-running
+frequency, whereas the beat in Eq.~\eqref{eq:intro_beat} depends
+on the actual frequencies: $2\pi\nu_b=d\psi/dt$ for fixed paths.
+Locking can therefore give $\nu_b=0$ at nonzero detuning.
+In the weak-injection limit, treating
 the oscillator amplitude as constant gives Adler's equation
 \cite{adler1946study}:
 \begin{equation}
  \frac{d\psi}{dt}=\Delta\omega-K\sin\psi,\qquad
- K=\frac{\omega_0}{2Q}\frac{E_{\rm in}}{E_0}.
+ K=\frac{\omega_0}{2Q}\frac{A_{\rm inj}}{A_{\rm fr}}.
  \label{eq:adler}
 \end{equation}
-Here $Q$ is the resonator quality factor and $E_{\rm in}/E_0$ is
-the field-amplitude ratio in the weakly driven resonator model.
+Here $Q$ is the resonator quality factor, $A_{\rm inj}$ is the
+injected field amplitude and $A_{\rm fr}$ is the free-running
+oscillator amplitude, expressed in the same field units.
 The coupling rate $K$ has units of inverse time. Only the component
 of the injected field in quadrature with the oscillator field
 contributes to the phase correction in this approximation.
@@ -100,10 +102,11 @@ Optical injection is usually specified by a power ratio rather than
 a field ratio. For matched optical modes with the same normalization,
 \begin{equation}
  R_{\rm inj}=10\log_{10}\frac{P_{\rm inj}}{P_0},\qquad
- \frac{|E_{\rm inj}|}{|E_0|}=10^{R_{\rm inj}/20}.
+ \frac{A_{\rm inj}}{A_{\rm fr}}=10^{R_{\rm inj}/20}.
  \label{eq:ratio_convention}
 \end{equation}
-Here $R_{\rm inj}$ is the numerical value in dB. Increasing it by
+Here $P_0$ is the free-running power and $R_{\rm inj}$ is the
+numerical value of the power ratio in dB. Increasing it by
 approximately 6~dB doubles the field ratio. The phase-only model
 then predicts twice the locking width, provided the oscillator
 amplitude and coupling remain unchanged. A power measurement at an
@@ -512,13 +515,11 @@ photons lost from the cavity do not restore carriers.
 
 The equations are written in the remote-laser rotating frame, with
 $\Delta\omega=2\pi(\nu_{\mathrm{remote}}-\nu_0)$. For continuous-wave injection,
-$E_{\mathrm{inj}}=A_{\mathrm{fr}}10^{R_{\mathrm{inj,dB}}/20}$, where
-$A_{\mathrm{fr}}$ is the model's free-running field amplitude. The baseline
+$|E_{\rm inj}|=A_{\rm inj}$ follows Eq.~\eqref{eq:ratio_convention}.
+The baseline
 uses $\kappa=\kappa_{\mathrm{scale}}/t_{\mathrm{rt}}$, with
 $\kappa_{\mathrm{scale}}=1$ and $t_{\mathrm{rt}}=7$~ps, so the model injection
 ratio is interpreted as an effective intracavity power ratio.
-
-
 
 \section{The Relaxation-Oscillation Peak}
 \label{sec:ro_peak}
@@ -723,22 +724,17 @@ on a frequency grid with 5~MHz spacing.
 Calculated AM depth transfer at $\alpha=5$ and $1.15R_{\rm th}$.
 \textbf{(a)} Injection ratio varied at zero detuning.
 \textbf{(b)} Detuning varied at $-20$~dB injection.
-Dots mark maxima over 0.1--10~GHz. The blue trace is common to
-both panels. Here the input is optical AM, whereas
-Fig.~\ref{fig:ro_cavity}(a) uses current modulation.}
+Dots mark maxima over 0.1--10~GHz. Unlike Fig.~\ref{fig:ro_cavity}(a),
+the drive here is optical.}
 \label{fig:ro_sweeps}
 \end{figure}
 
-At zero detuning, increasing the injection ratio raises the
-injected field as $10^{R_{\rm inj}/20}$. This changes both the
-forcing term in Eq.~\eqref{eq:ro_small_signal} and the locked
-state about which the laser responds. In
-Fig.~\ref{fig:ro_sweeps}(a), the peak moves from 2.13 to 3.13
-and then 4.98~GHz as the injection ratio increases from $-50$
-to $-30$ and $-20$~dB. The peak transfer rises from about
-$-39$ to $+10$~dB. A positive value means that the output
-modulation depth exceeds the input modulation depth, not that
-the mean optical power has increased by that amount.
+Stronger injection changes both the forcing term in
+Eq.~\eqref{eq:ro_small_signal} and the locked state. At zero
+detuning [Fig.~\ref{fig:ro_sweeps}(a)], the peaks at $-50$, $-30$
+and $-20$~dB occur at 2.13, 3.13 and 4.98~GHz, respectively.
+The peak transfer rises from about $-39$ to $+10$~dB. Positive
+gain here refers to modulation depth, not mean optical power.
 
 At fixed injection, detuning changes the locked phase and hence
 the relative contributions of the two terms in
@@ -752,10 +748,8 @@ from 4.96 to 0.48~ns$^{-1}$. These trends describe the selected
 stable states, not a monotonic law valid across every locking
 boundary.
 
-When the source data excite the resonance, the local laser carries
-a copy of that modulation into the multiplication in
-Eq.~\eqref{eq:intro_leakage}. Weaker injection can suppress this
-leakage at the cost of a narrower locking range. The time-domain
-simulations in Chapter~\ref{ch:theory} \cite{gao2026coherent}
-test how this trade-off affects the accumulated dot product when
-both the amplitude and phase of the local field can vary.
+The peaks in Fig.~\ref{fig:ro_sweeps} describe the response to
+an infinitesimal tone about a stable locked state. A data stream
+contains many frequencies and can drive the laser far from that
+state. Chapter~\ref{ch:theory} therefore follows the full complex
+field in time, from acquisition of lock to the accumulated product.

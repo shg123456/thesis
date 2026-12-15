@@ -15,100 +15,56 @@ rejection, favor different injection strengths.
 
 \subsection{What the Laser Model Predicts}
 
-The continuous-wave maps in Fig.~\ref{fig:simulation_locking_overview}
-identify operating points at which both intensity and relative phase
-settle. Increasing injection generally widens this region. The
-modulation sweeps show why its width alone is a poor guide to
-computational accuracy. At a fixed detuning inside the region, the
-locked laser can transmit part of the incoming modulation to its
-output. The amount depends on frequency, and amplitude--phase
-coupling allows phase modulation to reappear as an amplitude
-fluctuation. After local modulation this fluctuation multiplies
-the intended weight. It therefore produces an error correlated
-with the data rather than a constant receiver offset
-\cite{gao2026coherent}.
+A wider locking interval does not necessarily give a more
+accurate dot product. Stronger injection can also transfer more
+of the incoming data to the recovered carrier. The local
+modulator then multiplies each weight by a fluctuating field.
+At the interference maximum, small amplitude fluctuations affect
+the product to first order, while small phase fluctuations enter
+to second order [Eq.~\eqref{eq:sim_detector_error}].
 
-The consequences are clearest in the 1000-vector comparison in
-Fig.~\ref{fig:simulation_mac}. At zero detuning and $\alpha=5$,
-the normalized error of the 1024-symbol sums fell from 41.7\% at
-$-30$~dB injection to 0.93\% at $-40$~dB and 0.14\% at $-50$~dB.
-At $\alpha=0$ the corresponding values were 3.31\%, 1.32\% and
-0.47\%. Thus a larger linewidth enhancement factor did not always
-increase the error. At the calibrated interference maximum, a
-small amplitude error enters the product to first order, whereas
-a small phase error enters to second order
-[Eq.~\eqref{eq:sim_detector_error}]. The relative importance of
-the two channels changes with injection strength.
-
-The smallest simulated error came with a cost. At $-50$~dB and
-$\alpha=5$, the continuous-wave detuning tolerance was only about
-$\pm320$~MHz. The calculation also excluded detector noise.
-A receiver should therefore be operated where it both maintains
-lock over the expected drift and rejects modulation over the
-occupied signal spectrum. Neither maximum locking width nor
-minimum injected power alone defines that operating point.
+At zero detuning and $\alpha=5$, reducing injection from $-30$
+to $-50$~dB lowered the simulated error of the 1024-symbol sums
+from 41.7\% to 0.14\% of the ideal-output RMS across 1000 vector
+pairs \cite{gao2026coherent}. The weaker seed left only about
+$\pm320$~MHz of detuning margin. Choosing an operating point
+therefore requires both the expected frequency drift and the
+spectrum of the data to be known.
 
 \subsection{What the Measurements Establish}
 
-In fiber, the spectrally inferred locking width increased from
-374.2 to 972.9~MHz as the nominal injection ratio increased from
-$-25$ to $-15$~dB. A single shift of $-25.357$~dB along the
-injection axis aligned the 22 measured edges with the model at
-$\alpha=2$ and approximately 1.94 times threshold, with a residual
-RMS of 22.41~MHz (Fig.~\ref{fig:wa_model}). The shift relates the
-external power setting to the effective injection term. It is
-neither a measurement of $\kappa$ nor a correction to the RF
-response amplitude.
+The optical measurements gave a locking width of 374.2~MHz at
+a nominal ratio of $-25$~dB and 972.9~MHz at $-15$~dB. Shifting
+the injection coordinate by $-25.357$~dB aligned the measured
+edges with the model for the experimental laser
+(Fig.~\ref{fig:wa_model}). Within the interval of suppressed
+beating, the weakest modulation transfer occurred at slightly
+negative detuning. The optical edges alone could not have
+identified this operating point.
 
-The RF comparison in Fig.~\ref{fig:fiber_experiment_neg15_summary}
-distinguishes two observations. The beat between the lasers was
-suppressed over a central detuning interval without modulation.
-With a driven source, the weakest transfer occurred within a
-narrower band at slightly negative detuning. The model reproduced
-this distinction, although the measured and simulated frequency
-dependences differed near the upper end of the sweep. This
-difference matters when selecting a bias for broadband data.
-
-On chip, frequency locking still left a path-dependent phase to
-control. Differential feedback reduced the peak-to-peak voltage
-at the low-frequency monitor from 101.6 to 16.6~mV over
-23.18~ms. With the loop engaged, the 1~kHz thermal phase drive
-reversed the sign of the high-frequency port difference. The
-10~kHz component common to the two ports was strongly suppressed
-by subtraction (Fig.~\ref{fig:chip_interference_comparison}).
-These observations motivated separate controls for the shared
-path phase and the readout bias.
-
-With the readout set at the interference maximum, two calibrated
-amplitude modulators encoded independent PAM16 operands at
-100~MBaud. The balanced detector measured the product, and we
-summed the recorded products numerically. Across 100 random input
-pairs, the fitted residual NRMSE was 3.066\% for 59,000 products
-and 4.853\% for 100 complete 590-symbol sums. Using the product
-calibration to predict each sum without a separate MAC fit gave
-6.968\%. This last comparison is particularly relevant to a
-parallel receiver: a calibration that works for individual
-products need not predict a full row sum equally well.
-
-The numerical study and the chip experiment address different
-questions. The simulation isolates the error introduced by the
-recovered field using signed, antipodally encoded inputs and an
-ideal-output RMS reference. The experiment includes modulator
-and receiver imperfections, uses positive field levels, and
-normalizes fitted residuals to the ideal range. The measurements
-demonstrate multiplication at one node. They do not yet test the
-predicted dependence of computational accuracy on injection ratio.
+On chip, feedback stabilized the shared optical path while a
+separate phase adjustment set the readout bias. Thermal phase
+switching reversed the detector difference. With two amplitude
+modulators, the balanced receiver measured positive PAM16
+products at 100~MBaud. Across 100 random pairs the fitted
+residuals were 3.066\% of the ideal range for 59,000 products
+and 4.853\% for 100 numerically accumulated 590-symbol sums.
+Predicting the sums from the product fit alone gave 6.968\%.
+This distinction matters for a parallel receiver: calibrating
+individual products does not guarantee the same accuracy for a
+complete row. None of these range-normalized residuals measures
+the simulation's RMS-normalized error for signed inputs.
 
 \section{Testing the Receiver at Higher Symbol Rates}
 
 The next experiment should vary injection strength while holding
 the computation fixed. At each symbol rate, the same input pairs
 would be replayed at several detunings and injection ratios.
-A reference measurement with both arms derived from a split
-source would establish the error of the modulators, coupler and
-receiver without carrier recovery. Matching the mean detector
-powers and repeating the timing alignment in both configurations
-would make a comparison with the injection-locked arm meaningful.
+For a reference measurement, we would split one laser before
+either modulator, bypassing carrier recovery while retaining
+both independent drives. Matching the mean detector powers and
+repeating the timing alignment in both configurations would
+allow a direct comparison with the injection-locked receiver.
 
 Three measurements at each setting would separate the causes
 of error. With both drives off, the optical spectrum and the
@@ -260,8 +216,10 @@ field coordinates. For a neural network the desired operands may
 instead be numerical values starting at zero. The distinction is
 important because neither modulator in Chapter~\ref{ch:slow}
 reached zero on its selected branch. Let $s_n$ and $v_{mn}$ be
-logical inputs and weights between zero and one. With the encoding
-of Eq.~\eqref{eq:pam16_alphabets}, write $x_n=\rho_1+c_1s_n$ and
+logical inputs and weights between zero and one. For a given
+branch, let $\rho_1$ and $\rho_2$ denote its calibrated field
+offsets, distinct from the electrical offset $b_m$. Following
+Eq.~\eqref{eq:pam16_alphabets}, write $x_n=\rho_1+c_1s_n$ and
 $w_{mn}=\rho_2+c_2v_{mn}$, where $c_k=1-\rho_k$. The measured
 field product then accumulates to
 \begin{align}

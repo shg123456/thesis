@@ -130,12 +130,12 @@ across pairs (Appendix~\ref{app:experiments}).
 \subsection{Measured Products and Accumulated Sums}
 
 For pair $g$ and symbol $i$, we compare the ideal product
-$p_{gi}=u_{gi}v_{gi}$ with the mean of all 25 samples in the
+$p_{g,i}=u_{g,i}v_{g,i}$ with the mean of all 25 samples in the
 corresponding simultaneous-drive window $\mathcal W_i$:
 \begin{equation}
- z_{gi}=\frac{1}{25}\sum_{j\in\mathcal W_i}
+ z_{g,i}=\frac{1}{25}\sum_{j\in\mathcal W_i}
  \frac{V_{g,j}-V_0}{G},\qquad
- P_g=\sum_{i=1}^{590}p_{gi},\qquad Z_g=\sum_{i=1}^{590}z_{gi}.
+ P_g=\sum_{i=1}^{590}p_{g,i},\qquad Z_g=\sum_{i=1}^{590}z_{g,i}.
  \label{eq:pam16_readout}
 \end{equation}
 For simultaneous modulation the gain was $G=0.608050$~V per
@@ -149,10 +149,11 @@ We fit the products and the sums separately by least squares.
 For ideal $x_j$ and measured $y_j$, the range-normalized residual
 of the fitted line $\widehat y_j=ax_j+b$ is
 \begin{equation}
- {\rm NRMSE}=100\%\frac{\sqrt{\sum_j(y_j-ax_j-b)^2/N}}
+ {\rm NRMSE}_{\rm fit}=100\%\frac{\sqrt{\sum_j(y_j-ax_j-b)^2/N}}
  {\max_j x_j-\min_j x_j}.
  \label{eq:pam16_nrmse}
 \end{equation}
+Here $N$ counts products or complete sums, respectively.
 Unlike Eq.~\eqref{eq:sim_nrmse}, this measure removes a fitted
 gain and offset and uses the ideal range instead of the RMS.
 The fits and residuals use the same points.
@@ -216,21 +217,19 @@ spread of the 100 single-record sums.
 
 \section{Comparison with the Simulated Receiver}
 
-The measurements separate three requirements that were combined
-in the simulation. The optical scans establish a detuning interval
-for carrier following. Within that interval the RF sweep still
-resolves a response to the source data, and its minimum depends on
-detuning. Finally, the LF loop stabilizes the shared path phase
-while a separate HF bias selects the field product. A spectral
-locking measurement alone would not establish the last two
-conditions.
+The same interference term appears in the simulated detector
+[Eq.~\eqref{eq:sim_detector}] and the chip readout
+[Eq.~\eqref{eq:chip_differential_power}]. The simulation retains
+the factor of two from port subtraction. In the experiment the
+voltage calibration absorbs this factor, so the ideal reference
+for a symbol is $u_{g,i}v_{g,i}$. Each of the 590 positive field
+products contributes once to the sum, without the antipodal
+encoding used in the simulation.
 
-The PAM16 receiver demonstrates independent modulation and
-coherent multiplication at one node. It uses positive field levels
-at 100~MBaud rather than the signed antipodal pairs of
-Chapter~\ref{ch:theory}. The optical power sweep and the random
-input pairs were not acquired as a joint sweep. Consequently the
-measured errors do not establish how accuracy varies with injection
-ratio. Testing that prediction requires repeating the same input
-pairs at controlled detunings and injection ratios while monitoring
-the phase bias and holding the receiver calibration fixed.
+The measured residuals include variations in both modulators
+and the receiver as well as any modulation left on the recovered
+carrier. We did not repeat the same PAM16 vectors across the
+injection sweep. The present measurements therefore establish
+single-node multiplication but cannot isolate the contribution
+of carrier recovery to its error. Chapter~\ref{ch:conclusion}
+proposes a reference measurement to separate these effects.
