@@ -94,68 +94,60 @@ under \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.}
 \label{fig:digit_example}
 \end{figure}
 
-This example uses partially coherent light to reduce unwanted
-interference. The multiplier developed here instead relies on a
-controlled interference term. The same mathematical operation can
-thus impose different coherence requirements depending on how
-the receiver forms a weighted sum.
+Dong et al.\ use partial coherence to suppress unwanted interference.
+In the receiver developed here, the interference term itself supplies
+the product. Both approaches can implement a weighted sum, but they
+place different demands on the optical source.
 
-The same distinction arises when the input originates at a remote
-sensor or processor. The receiving node may store the filter
-coefficients while the incoming waveform already represents the
-pixels. In that case, the cost of obtaining a usable optical input is
-different from that of a processor that starts with a digital image in
-local memory. The present work considers an input that arrives in an
-optical format suitable for processing. It does not assume that an
-arbitrary digitally coded communication packet can be interpreted
-directly as an analog vector.
+\section{What Remains on the Chip During a Dot Product?}
 
-\section{Latency and Energy at the Receiver}
+Consider applying the same filter to successive patches of an image.
+A \emph{weight-stationary} processor retains the filter coefficients
+on the chip while the pixels change. An \emph{output-stationary}
+processor retains a partial sum while successive pixel and weight
+pairs arrive \cite{rahimi2024realization}. The distinction concerns
+which quantity stays in place, not whether the light is coherent.
 
-The attraction of optical processing is easiest to see by following one
-input through a layer. Once the weights have been programmed, light
-propagates through a passive linear circuit without a separate electronic
-instruction for each multiplication. Parallel optical paths can produce
-several outputs during the same transit. In a streaming implementation,
-the receiver can begin accumulating a dot product as soon as the first
-aligned input and weight arrive. It need not wait for the last symbol
-before starting the first multiplication.
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{dataflow-comparison.pdf}
+\caption[Weight-stationary and output-stationary data flow]{Data flow
+for a fixed matrix (a) and a time-multiplexed crossbar (b).
+In (a) an array cell stores a coefficient. In (b) a cell accumulates
+one output over successive input pairs \cite{rahimi2024realization}.}
+\label{fig:intro_dataflow}
+\end{figure}
 
-These properties do not make the latency independent of the encoding.
-For example, if the $N$ entries in Eq.~\eqref{eq:intro_mvm} are sent
-sequentially at a symbol rate $R_s$, the payload duration is
-$N/R_s$. Processing $M$ rows in parallel increases the number of
-outputs obtained in this interval but does not shorten the input
-sequence. For the 590-symbol sequences at 100~MBaud used in this
-dissertation, the payload alone lasts $5.9~\mu$s. This is a timing
-constraint, not a measurement of end-to-end processor latency.
-Propagation through the link, timing alignment, detector bandwidth,
-and output conversion also contribute to the time required to obtain
-a usable result.
+In Fig.~\ref{fig:intro_dataflow}(a), a complete input vector can
+traverse the programmed array in one pass. Reusing the same weights
+spreads their programming cost over many input vectors. The
+readout, however, must accept a new output vector on each pass.
+What happens if the weights do not fit? For illustration, ten
+million cells on a $25~\mu$m square pitch occupy $62.5$~cm$^2$
+before peripheral circuitry. A $64\times64$ array holds only
+4,096 coefficients. Even with perfect packing, it would take at
+least 2,442 loads to process all ten million coefficients. Tiling
+the matrix saves chip area at the expense of repeated programming
+and, when a row spans tiles, combining partial sums.
 
-The energy comparison depends on where the input is generated and how
-often programmed weights are reused. Programming an optical weight once
-for many image patches distributes its energy cost across many
-operations. Changing every coefficient on every symbol instead places
-a continuous demand on the modulator drivers and the memory supplying
-the weights. Similarly, splitting one signal into several paths reduces
-the optical power available at each receiver. A laser must supply
-enough power for the required detection precision after splitting
-and propagation losses. These costs accompany the potential energy
-savings of photoelectric multiplication \cite{hamerly2019large}.
-
-A further cost arises when the input arrives over fiber. A digital
-receiver first detects and digitizes the waveform. A local optical
-processor must then encode those values onto light again. Whether
-the receiver can avoid that conversion depends on how the processor
-represents its operands and reads out their product.
+In Fig.~\ref{fig:intro_dataflow}(b), row $i$ supplies $a_{ik}$
+and column $j$ supplies $b_{kj}$ at time step $k$. Their intersection
+retains the sum $c_{ij}=\sum_{k=1}^{K}a_{ik}b_{kj}$.
+The array dimensions now set the number of simultaneous outputs,
+while the sequence length sets the inner dimension $K$. An
+integrating receiver can read out one value per $K$ products,
+but both operands must arrive in synchrony. At symbol rate $R_s$,
+the payload takes $K/R_s$. For the 590 symbols at 100~MBaud in
+Chapter~\ref{ch:slow}, this is $5.9~\mu$s. Our experiment samples
+each product and accumulates it numerically, so it does not measure
+the energy savings of an integrating receiver.
 
 \section{Photonic Architectures for a Weighted Sum}
 
-Consider again the nine pixels of an image patch. They can arrive
-on nine wavelengths, in nine waveguides, or in nine successive
-time slots. Each choice changes where the weights are applied and
-what the detector measures.
+The nine pixels of an image patch can arrive on nine wavelengths,
+in nine waveguides, or in nine successive time slots. The first two
+examples below retain a programmed transformation. The third
+accumulates products in time.
 
 \subsection{Wavelength Channels and Microring Weight Banks}
 
@@ -252,24 +244,29 @@ Reproduced from Hamerly et al.~\cite{hamerly2019large},
 \label{fig:intro_homodyne}
 \end{figure}
 
-Increasing the filter length now requires more time slots rather
-than more rings or interferometers. Each simultaneous output still
-needs its own weight stream and receiver. More importantly, pulse
-overlap alone does not guarantee the desired product. The fields
-must also maintain a known relative optical phase. This requirement
-becomes particularly important when the input and weights originate
-at different sites.
+The same operation can be repeated at the intersections of a
+two-dimensional coherent crossbar \cite{rahimi2024realization}.
+Each receiver then needs both timing alignment and a well-defined
+relative optical phase. Moving one operand off chip makes the
+second requirement particularly important.
 
 \section{The Locality Constraint in Coherent Processing}
 
-For a single-source processor it is natural to divide one laser
-between an input modulator and a weight modulator. The two paths
-inherit the same carrier frequency. In a distributed system the
-input may instead have been encoded before transmission, while the
-weights are available only at the destination. Driving the weight
-modulator with a separate local laser changes the physical operation
-at the output, even if both lasers are nominally set to the same
-wavelength.
+The location of the operands and the choice of readout are
+independent design decisions. In Netcast, a remote server streams
+weights on several wavelengths to a client that supplies the input
+\cite{sludds2022netcast}. The client can weight optical powers
+without tracking the phase of a remote laser. Differential detection
+can represent signed values in such a system, but measuring powers
+alone discards the relative optical phase.
+
+The homodyne multiplier in Fig.~\ref{fig:intro_homodyne} retains
+phase information. A convenient implementation drives both modulators
+from a common laser. In our problem the input is already modulated
+when it arrives over fiber, and the weights reside at the receiver.
+Detecting, digitizing, and remodulating the input would restore a
+common local source at the cost of an intermediate conversion.
+Can a separate local laser serve the same purpose?
 
 To illustrate the problem, consider two optical fields with constant
 amplitudes $A_s$ and $A_i$ during one symbol. Let $\Delta\nu$ be their
@@ -286,14 +283,9 @@ the measurement window gives zero average even for two nonzero
 constant inputs. Slower phase drift can change the gain between
 successive symbols or even reverse its sign.
 
-Intensity-based processing avoids this particular phase requirement.
-A coherent architecture, however, uses the interference term itself
-as the multiplier. Converting both inputs to powers first eliminates
-the term needed for that operation. The design problem is therefore
-to provide a local optical reference while preserving the remote
-data in the original field. A common carrier solves the frequency
-problem, but any additional difference in the two optical path
-lengths must still be controlled.
+The receiver must therefore establish a common optical frequency
+and stabilize the phase accumulated along the two paths. The first
+task concerns the lasers; the second concerns the interferometer.
 
 \section{From Carrier Recovery to Direct Optical Processing}
 
@@ -319,6 +311,15 @@ to the tone and acts as the local oscillator for homodyne detection
 tone from the nearest data subcarriers. Widening it eases carrier
 selection but leaves less spectrum for data.
 
+The experiment of Liu et al.~\cite{liu2015homodyne} illustrates
+the trade-off. With a six-subcarrier guard band, the recovered
+oscillator gave less phase spread in the received constellation
+than an independent intradyne oscillator. With only two subcarriers
+reserved, increasing the injection power allowed more of the data
+to reach the local oscillator and increased the error vector
+magnitude. A wider locking range can thus come at the expense
+of carrier purity.
+
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=.97\linewidth]{carrier-reference.pdf}
@@ -334,17 +335,12 @@ the local laser output.}
 
 \subsection{Applying a Local Weight to the Recovered Carrier}
 
-In Fig.~\ref{fig:intro_carrier}(b), we insert a weight modulator
-between the locked laser and the interference coupler. The receiver
-now measures products rather than decoding each input before
-computation. Unlike the OFDM example, our amplitude sequence
-need not leave a vacant band beside the carrier. Slow variations
-of the input can therefore appear on the local field even when
-the laser remains locked. The relevant question is how much
-modulation transfers at each frequency, not simply whether the
-carrier is recovered. The tap fraction must also be chosen for the
-available optical power and detuning; the 1\% value above belongs
-to the communication example.
+In Fig.~\ref{fig:intro_carrier}(b), a local modulator weights
+the recovered carrier before interference. Unlike carrier-assisted
+OFDM, the received amplitude sequence has no deliberate guard
+band. Even a locked laser can follow slow changes in input
+amplitude. The key quantity is therefore the modulation transferred
+to the local field as a function of frequency.
 
 \begin{figure}[!htb]
     \centering
@@ -357,18 +353,14 @@ to the communication example.
     \label{fig:proposed_architecture}
 \end{figure}
 
-In the multiplier of Fig.~\ref{fig:proposed_architecture}(d),
-consider imperfect carrier recovery. If a fractional modulation
-$\epsilon x_n$ remains on the local field before weighting,
-the product at fixed phase scales as
+With fractional leakage $\epsilon x_n$ onto the local field,
+the multiplier in Fig.~\ref{fig:proposed_architecture}(d) gives
 \begin{equation}
  x_n w_n(1+\epsilon x_n)=x_n w_n+\epsilon x_n^2 w_n .
  \label{eq:intro_leakage}
 \end{equation}
-The error depends on the data and cannot be removed by subtracting
-a constant offset. This example assumes instantaneous leakage.
-A frequency-dependent response can also introduce errors from
-preceding symbols.
+A constant offset cannot correct this data-dependent error.
+With a finite response time, earlier symbols can also contribute.
 
 \section{Scope of the Dissertation}
 
