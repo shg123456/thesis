@@ -4,12 +4,15 @@
 \section{From Carrier Recovery to a Dot Product}
 
 This chapter presents the theoretical study by Gao, L\"udge, Da Ros,
-and Youngblood \cite{gao2026coherent}. We use the rate equations of
-Chapter~\ref{ch:oil_background} to examine three related questions.
-At what detunings does the local laser follow the source? Within that
-range, how much of the source modulation appears on the local field?
-Finally, how does this residual field change the result when the laser
-is remodulated and interfered with the original signal?
+and Youngblood \cite{gao2026coherent}. The resonance curves in
+Fig.~\ref{fig:ro_sweeps} assume a stable locked state and an
+infinitesimal optical drive. Here we integrate
+Eqs.~\eqref{eq:field_rate_equation} and~\eqref{eq:carrier_rate_equation}
+in time to determine where the laser locks and how it responds to
+finite modulation. We then use the simulated local field to compute
+a dot product. This last step tests whether a laser that tracks the
+source frequency also suppresses the source data well enough to
+serve as a local reference.
 
 \section{Mapping the Locking Region}
 
@@ -113,8 +116,14 @@ at the drive frequency; it does not rule out transfer to other harmonics.
 At zero detuning, the relaxation peak in
 Fig.~\ref{fig:simulation_transfer_functions} moves from approximately
 2.0 to 2.2~GHz for $\alpha=0$ as injection increases from $-60$ to
-$-20$~dB. For $\alpha=5$ it reaches approximately 5~GHz. At
-$\alpha=0$ the cross-channel responses are negligible under these
+$-20$~dB. For $\alpha=5$ it reaches approximately 5~GHz, consistent
+with the 4.98~GHz small-signal peak in Fig.~\ref{fig:ro_sweeps}(a).
+We compare peak frequencies here. At a fixed operating point, the
+fractional AM depth ratio in Section~\ref{sec:ro_peak} differs from
+the field-amplitude ratio by a frequency-independent factor
+$E_0/A_L$, which changes the vertical scale but not the peak location.
+
+At $\alpha=0$ the cross-channel responses are negligible under these
 conditions. With amplitude--phase coupling, a phase drive can
 perturb the output amplitude, so a measurement of direct AM transfer
 alone cannot characterize the recovered field.

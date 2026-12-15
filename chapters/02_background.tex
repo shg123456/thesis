@@ -160,17 +160,11 @@ the locked laser places its amplitude levels close to a single
 axis. This is the property needed to use a DML as one component
 of a coherent transmitter \cite{liu2014qam}.
 
-Injection also changes the frequency response to the current
-drive. In the example in Fig.~7 of Liu and Slav\'ik
-\cite{liu2020optical}, the injection ratio is held at 0~dB while
-the optical detuning is varied. At $+20$~GHz detuning, the
-calculated response has a pronounced peak near 40~GHz.
-Injection changes the steady-state carrier density and shifts the
-cavity resonance relative to the locked emission frequency. The
-separation of these frequencies contributes to the enhanced
-resonance \cite{lau2009enhanced}. A higher peak frequency alone
-does not guarantee a flat response across the data band. Detuning
-changes the damping as well.
+Injection also changes how rapidly the laser follows its drive
+current. A high resonance frequency can extend the useful data
+band, but a sharp peak can give different spectral components of
+a pulse very different gains. Section~\ref{sec:ro_peak} examines
+how injection strength and detuning affect this response.
 
 \begin{figure}[!htbp]
 \centering
@@ -527,6 +521,19 @@ ratio is interpreted as an effective intracavity power ratio.
 
 
 \section{The Relaxation-Oscillation Peak}
+\label{sec:ro_peak}
+
+An injection-locked laser can emit at a single optical frequency
+under steady illumination and still respond strongly to a small
+modulation of the incident light. Two different frequency sweeps
+are involved. In a locking measurement we vary the optical detuning
+$\Delta\nu=\nu_{\rm remote}-\nu_0$. In a modulation measurement we
+hold that detuning fixed and vary the drive frequency
+$f_{\rm mod}=\Omega/(2\pi)$. The first sweep asks whether the
+laser follows the carrier. The second asks how strongly it follows
+the data.
+
+\subsection{Why the Carrier and Photon Populations Oscillate}
 
 Suppose that a small increase in current raises the carrier
 population of a laser operating above threshold. The gain increases
@@ -563,20 +570,175 @@ response to a sinusoidal pump perturbation is proportional to
  \left[(\omega_R^2-\Omega^2)^2+
        \Gamma_R^2\Omega^2\right]^{-1/2}.
 \end{equation}
-For sufficiently weak damping the peak occurs at
-$\Omega=\sqrt{\omega_R^2-\Gamma_R^2/2}$. A strongly damped
-response can instead roll off without a distinct maximum.
+At low frequency the populations follow the drive nearly
+quasistatically. Near $\omega_R$, the acceleration and restoring
+terms in Eq.~\eqref{eq:ro_linear} nearly cancel, leaving damping
+to limit the response. Far above resonance the photon response
+falls as $\Omega^{-2}$ in this model. Minimizing the denominator
+gives
+\begin{equation}
+ \Omega_{\rm peak}=\sqrt{\omega_R^2-\Gamma_R^2/2},
+ \qquad \Gamma_R<\sqrt{2}\,\omega_R .
+ \label{eq:ro_driven_peak}
+\end{equation}
+This is the peak of the driven response. The oscillation following
+a short perturbation instead occurs at
+$\sqrt{\omega_R^2-\Gamma_R^2/4}$ when the system is underdamped.
+The distinction explains why a laser can ring after a perturbation
+yet have no maximum at a nonzero drive frequency.
 
-Optical injection changes the steady-state field and couples the
-amplitude perturbation to a relative-phase perturbation. The
-free-running expression above explains the origin of the peak but
-does not locate it for an injection-locked device. Moreover, the
-input in the experiment is a modulation of the injected field,
-rather than the perturbation of the electrical pump in
-Eq.~\eqref{eq:ro_linear}. We therefore calculate the transfer
-from the optical input using the full coupled equations
-\cite{lau2009enhanced,gao2026coherent}.
+\subsection{How Injection Changes the Resonance}
 
-The locking range concerns optical detuning. The RO peak concerns
-the drive frequency at fixed detuning. A locked laser can therefore
-exhibit strong modulation transfer near resonance.
+With injection, the relative optical phase becomes a third
+dynamical variable. Write $E=Ae^{i\phi}$ in the frame of a
+real, constant injected field $E_{\rm inj}=A_{\rm inj}$. Separating
+Eq.~\eqref{eq:field_rate_equation} into amplitude and phase gives
+\begin{align}
+ \dot A &= \tfrac12 G A+\kappa A_{\rm inj}\cos\phi,\\
+ \dot\phi &= \tfrac{\alpha}{2}G-\Delta\omega
+       -\kappa\frac{A_{\rm inj}}{A}\sin\phi .
+ \label{eq:ro_phase}
+\end{align}
+Here $\phi$ is the local phase minus the source phase, the opposite
+of $\psi$ in Eq.~\eqref{eq:adler}. The in-phase component of the
+seed changes the gain required to sustain the field. The quadrature
+component supplies a frequency correction. A perturbation of the
+carrier population now changes both the gain and, through $\alpha$,
+the relative phase. This phase change in turn alters how the seed
+drives the amplitude.
+
+Let $A_L$, $\phi_L$, and $G_L$ denote the locked steady state and
+define the injection rate $q=\kappa A_{\rm inj}/A_L$. The steady
+equations give
+\begin{equation}
+ G_L=-2q\cos\phi_L,\qquad
+ \Delta\omega-\tfrac{\alpha}{2}G_L=-q\sin\phi_L .
+ \label{eq:ro_locked_balance}
+\end{equation}
+On the branch where the seed supplies part of the circulating
+field, $G_L<0$. For positive $\alpha$, the gain change shifts
+the cavity resonance to a lower frequency even though the emitted
+light oscillates at the injected frequency. In this model
+$\omega_{\rm cav}=\omega_0+\alpha G_L/2$. The signed separation
+between the locked emission at $\omega_{\rm inj}=\omega_s$ and
+the cavity resonance is
+\begin{equation}
+ \omega_{\rm inj}-\omega_{\rm cav}
+ =\Delta\omega-\tfrac{\alpha}{2}G_L .
+ \label{eq:ro_cavity}
+\end{equation}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=.9\linewidth]{ro-cavity-separation.pdf}
+\caption[Cavity shift under positive optical detuning]{%
+Positive detuning and a redshift of the cavity both increase the
+separation between the locked emission and the cavity resonance.
+Frequency diagram based on Fig.~7(b) of Liu and Slav\'ik
+\cite{liu2020optical}. Positions are schematic.}
+\label{fig:ro_cavity}
+\end{figure}
+
+Figure~\ref{fig:ro_cavity} explains the strong-injection limit.
+When the lower modulation sideband approaches the shifted cavity
+resonance, its beating with the locked field can enhance the
+intensity response. This mechanism is often called photon--photon
+resonance \cite{murakami2003cavity,lau2009enhanced}. The frequency
+separation in Eq.~\eqref{eq:ro_cavity} is a useful scale in that
+regime, not an exact expression for the driven RO peak. For example,
+at zero detuning and $\alpha=0$ the separation vanishes, yet the
+carrier and photon populations still support a finite-frequency
+resonance.
+
+\subsection{Reading the Detuning Sweep of Liu and Slav\'ik}
+
+Figure~7(a) of Liu and Slav\'ik \cite{liu2020optical} compares
+the small-signal response to direct current modulation at a fixed
+injection ratio of 0~dB. The free-running trace has a pronounced
+peak near 12~GHz. Of the three locked traces, the one at
+$-20$~GHz detuning is relatively flat at low frequencies and
+rolls off without a prominent peak. At zero detuning a broad
+maximum appears in the mid-30~GHz range. At $+20$~GHz detuning,
+the peak is sharper and reaches about 5~dB near 40~GHz. These
+are approximate readings of the review's example, not parameters
+of the laser used in this dissertation.
+
+The positive-detuning case illustrates two effects. The injected
+frequency lies above the free-running frequency, and the cavity
+resonance shifts below it. Their separation thus exceeds the
+applied detuning. At the same time, the damping changes, so
+the response does not simply translate along the frequency axis.
+A broad, moderately enhanced response can be preferable to a
+higher, narrower peak for a transmitter. For the local reference
+in Fig.~\ref{fig:proposed_architecture}, a strong response to the
+remote modulation is undesirable in either case.
+
+\subsection{Separating Injection Strength from Detuning}
+
+The three locked curves in the review vary detuning, not injection
+ratio. To isolate these controls for our optical input, we
+linearize Eqs.~\eqref{eq:field_rate_equation}
+and~\eqref{eq:carrier_rate_equation} about each stable locked
+state using Table~\ref{tab:baseline_laser_parameters}. We keep
+the electrical bias fixed and apply a fractional amplitude
+perturbation $m=\delta A_{\rm inj}/A_{\rm inj}$. In coordinates
+$\mathbf{u}=(\delta A/A_L,\delta\phi,\delta N)^T$, the response is
+\begin{equation}
+ \widehat{\mathbf{u}}=(i\Omega\mathbf{I}-\mathbf{J})^{-1}
+ \begin{pmatrix}q\cos\phi_L\\-q\sin\phi_L\\0\end{pmatrix}
+ \widehat m ,
+ \label{eq:ro_small_signal}
+\end{equation}
+where $\mathbf{J}$ is the Jacobian of the coupled equations in
+these coordinates. The first component divided by $\widehat m$
+gives the transfer of fractional field modulation. A current drive
+would instead perturb the carrier equation. The two drives share
+the same internal modes at a given operating point but can excite
+them with different strengths. For each curve in
+Fig.~\ref{fig:ro_sweeps}, we verify that all eigenvalues of
+$\mathbf{J}$ have negative real parts and locate the maximum
+on a frequency grid with 5~MHz spacing.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{ro-optical-sweeps.pdf}
+\caption[Small-signal optical amplitude transfer under injection]{%
+Calculated AM depth transfer at $\alpha=5$ and $1.15R_{\rm th}$.
+\textbf{(a)} Injection ratio varied at zero detuning.
+\textbf{(b)} Detuning varied at $-20$~dB injection.
+Dots mark maxima over 0.1--10~GHz. The blue trace is common to
+both panels. These are optical-drive calculations, not the
+direct-modulation curves of Liu and Slav\'ik \cite{liu2020optical}.}
+\label{fig:ro_sweeps}
+\end{figure}
+
+At zero detuning, increasing the injection ratio raises the
+injected field as $10^{R_{\rm inj}/20}$. This changes both the
+forcing term in Eq.~\eqref{eq:ro_small_signal} and the locked
+state about which the laser responds. In
+Fig.~\ref{fig:ro_sweeps}(a), the peak moves from 2.13 to 3.13
+and then 4.98~GHz as the injection ratio increases from $-50$
+to $-30$ and $-20$~dB. The peak transfer rises from about
+$-39$ to $+10$~dB. A positive value means that the output
+modulation depth exceeds the input modulation depth, not that
+the mean optical power has increased by that amount.
+
+At fixed injection, detuning changes the locked phase and hence
+the relative contributions of the two terms in
+Eq.~\eqref{eq:ro_locked_balance}. In Fig.~\ref{fig:ro_sweeps}(b),
+changing $\Delta\nu$ from $-4$ to $+0.5$~GHz moves the peak from
+4.52 to 5.02~GHz but raises its magnitude from about $-1$ to
+$+16$~dB. Here the change in damping is especially important:
+the decay rate of the oscillatory mode, given by the negative
+real part of the complex eigenvalue pair of $\mathbf{J}$, falls
+from 4.96 to 0.48~ns$^{-1}$. These trends describe the selected
+stable states, not a monotonic law valid across every locking
+boundary.
+
+When the source data excite the resonance, the local laser carries
+a copy of that modulation into the multiplication in
+Eq.~\eqref{eq:intro_leakage}. Weaker injection can suppress this
+leakage at the cost of a narrower locking range. The time-domain
+simulations in Chapter~\ref{ch:theory} \cite{gao2026coherent}
+test how this trade-off affects the accumulated dot product when
+both the amplitude and phase of the local field can vary.
