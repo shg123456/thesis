@@ -1,0 +1,136 @@
+\chapter{Conclusions and Future Work}
+\label{ch:conclusion}
+
+\section{Conclusions}
+
+Optical injection locking can recover a mutually coherent local carrier
+from a remotely modulated signal over fiber. For coherent computation, the
+useful operating point is not necessarily the one with the widest locking
+range. Stronger injection increases detuning tolerance, but it can also
+transfer more remote modulation to the local carrier, particularly near
+relaxation oscillations. The simulations favor the weakest injection that
+still provides sufficient locking margin for the expected frequency drift.
+
+The fiber measurements support the simulated continuous-wave locking and
+modulated-response trends. The symbol-level multiply-and-accumulate study
+separately predicts that weaker injection can improve accuracy once
+locking is maintained. The PAM16 hardware experiment demonstrates
+coherent multiplication and numerical accumulation, yielding
+affine-fit residual NRMSE values of 3.066\% for symbol products and
+4.853\% for complete 590-symbol MACs. It does not test the predicted
+dependence of computational error on injection ratio.
+
+\section{Extending the Measurement to Higher Symbol Rates}
+
+The immediate experimental question is whether the modulation
+rejection observed with a single RF tone predicts the readout
+of a broadband symbol stream. A useful comparison would keep the
+input pairs, detector calibration, and phase setpoint fixed while
+changing the injection ratio and detuning. At each operating
+point the measurement should include a constant-weight trace
+to isolate residual source modulation and a simultaneous-drive
+trace to quantify the product error. Measuring timing skew and
+receiver bandwidth separately would help distinguish laser
+dynamics from electrical limitations. These measurements remain
+future work.
+
+\section{Future Work: Distributed Coherent Matrix--Vector Multiplication}
+\label{sec:distributed_mvm}
+
+The AM--AM experiment in Section~\ref{sec:pam16_chip} implements one
+dot product by interfering a source waveform with a locally weighted
+field. A matrix--vector multiplication repeats this operation with the
+same input vector and a different weight vector for each matrix row.
+This suggests two ways to reuse the optical signal: distribute the
+input vector to multiple data centers, then share one injection-locked
+laser among several weight channels at each local node.
+
+\subsection{Distributing One Input Vector to Multiple Data Centers}
+
+At the transmitting site, a single source laser supplies the carrier.
+A modulator encodes the input vector $\mathbf{x}=(x_1,\ldots,x_N)^T$
+as a sequence of $N$ field amplitudes. A passive splitter can send
+copies of this modulated waveform over separate fiber links, while an
+optical circuit switch (OCS) selects the routes to the destination
+nodes. Figure~\ref{fig:distributed_node_concept} illustrates the routing
+and receiver architecture. Simultaneous delivery of the same waveform
+requires optical fanout in addition to point-to-point switching.
+
+\begin{figure}[!htb]
+    \centering
+    \includegraphics[width=.79\linewidth]{images/pam16/distributed-setup-original.pdf}
+    \caption[Proposed distributed coherent processing]{Proposed distribution of a common source signal to multiple processing nodes. The node detail shows the local injection and feedback paths. The network and complex-valued operation are proposed extensions of the real-valued, single-node experiment.}
+    \label{fig:distributed_node_concept}
+\end{figure}
+
+Each receiving node taps a fraction of the incoming light and routes it
+through a variable attenuator and circulator to one local semiconductor
+laser. The tap provides the carrier reference for injection locking.
+The remaining light bypasses the laser and preserves the input symbols.
+These paths have complementary roles: the input path must retain the
+source modulation, whereas the locked laser should reproduce the carrier
+with as little residual source modulation as possible.
+
+The optical fields interfere locally, not between data centers. Thus,
+each node needs a stable relative phase between its received signal and
+its own locked laser. The absolute optical phases at separate sites need
+not match when the nodes return electrical dot products. Likewise, each
+receiver can align its weight sequence to the local arrival of the
+input vector rather than requiring equal fiber delays to all sites.
+
+\subsection{Parallel Weight Channels Within a Local Node}
+
+Suppose a node is assigned $M$ rows of a weight matrix. After locking,
+the node splits the output of its single injected laser into $M$
+branches. Each branch has an independently driven PN-junction MZM.
+At symbol time $n$, modulator $m$ encodes the weight $w_{mn}$.
+A second splitter distributes the retained input field to the other
+port of each branch's interference coupler. All $M$ couplers therefore
+receive the same input $x_n$ but different weights at the same instant.
+
+For the real-valued AM--AM readout, let $x_n$ and $w_{mn}$ denote the
+calibrated field coordinates, including any retained offsets. From
+Eq.~\eqref{eq:chip_differential_power}, the ideal differential current
+in branch $m$ is
+\begin{equation}
+    i_m[n]=G_m x_n w_{mn}\cos\!\bigl(\Delta\phi_m[n]\bigr),
+\end{equation}
+where $G_m$ includes the optical splitting factors, path transmission,
+and detector responsivity. The LF feedback loop stabilizes the relative
+phase of the shared paths. Each HF branch also needs a phase adjustment
+because its modulator and waveguides introduce a branch-specific phase
+offset. Setting each HF bias at the positive interference maximum makes
+the current proportional to the desired product.
+
+After correcting the receiver offset and gain in each branch, the
+products can be summed numerically as in the PAM16 experiment.
+In the ideal limit, all $M$ row results are available after one pass
+through the $N$ input symbols:
+\begin{equation}
+    y_m=\sum_{n=1}^{N}w_{mn}x_n,\qquad
+    \mathbf{y}=\mathbf{W}\mathbf{x}.
+    \label{eq:distributed_mvm}
+\end{equation}
+The column index advances in time, while the row index selects a
+physical branch. Each row has its own weight modulator, phase
+adjustment, coupler, and balanced receiver, but all rows at the node
+share one local laser.
+
+\subsection{Partitioning the Matrix Across Sites}
+
+For example, consider an eight-row matrix and two data centers, each
+with one four-branch node. Both receive the same $N$-symbol input.
+The first site programs rows 1--4 into its four MZMs, and the other
+programs rows 5--8. Each site returns four dot products. Placing these
+outputs in row order yields the eight-element result without summing
+partial products across sites. The weights remain local, and the
+transmitter encodes the input only once.
+
+This example describes a proposed extension of the single-channel
+experiment. The two stages of splitting impose different power
+constraints. Network fanout reduces the power available to lock each
+local laser and to carry the input. Local fanout divides the retained
+input and the recovered carrier among the balanced receivers. A
+multi-node test would therefore need to verify the locking margin at
+each site and measure the signal-to-noise ratio, phase drift, and timing
+skew of each branch as the number of rows increases.

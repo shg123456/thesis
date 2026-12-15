@@ -1,31 +1,27 @@
-The locking range broadened monotonically as the injection ratio increased
-(Figs.~\ref{fig:wa_spectra} and~\ref{fig:wa_edges}). Its full width grew
-from 374.2~MHz at $-25$~dB to 972.9~MHz at $-15$~dB, a factor of 2.6.
+\subsection{Optical Locking Range}
+\label{sec:waveanalyzer}
 
-\begin{figure}[htbp]
+With the source unmodulated, we recorded 200 spectra at each of
+eleven ratios from $-25$ to $-15$~dB using a Finisar WaveAnalyzer
+1500S. We fitted the dominant peak wavelength versus the source
+setting with three straight segments. The central segment was
+constrained to unit slope. Its endpoints delimit the interval
+of spectral following. The width grew from 374.2 to 972.9~MHz
+as the nominal ratio increased by 10~dB.
+
+\begin{figure}[!htbp]
     \centering
-    \includegraphics[width=\linewidth]{images/pam16/spectra-zoom.pdf}
-    \caption[WaveAnalyzer optical spectra]{Measured optical spectra versus source wavelength at eleven injection ratios. Dashed lines mark the interval over which the dominant peak follows the source.}
-    \label{fig:wa_spectra}
-\end{figure}
-
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[width=\linewidth,height=.65\textheight,keepaspectratio]{images/pam16/spectral-edges.pdf}
-    \caption[WaveAnalyzer locking boundaries]{Spectrally inferred locking intervals versus nominal injection ratio. Orange and blue markers identify the upper and lower edges. Vertical segments show interval widths, not uncertainty bars. Dashed lines are independent edge fits of the form $a10^{x/20}+b$.}
-    \label{fig:wa_edges}
-\end{figure}
-
-The $\alpha=2$ rate-equation simulation reproduced the observed broadening
-(Fig.~\ref{fig:wa_model}). Fitting a single offset of $-25.36$~dB to the
-injection-ratio axis, without shifting detuning, gave an RMS difference of
-22.41~MHz across the 22 measured boundaries. This offset aligns the
-experimental and simulated injection strengths; it is not a measurement
-of the coupling coefficient $\kappa$.
-
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[width=\linewidth,height=.65\textheight,keepaspectratio]{images/pam16/model-locking.pdf}
-    \caption[WaveAnalyzer boundaries and simulated locking map]{WaveAnalyzer spectral boundaries (triangles) overlaid on the simulated locking region for $\alpha=2$. The background and red boundaries come from simulated intensity and phase criteria. The right panel enlarges the comparison.}
+    \includegraphics[width=.96\linewidth]{images/pam16/model-locking.pdf}
+    \caption[Comparison of spectral edges with the laser model]{Measured spectral edges (triangles) overlaid on the simulated
+    intensity and phase mask for $\alpha=2$. The right panel enlarges
+    the measured range. The red boundaries are simulated.}
     \label{fig:wa_model}
 \end{figure}
+
+For the 0~dBm bias we solved Eqs.~\eqref{eq:field_rate_equation}
+and~\eqref{eq:carrier_rate_equation} with $\alpha=2$ at approximately
+1.94 times threshold. A common shift of $-25.36$~dB on the injection
+axis gave an RMS difference of 22.41~MHz across all 22 edges
+(Fig.~\ref{fig:wa_model}). Detuning was not shifted. This fit
+aligns the effective injection strengths, not the modulation amplitudes,
+and does not independently measure $\kappa$.

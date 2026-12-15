@@ -17,6 +17,7 @@
 *.xdv
 _minted-*/
 main.pdf
+/thesis-build/
 *.bak
 *.tmp
 .DS_Store

@@ -1,57 +1,349 @@
 \chapter{Introduction}
+\label{ch:intro}
 
-\section{Motivation}
+\section{Computing with Light}
 
-The rapid growth of machine learning, scientific simulation, and data-centric workloads has placed sustained pressure on modern computing systems. Many of these workloads are built from repeated linear-algebra operations, especially dot products, matrix-vector multiplication, and matrix-matrix multiplication. Digital processors have continued to improve, but the throughput and energy cost of moving data between memory, processors, and networked compute nodes has become a central limitation. As a result, there is increasing interest in computing approaches that map selected mathematical operations directly onto physical dynamics rather than executing every multiply-and-accumulate operation through conventional digital logic.
+An optical fiber can deliver a sequence of numbers to a processor as a
+modulated optical field. At the receiving end of a conventional digital
+link, the first task is to recover the numbers. Suppose, instead, that
+the receiver needs only their weighted sum. Could it apply the weights
+to the arriving field and detect the result without first reconstructing
+the entire input sequence? This question motivates the use of photonic
+computing at the interface between communication and computation.
 
-Photonics is a natural candidate for this role because optical fields can propagate with high bandwidth, low latency, and large parallelism. Integrated photonic systems have already been explored for programmable linear optics, optical neural networks, photonic tensor cores, and neuromorphic photonic processors \cite{bogaerts2020programmable,shen2017deep,feldmann2021parallel,tait2017neuromorphic,hamerly2019large}. These systems exploit interference, wavelength multiplexing, and optical fanout to perform useful mathematical transformations before the result is converted back into the electrical domain. In this sense, photonic processors are not intended to replace all digital computation. Instead, they are attractive as accelerators for operations where the physics of light naturally performs the required operation.
+Photonic computing uses the propagation, modulation, and detection of
+light to perform mathematical operations. For example, a modulator
+can scale an optical field, a splitter can distribute it to several
+destinations, and a coupler can superpose two fields. Photodetection
+then relates the optical power to an electrical current. The operation
+performed by a circuit depends on which physical quantity represents a
+number and where in the circuit detection occurs. Adding two optical
+powers and adding two optical fields generally give different results,
+even when the incident powers are identical.
 
-This advantage becomes especially important in networked computing environments. Modern computing systems often rely on optical links to move information between digital processors, yet the computation itself usually remains electronic. A conventional distributed workflow therefore requires a remote optical signal to be detected, converted to an electrical waveform, digitized, buffered, processed, and then potentially converted back into the optical domain. This sequence introduces optical-to-electrical conversion, analog-to-digital conversion, buffering, and clocking overheads. These penalties are contrasted with the proposed coherent optical approach in Fig.~\ref{fig:intro_comparison}. They limit the possibility of real-time distributed optical processing, particularly when the desired computation could in principle be carried out directly on the optical waveform.
+Programmable photonic circuits allow these operations to be combined
+into linear transformations \cite{bogaerts2020programmable}. Consider
+an input vector $\mathbf{x}$ with $N$ entries and a matrix
+$\mathbf{W}$ with $M$ rows. The output of a linear layer is
+\begin{equation}
+ y_m=\sum_{n=1}^{N}w_{mn}x_n,\qquad m=1,\ldots,M .
+ \label{eq:intro_mvm}
+\end{equation}
+Each row of the matrix requires the same input but a different set of
+weights. A photonic implementation must therefore answer three questions:
+how to distribute the input, how to encode each weight, and how to
+combine the weighted contributions into a measurable output. The
+answers determine both the operations that can be performed and the
+number of physical devices required.
 
-\begin{figure}[t]
-    \centering
-    \includegraphics[width=\textwidth]{comparison_conventional_vs_oil.png}
-    \caption{Comparison of conventional digital processing and injection-locking-based coherent optical processing. The conventional path introduces repeated conversion penalties, whereas the proposed architecture recovers a coherent local optical carrier through injection locking and performs interference-based processing at the local node.}
-    \label{fig:intro_comparison}
+\section{Applications in Artificial Intelligence and Image Recognition}
+
+In a neural network, the entries of $\mathbf{x}$ can represent measured
+features or the outputs of a preceding layer. Each $y_m$ is a weighted
+response to those features. A bias and a nonlinear activation can then
+be applied before the next layer. Separating these steps is useful when
+considering a photonic accelerator. A circuit that evaluates
+Eq.~\eqref{eq:intro_mvm} need not implement the entire network to
+perform a substantial part of the arithmetic. Coherent interferometer
+networks and wavelength-based processors offer different physical
+implementations of this linear step
+\cite{shen2017deep,tait2017neuromorphic}.
+
+Image recognition provides a concrete example. Suppose that a
+$3\times3$ filter is applied to a grayscale image. At one position the
+nine pixel values form a vector, and the nine filter coefficients form
+one row of $\mathbf{W}$. A second filter can operate on the same
+pixels to detect a different feature. Moving the window by one pixel
+changes the input vector but leaves the filter coefficients unchanged.
+An optical implementation can therefore reuse the programmed weights
+over many positions and distribute the same pixel stream to several
+filters. Feldmann et al.\ demonstrated this connection between optical
+convolution and handwritten digit recognition using an integrated
+photonic tensor core \cite{feldmann2021parallel}.
+
+The choice of encoding matters even for this small example. A smoothing
+filter can have exclusively positive coefficients. A filter that
+responds to a vertical edge, by contrast, can subtract the intensity
+on one side of an image patch from that on the other. Uniform
+illumination should give zero response even though every pixel carries
+positive optical power. A receiver that only sums nonnegative powers
+cannot implement that subtraction directly. One solution is to route
+positive and negative contributions to separate detectors. Another is
+to encode the sign as a relative optical phase and use interference to
+make each contribution positive or negative.
+
+Figure~\ref{fig:digit_example} connects the image operation to the
+physical layout of a processor. In the experiment of Dong et al.\
+\cite{dong2024partial}, nine input channels correspond to the nine
+positions of a convolution window. The electro-absorption modulator
+array applies the weights, and separate detectors collect the
+outputs. The two Sobel filters in panel (c) respond to different
+edges of the same digit. The remaining stages of the classifier
+use the extracted features to assign a digit label.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=.76\linewidth]{dong2024-fig5.png}
+\caption[Photonic convolution for handwritten digit recognition]{Photonic
+convolution for handwritten digit recognition. The chip, edge maps,
+convolution measurements, and classifier illustrate the path from
+optical inputs to a decision. Reproduced without modification from
+Dong et al.~\cite{dong2024partial},
+\href{https://doi.org/10.1038/s41586-024-07590-y}{Fig.~5},
+under \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.}
+\label{fig:digit_example}
 \end{figure}
 
-\section{From Incoherent to Coherent Optical Processing}
+This example uses partially coherent light to reduce unwanted
+interference. The multiplier developed here instead relies on a
+controlled interference term. The same mathematical operation can
+thus impose different coherence requirements depending on how
+the receiver forms a weighted sum.
 
-Incoherent optical processing can already operate on remotely delivered optical intensity. Because it does not require a stable optical phase reference, it is comparatively easy to distribute across links. However, intensity-only processing restricts the encoding space. The optical signal usually represents positive real-valued quantities, and the number of independent degrees of freedom is limited by available physical channels such as wavelength, mode, and polarization. Balanced detection and routing can extend the range to signed real-valued outputs, but the computation remains fundamentally tied to intensity operations.
+The same distinction arises when the input originates at a remote
+sensor or processor. The receiving node may store the filter
+coefficients while the incoming waveform already represents the
+pixels. In that case, the cost of obtaining a usable optical input is
+different from that of a processor that starts with a digital image in
+local memory. The present work considers an input that arrives in an
+optical format suitable for processing. It does not assume that an
+arbitrary digitally coded communication packet can be interpreted
+directly as an analog vector.
 
-Coherent photonic computing provides a richer alternative. When two mutually coherent optical fields interfere, the detected signal contains a cross term proportional to the product of the fields. This property enables optical implementations of dot products and multiply-and-accumulate operations and can support signed, phase-sensitive, or complex-valued encodings \cite{shen2017deep,hamerly2019large,chen2023deep,rahimi2024realization}. Coherent architectures are therefore attractive for photonic accelerators that seek to process both amplitude and phase, not only optical power.
+\section{Latency and Energy at the Receiver}
 
-The same phase sensitivity that makes coherent computing powerful also creates its central scaling challenge. Interference-based computation requires the participating optical paths to maintain a stable mutual phase reference during the computation. On a single chip, this is usually achieved by splitting one laser source into many paths. Across spatially separated processors, however, separate lasers do not naturally maintain a fixed phase relationship, and environmental perturbations in fiber links introduce additional phase drift. As a result, many coherent photonic processors are naturally organized as local single-source systems, while truly distributed coherent processing remains difficult.
+The attraction of optical processing is easiest to see by following one
+input through a layer. Once the weights have been programmed, light
+propagates through a passive linear circuit without a separate electronic
+instruction for each multiplication. Parallel optical paths can produce
+several outputs during the same transit. In a streaming implementation,
+the receiver can begin accumulating a dot product as soon as the first
+aligned input and weight arrive. It need not wait for the last symbol
+before starting the first multiplication.
 
-\section{Optical Injection Locking as a Distributed Coherence Mechanism}
+These properties do not make the latency independent of the encoding.
+For example, if the $N$ entries in Eq.~\eqref{eq:intro_mvm} are sent
+sequentially at a symbol rate $R_s$, the payload duration is
+$N/R_s$. Processing $M$ rows in parallel increases the number of
+outputs obtained in this interval but does not shorten the input
+sequence. For the 590-symbol sequences at 100~MBaud used in this
+dissertation, the payload alone lasts $5.9~\mu$s. This is a timing
+constraint, not a measurement of end-to-end processor latency.
+Propagation through the link, timing alignment, detector bandwidth,
+and output conversion also contribute to the time required to obtain
+a usable result.
 
-Optical injection locking offers a route to bridge this gap. In optical injection locking, light from a remote master laser is injected into a local slave laser. When the frequency detuning and injection strength fall within the locking range, the local laser locks to the phase and frequency of the remote source \cite{lang1982injection,mogensen1985locking,liu2020optical}. This mechanism has been widely studied in semiconductor lasers and has been used for coherent communication, carrier recovery, modulation transfer, and laser dynamics control \cite{liu2015homodyne,lau2009enhanced}.
+The energy comparison depends on where the input is generated and how
+often programmed weights are reused. Programming an optical weight once
+for many image patches distributes its energy cost across many
+operations. Changing every coefficient on every symbol instead places
+a continuous demand on the modulator drivers and the memory supplying
+the weights. Similarly, splitting one signal into several paths reduces
+the optical power available at each receiver. A laser must supply
+enough power for the required detection precision after splitting
+and propagation losses. These costs accompany the potential energy
+savings of photoelectric multiplication \cite{hamerly2019large}.
 
-For distributed coherent photonic computing, the desired use of injection locking is distinct from many communication-oriented systems. In communication links, one may want the locked laser to preserve or enhance modulation transfer. In the architecture studied in this dissertation, the purpose is different: the local laser should recover a clean optical carrier that remains coherent with the remote source while suppressing the remote data modulation. The recovered carrier can then be remodulated locally and interfered with the original remote signal to perform coherent optical multiplication. This concept is summarized in Fig.~\ref{fig:proposed_architecture}.
+\begin{figure}[!htb]
+ \centering
+ \includegraphics[width=.97\linewidth]{comparison_conventional_vs_oil.png}
+ \caption[Digital and coherent processing of a received optical signal]{Processing an optical input at a receiving node.
+ \textbf{(a)} Conventional digital processing recovers and buffers the input.
+ \textbf{(b)} Carrier recovery allows the received field to participate
+ directly in a coherent operation before electrical readout.}
+ \label{fig:intro_comparison}
+\end{figure}
 
-\begin{figure}[t]
+Figure~\ref{fig:intro_comparison} identifies the conversion step addressed
+here. In the digital path, the receiver detects the optical waveform,
+digitizes it, and makes the input available to the processor. Feeding
+that input to a local optical multiplier would require encoding it
+onto light again. In the second path, a portion of the arriving signal
+remains optical up to the interference stage. The potential saving is
+in the intermediate conversion and buffering of the input. The
+architecture still requires optical sources, electronic control, and
+detection of the output. The experiments below evaluate the physical
+operation rather than claim a measured system-level energy advantage.
+
+\section{Architectures for Weights and Outputs}
+
+\subsection{Where the Weights Reside}
+
+One way to implement a matrix is to assign a physical element to
+each weight. In a wavelength-multiplexed system, for example, the
+different inputs can occupy different wavelengths. A bank of tunable
+filters selects the fraction of each wavelength that reaches a
+receiver \cite{tait2017neuromorphic}. In a coherent interferometer
+mesh, tunable phase shifts and coupling ratios jointly determine the
+transformation between input and output waveguides
+\cite{shen2017deep,bogaerts2020programmable}. In the latter case
+a single phase shifter need not correspond to a single matrix entry.
+
+Spatially retaining a matrix allows many inputs to pass through the
+same settings. The cost is physical size. For a direct array with
+one weight element per coefficient, an $M$-by-$N$ transformation
+requires $MN$ elements. Doubling both dimensions quadruples the
+number of weights. Waveguide routing, electrical contacts, thermal
+isolation, and monitoring occupy additional area. As a result, the
+number of coefficients that can be set and maintained simultaneously
+may constrain the matrix size before the symbol rate of an individual
+modulator becomes limiting.
+
+A different approach is to encode successive coefficients on one
+modulator. A branch assigned to row $m$ carries the waveform
+$w_{m1},w_{m2},\ldots,w_{mN}$ in synchrony with the input. The branch
+can evaluate a longer row by extending the sequence rather than
+adding a new device for each column. This changes the constraint
+from the area of a static weight array to the bandwidth of the weight
+source, the alignment of two waveforms, and the time available for
+accumulation. The receiver investigated here uses this sequential
+representation.
+
+\subsection{How the Outputs Are Formed}
+
+A second architectural choice concerns where addition occurs. In a
+coherent mesh, contributions can add as fields before detection.
+Measuring the resulting power then squares the magnitude of the
+field sum. In an intensity-weighted system, independent optical
+channels can contribute photocurrents at the same detector. In a
+time-multiplexed coherent multiplier, a pair of detectors can instead
+produce one signed product per symbol. Integration of the current,
+or numerical summation of the sampled products, then gives the row
+output \cite{hamerly2019large,zhu2024matrix}.
+
+\begin{table}[!htbp]
+\centering
+\caption{Physical choices for implementing a linear operation.}
+\label{tab:intro_architectures}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.26\linewidth}>{\raggedright\arraybackslash}p{.32\linewidth}>{\raggedright\arraybackslash}p{.32\linewidth}@{}}
+\toprule
+Architecture & Weight encoding & Output formation\\
+\midrule
+Wavelength bank & Transmission at each wavelength & Sum of detected powers or difference of two sums\\
+Coherent mesh & Coupling ratios and phase shifts & Field superposition at each output port\\
+Temporal multiplier & Synchronized weight waveform & Balanced detection followed by accumulation\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:intro_architectures} separates the location of the
+weights from the way the result is read out. For example, a temporal
+multiplier with one receiver produces one dot product per input
+sequence. To obtain several rows during the same sequence, each row
+needs its own weight stream and readout path. If only one such path
+is available, the input has to be repeated or stored. Output
+parallelism therefore matters even when the number of weights per
+row is no longer set by chip area.
+
+\section{The Locality Constraint in Coherent Processing}
+
+For a single-source processor it is natural to divide one laser
+between an input modulator and a weight modulator. The two paths
+inherit the same carrier frequency. In a distributed system the
+input may instead have been encoded before transmission, while the
+weights are available only at the destination. Driving the weight
+modulator with a separate local laser changes the physical operation
+at the output, even if both lasers are nominally set to the same
+wavelength.
+
+To illustrate the problem, consider two optical fields with constant
+amplitudes $A_s$ and $A_i$ during one symbol. Let $\Delta\nu$ be their
+frequency difference and $\phi_0$ their relative phase at the start
+of the symbol. Up to a fixed coupler phase, the interference term is
+\begin{equation}
+ 2A_s A_i\cos(2\pi\Delta\nu t+\phi_0).
+ \label{eq:intro_beat}
+\end{equation}
+With a common frequency and an appropriate phase bias, this term
+is proportional to the desired amplitude product. With different
+frequencies, it changes during the symbol. A full beat cycle within
+the measurement window gives zero average even for two nonzero
+constant inputs. Slower phase drift can change the gain between
+successive symbols or even reverse its sign.
+
+Intensity-based processing avoids this particular phase requirement.
+A coherent architecture, however, uses the interference term itself
+as the multiplier. Converting both inputs to powers first eliminates
+the term needed for that operation. The design problem is therefore
+to provide a local optical reference while preserving the remote
+data in the original field. A common carrier solves the frequency
+problem, but any additional difference in the two optical path
+lengths must still be controlled.
+
+\section{Direct Processing of a Received Optical Field}
+
+Optical injection locking (OIL) provides a way to derive the local
+reference from the arriving signal \cite{liu2020optical,liu2015homodyne}.
+In our proposed architecture \cite{gao2026coherent}, the receiver
+splits the incident light before photodetection. One branch retains
+the original data. A second branch injects a fraction of the field
+into a local semiconductor laser. Within an appropriate range of
+detuning and injected power, the local laser oscillates at the
+source frequency with a bounded relative phase.
+
+\begin{figure}[!htb]
     \centering
-    \includegraphics[width=\linewidth,height=.66\textheight,keepaspectratio]{Figure1_v2.png}
-    \caption[Distributed computing strategies and proposed architecture]{Distributed computing strategies and proposed architecture. \textbf{(a)} Conventional digital nodes exchange data across optical-to-electrical and analog-to-digital conversion boundaries. \textbf{(b)} Incoherent processing acts directly on the received signal, but direct intensity encoding is nonnegative and the number of independent channels is limited by wavelength, mode, or polarization. \textbf{(c)} Optical injection locking recovers a coherent carrier while suppressing out-of-band modulation components. The inset shows how relative injection power tunes the locking range. \textbf{(d)} The recovered carrier is remodulated locally and interfered with the original remote signal. \textbf{(e)} A common carrier enables time-multiplexed matrix--vector multiplication; real-valued operations are illustrated for simplicity.}
+    \includegraphics[width=\linewidth,height=.49\textheight,keepaspectratio]{Figure1_v2.png}
+        \caption[Direct optical processing using an injection-locked carrier]{From transport to computation \cite{gao2026coherent}.
+    \textbf{(a,b)} Digital and intensity-based receivers.
+    \textbf{(c)} Carrier recovery through injection locking.
+    \textbf{(d)} Interference of the received data with a locally
+    weighted field. \textbf{(e)} Parallel extension to multiple outputs.}
     \label{fig:proposed_architecture}
 \end{figure}
 
-The key design question is therefore not only whether locking occurs, but whether the locked local laser is useful as a coherent and modulation-isolated carrier for computation. Stronger injection generally broadens the locking range and improves detuning tolerance. However, stronger injection can also increase the transfer of remote modulation into the injected laser output, especially near relaxation-oscillation features in semiconductor laser dynamics. Weaker injection can produce a cleaner local carrier with less residual modulation, but the locking range becomes narrower. This trade-off motivates the theoretical and simulation-based work in this dissertation.
+The two branches in Fig.~\ref{fig:proposed_architecture} have opposite
+requirements. The bypass must preserve the incident modulation. The
+local laser should follow the carrier while rejecting as much of
+that modulation as possible. Otherwise the local weight modulator
+acts on a field that already contains the input sequence. For
+example, if a residual fractional modulation $\epsilon x_n$ remains
+on the local carrier, the measured product at fixed phase scales as
+\begin{equation}
+ x_n w_n(1+\epsilon x_n)=x_n w_n+\epsilon x_n^2 w_n .
+ \label{eq:intro_leakage}
+\end{equation}
+This simple example assumes instantaneous leakage. It shows why
+a constant receiver offset cannot in general remove the error.
+The actual laser has a frequency-dependent response, so the error
+can also depend on preceding symbols.
 
-\section{Scope of This Dissertation}
+A direct optical receiver must therefore satisfy two independent
+tests. First, changes in the incoming data should have little effect
+on the nominally unmodulated local field. Second, when a known
+weight is applied, the detected product should follow both operands
+over the desired range. Measuring the frequency of the recovered
+carrier answers neither question by itself.
 
-The carrier-recovery and computation studies focus on short-reach fiber
-links, such as links between processors in a data center. Injection locking
-aligns the local laser to the incoming carrier but does not remove
-differential path-phase drift or polarization changes. Those effects
-motivate active stabilization at the receiver. The real-valued simulations
-below illustrate one quadrature of coherent multiplication rather than a
-full experimental demonstration of complex-valued matrix multiplication.
+\section{Scope of the Dissertation}
 
-This dissertation develops a theoretical framework for distributed coherent optical computing based on injection-locked photonic networks. The first part of the work formulates the rate-equation model used to describe semiconductor laser injection locking. The model captures the evolution of the injected laser field and carrier population, including amplitude-phase coupling through the linewidth enhancement factor. Using this framework, the locking region is mapped as a function of injection ratio, frequency detuning, and laser parameters.
+The central question is whether a modulated optical input can
+provide both the data and the carrier reference required for a
+coherent operation at a receiving node. We examine this question
+at three scales: the response of a single laser, the product of
+two optical fields, and the sum of a sequence of products. The
+distinction matters because a small error in a sum can conceal
+large errors of opposite sign in its individual terms. We
+therefore compare individual products as well as complete dot
+products with their numerical values.
 
-The second part of the work examines modulation transfer under injection locking. Because the remote optical source carries data, it is necessary to determine how much of that modulation leaks into the locked local laser. Frequency-dependent transfer functions are extracted for amplitude-modulated and phase-modulated remote injection. These simulations identify the operating regimes where injection locking provides a stable carrier reference while suppressing unwanted remote modulation components.
+The experiments use real, nonnegative field amplitudes for the
+two operands. Reversing the sign of an interference signal by
+changing the relative phase tests a separate property of the
+receiver. A processor that handles arbitrary signed weights
+would also need to control that phase for each weight. Similarly,
+the measured accuracy of one receiver does not determine the
+energy per operation of a network. That calculation would have
+to include the laser power, losses from splitting the light,
+modulator drivers, phase control, and electronic readout.
 
-The final part of the work evaluates end-to-end photoelectric multiply-and-accumulate operations. Symbol sequences are applied to the remote and local optical paths, the fields are interfered using a balanced-detection model, and the detected signal is temporally integrated to estimate dot-product accuracy. These simulations connect laser-level locking behavior to computation-level fidelity and show how injection ratio affects the accuracy of distributed coherent processing.
-
-Chapter~2 introduces semiconductor-laser injection locking and the rate equations. Chapter~3 reports the locking maps, modulation transfer, nonlinear response, and simulated multiply-and-accumulate operations. Chapter~4 compares optical locking ranges with simulations, then examines the RF response under unmodulated and modulated injection. Chapter~5 presents phase-sensitive interference using thermal phase modulation, coherent PAM16 multiplication using a PN-junction modulator, and the proposed distributed architecture. The final chapter summarizes the design trade-offs and remaining experiments.
+Chapter~\ref{ch:oil_background}
+introduces injection locking, its use in optical communications,
+and the dynamics that govern modulation transfer.
+Chapter~\ref{ch:theory} develops the numerical model and tests
+carrier recovery and dot-product formation under controlled
+conditions. Chapter~\ref{ch:slow} compares the laser model with
+fiber measurements and examines slow modulation and balanced
+detection on chip. Chapter~\ref{ch:fast} is reserved for high-speed
+experiments. Chapter~\ref{ch:conclusion} summarizes the results and
+considers how one source could serve multiple processing nodes.

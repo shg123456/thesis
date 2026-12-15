@@ -1,0 +1,83 @@
+\chapter{On-Chip Coherent Detection with Slow Modulation}
+\label{ch:slow}
+\label{ch:oil_validation}
+
+We first test the carrier-recovery stage in fiber and then examine
+the interference of two independently modulated fields on chip.
+The radio-frequency (RF) sweeps characterize the laser response
+to a single tone.
+The chip experiments use kilohertz waveforms for a phase-sensitive
+test and 100~MBaud sequences for multiplication.
+
+\section{Carrier Recovery in Fiber}
+
+A Santec TSL-570 source seeded an Eblana EP1550-NLW-B-100
+semiconductor laser through a variable optical attenuator and
+circulator. The nominal injection ratio compares the power at
+the injection port with the free-running output of 0~dBm. We
+observed the return from port~3 with either an optical spectrum
+analyzer or a photoreceiver (Fig.~\ref{fig:fiber_unmodulated_setup}).
+For modulation transfer measurements, an electro-optic modulator
+(EOM) varied the source amplitude before injection.
+
+\begin{figure}[!htb]
+\centering
+\begin{minipage}[t]{.49\linewidth}
+\textbf{(a)}\par
+\includegraphics[width=\linewidth]{fiber_waveanalyzer_setup.png}
+\end{minipage}\hfill
+\begin{minipage}[t]{.49\linewidth}
+\textbf{(b)}\par
+\includegraphics[width=\linewidth]{fiber_sva_setup.png}
+\end{minipage}
+\caption[Fiber measurements of carrier recovery]{Fiber measurements.
+\textbf{(a)} Optical spectra without modulation.
+\textbf{(b)} RF spectra and modulation transfer with the EOM
+undriven or driven, respectively.}
+\label{fig:fiber_unmodulated_setup}
+\end{figure}
+
+\input{chapters/04_waveanalyzer}
+
+\subsection{RF Spectra and Modulation Transfer}
+\label{sec:oil_rf}
+
+We used a New Focus 1544 photoreceiver and a Siglent SVA1075X
+spectrum and vector network analyzer (SVA). The nominal $-15$~dB
+setting corresponds approximately to $-40$~dB on the simulation
+grid. With the source EOM undriven, the RF beat weakens near zero
+detuning and moves to higher frequency outside the inferred locking
+interval. The simulated spectrum is the Fourier magnitude of
+$|E(t)|^2$ [Fig.~\ref{fig:fiber_experiment_neg15_summary}(a,b)].
+
+\begin{figure}[!htb]
+    \centering
+    \includegraphics[width=.83\linewidth]{review_experiment_comparison.pdf}
+    \caption[Laser response in simulation and experiment]{Simulated and measured RF spectra under continuous-wave injection
+    \textbf{(a,b)} and modulation transfer with a driven EOM
+    \textbf{(c,d)}. Only the lower panels are normalized to the input
+    drive. The color limits are $-60$ to $-10$~dB \cite{gao2026coherent}.}
+    \label{fig:fiber_experiment_neg15_summary}
+\end{figure}
+
+We then drove the source modulator (LNLVL-IM-Z) and measured
+$S_{21}$ in vector network analyzer mode. The output and the
+source reference taken before the circulator used the same
+detector and RF chain. With $S_{21}$ in dB and mean detector
+powers in linear units,
+\begin{equation}
+ H_{\rm dB}=S_{21,\rm out}-S_{21,\rm ref}
+      -20\log_{10}(P_{\rm out}/P_{\rm ref}).
+ \label{eq:exp_transfer}
+\end{equation}
+The 0 and $-15$~dBm detector powers require an additional 30~dB
+subtraction, distinct from the injection-coordinate shift.
+The simulation uses a 10\% field-amplitude drive with 0.10~rad
+in-phase modulation to represent possible chirp. Both lower
+panels show suppressed transfer at slightly negative detuning.
+The comparison concerns the shape of the response, not a
+frequency-by-frequency fit. Additional spectra and sweeps are
+given in Appendix~\ref{app:experiments}.
+
+\input{chapters/04_chip}
+\input{chapters/04_pam16}

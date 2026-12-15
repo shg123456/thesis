@@ -1,3 +1,43 @@
-\chapter{Supplementary Simulation Details}
+\chapter{Supplementary Simulation Results}
+\label{app:simulation}
 
-This appendix will collect additional locking maps, extraction procedures, and supporting simulation results.
+\section{Pump Bias and Locking Criteria}
+These maps compare two pump currents for the same threshold.
+The intensity swing in the upper panels and joint mask below
+use the criteria of Chapter~\ref{ch:theory}. Comparing equal
+values of $\alpha$ isolates the effect of the bias.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=.79\linewidth]{combined_2D_locking_regions_115.png}
+    \caption[Locking maps at the lower pump bias]{Locking maps at $1.15$ times threshold for $\alpha=0$--5. The upper panels show relative intensity swing with the empirical locking contour; the lower panels show the binary mask requiring both low intensity swing and low phase excursion.}
+    \label{fig:threshold_115_locking_region}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.94\linewidth]{combined_2D_locking_regions_194.png}
+    \caption[Locking maps at the higher pump bias]{Intensity-swing maps and binary locking masks at approximately $1.94$ times threshold. Comparing with Fig.~\ref{fig:threshold_115_locking_region} isolates how the pump operating point changes the extent and shape of the low-variation region.}
+    \label{fig:threshold_194_locking_region}
+\end{figure}
+
+\clearpage
+\section{Modulation Waveforms and Accumulation Length}
+The four time-domain responses below separate direct transfer
+from conversion between amplitude and phase. The length sweep
+normalizes the error by the ideal-output RMS at each length,
+not the ideal range used in the PAM16 experiment.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.93\linewidth]{combined_AM_PM_modulation_sweep.png}
+    \caption[Time-domain modulation sweep]{Supplementary time-domain AM and PM modulation sweep at $\alpha=5$, $R_{\mathrm{inj}}=-50$~dB, zero detuning, and $f_{\mathrm{mod}}=2$~GHz. The AM-driven traces define the AM-to-AM and AM-to-PM response channels, while the PM-driven traces define the PM-to-AM and PM-to-PM response channels used for FFT-based modulation-response extraction.}
+    \label{fig:am_pm_modulation_sweep}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.94\linewidth]{review_length_metrics_1000.pdf}
+    \caption[Accumulation accuracy versus sequence length]{Accumulation accuracy versus encoded sequence length for 1000 input pairs. Rows show RMSE, normalized RMSE, and Pearson correlation; columns show injection ratios of $-50$, $-40$, and $-30$~dB. Solid and dashed curves compare zero and 30\% modeled facet power reflection. Axis scales vary between panels.}
+    \label{fig:simulation_length_metrics}
+\end{figure}

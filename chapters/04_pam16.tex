@@ -1,0 +1,102 @@
+\clearpage
+\section{Coherent Multiplication with Two Amplitude Modulators}
+\label{sec:pam16_chip}
+
+The AM--AM circuit implements the multiplier of
+Fig.~\ref{fig:simulation_mac}. We use 16-level pulse-amplitude modulation (PAM16).
+An off-chip Mach--Zehnder modulator
+(MZM) encodes the source operand. An on-chip PN-junction MZM
+encodes a second operand on the locked field. Its junction
+changes the relative phase between the internal arms, which
+recombine to yield an amplitude proportional to
+$|\cos(\delta_{\rm MZM}/2)|$ in an ideal balanced device.
+
+\begin{figure}[!htb]
+    \centering
+    \includegraphics[width=.96\linewidth]{images/pam16/dual-pam16-balanced-pd.png}
+    \caption[Dual PAM16 experiment]{Dual PAM16 experiment. The LF difference controls the common
+phase. A separate HF phase shifter sets the BPD operating point.}
+    \label{fig:pam16_setup}
+\end{figure}
+
+In Fig.~\ref{fig:pam16_setup}, the feedback heater stabilizes the
+shared phase near LF quadrature. An independent heater in the
+HF branch sets $\Delta\phi_{\rm HF}=0$ in
+Eq.~\eqref{eq:chip_differential_power}. This maximizes the
+positive cross term. A small phase error $\epsilon$ changes the
+product by a factor $\cos\epsilon\simeq1-\epsilon^2/2$.
+
+\subsection{Calibrating the Optical Field}
+
+Each photodiode measures power, but the BPD difference at fixed
+phase is proportional to $\sqrt{P_sP_i}$. Encoding $u=v=0.5$
+as normalized powers would therefore give 0.5 instead of 0.25.
+We encode equally spaced field amplitudes so that the measured
+product scales linearly with each operand.
+
+We swept each modulator with a constant nonzero reference in
+the opposite arm \cite{zhu2024matrix}. The resulting BPD voltages
+measure the field projection used for multiplication. Separate
+lookup tables compensate for the opposite slopes of the two
+modulators. We adjusted the 16 drive voltages per arm against
+the measured plateaus (Fig.~\ref{fig:pam16_levels}). Both lowest
+levels have positive offsets. We retain them in the ideal symbols
+$u,v$ without rescaling $uv$ to span $[0,1]$.
+
+\begin{figure}[!htb]
+    \centering
+    \includegraphics[width=.83\linewidth]{images/pam16/levels.pdf}
+    \caption[Field calibration of the two modulators]{PAM16 calibration of the source (left) and local (right)
+MZMs. Bars show one standard deviation across ten records.}
+    \label{fig:pam16_levels}
+\end{figure}
+
+\subsection{Symbol Acquisition and Numerical Accumulation}
+
+Each 8~$\mu$s period comprises a 500~ns preamble, 590 symbols
+at 100~MBaud, and a 1.6~$\mu$s idle interval. We acquired the
+output with both drives active and averaged the 25 calibrated
+samples in each 10~ns payload window. The fixed input pair uses
+ten triggered acquisitions per condition. The 100 random pairs
+use one acquisition per condition and pair. Prior calibration
+allowed bounded changes to interior drive voltages with target
+levels fixed (Appendix~\ref{app:experiments}).
+
+For pair $g$ and symbol $i$ we compare $p_{gi}=u_{gi}v_{gi}$
+with the measured product $z_{gi}$. We sum these sequences
+numerically to obtain $P_g=\sum_i p_{gi}$ and $Z_g=\sum_i z_{gi}$.
+Optical interference performs the multiplication, not the
+accumulation. We fit products and sums separately, defining
+\begin{equation}
+ {\rm NRMSE}=100\%\frac{\sqrt{\sum_j(y_j-ax_j-b)^2/N}}
+ {\max_j x_j-\min_j x_j},
+ \label{eq:pam16_nrmse}
+\end{equation}
+where $x_j$ is the ideal value and $y_j$ the measured output.
+
+\begin{figure}[!htb]
+    \centering
+    \includegraphics[width=.96\linewidth]{images/pam16/thesis-random100-fit.pdf}
+    \caption[Measured products and full-sequence sums]{Products and 590-symbol sums for 100 random input pairs.
+Dashed lines are independent affine fits. Insets show residuals
+relative to each fitted value.}
+    \label{fig:pam16_random}
+\end{figure}
+
+Figure~\ref{fig:pam16_random} includes 59,000 products covering all
+$16\times16$ input combinations. The mean signed error changes
+from $+0.0348$ for $p<0.25$ to $-0.0900$ for $p\geq0.75$,
+indicating compression. The product and sum fits give NRMSEs
+of 3.066\% and 4.853\%. The latter uses the ideal span of 9.875
+across 100 sums, not a typical sum of about 200. Summing the
+product fit without refitting instead gives 6.968\%.
+These values distinguish dispersion around a fitted line from
+the accuracy of a fixed calibration.
+
+For the fixed pair, applying the product coefficients unchanged
+gives a symbol NRMSE of 3.418\% and a final signed cumulative
+deviation of $+0.122\%$. Opposite errors can cancel. This
+single-sequence result does not predict the spread across
+pairs. The experiments establish coherent readout at the tested
+rates; they do not establish the injection-ratio dependence
+predicted for the simulated high-speed sequences.

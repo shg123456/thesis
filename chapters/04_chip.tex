@@ -1,0 +1,95 @@
+\section{Phase Stabilization and On-Chip Interference}
+\label{ch:chip_detection}
+
+The spectral measurements establish that the laser can follow
+the source, but they do not measure the phase difference at the
+coupler. On chip, one branch retains the modulated source and a
+second branch seeds the local laser. The two fields meet again
+after the returning laser field is modulated. For matched modes,
+the complementary output powers of an ideal 3~dB coupler are
+\begin{equation}
+ P_\pm=\tfrac12(A_s^2+A_i^2)\pm A_s A_i\cos\Delta\phi ,
+\end{equation}
+where $\Delta\phi$ includes the fixed coupler phase.
+Subtracting the outputs cancels both individual power terms:
+\begin{equation}
+ P_+-P_-=2A_s A_i\cos\Delta\phi .
+ \label{eq:chip_differential_power}
+\end{equation}
+A balanced photodetector (BPD) converts this cross term to a
+current proportional to the field product
+\cite{hamerly2019large,zhu2024matrix}.
+
+\subsection{Differential Phase Feedback}
+
+Two complementary low-frequency (LF) ports sense the shared path
+phase near quadrature, where the differential slope is largest.
+With $D=V_{\rm LF1}-V_{\rm LF2}$, the error $e=D_{\rm set}-D$
+drives a proportional--integral--derivative (PID) controller:
+\begin{equation}
+ u(t)=K_P e(t)+K_I\int_0^t e(\tau)\,d\tau+K_D\dot e(t).
+\end{equation}
+The three terms correct the present imbalance, its accumulated
+offset, and rapid changes, respectively. In the thermal modulation
+experiment the controller drives a fiber stretcher before the
+split into LF and high-frequency (HF) paths. With both modulation
+drives disabled, the unscaled peak-to-peak differential voltage
+fell from 101.6 to 16.6~mV in 23.18~ms records. This measurement
+tests short-term stability of the LF bias, not residual drift
+introduced after the split.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=.95\linewidth]{lf_difference_measured.pdf}
+\caption[Measured LF difference with and without feedback]{LF port
+difference without modulation. Both traces use the measured port
+voltages on identical axes without rescaling.}
+\label{fig:measured_lf}
+\end{figure}
+
+\subsection{Thermal Phase Modulation of the Injected Field}
+
+The closed-loop difference in Fig.~\ref{fig:measured_lf} stays
+near zero. To check that the feedback does not also remove
+intentional modulation, we next applied a phase drive downstream
+of the LF tap. The shared paths remain under feedback, while the
+HF coupler responds to the local phase drive.
+
+\begin{figure}[!htb]
+    \centering
+    \includegraphics[width=.92\linewidth]{chip_interference_10khz_1khz_setup.png}
+    \caption[Thermal phase modulation experiment]{AM--PM experiment. The source EOM applies 10~kHz AM.
+    A heater applies 1~kHz phase modulation to the injected field after
+    the LF tap. One HF detector connection is shown.}
+    \label{fig:chip_interference_setup}
+\end{figure}
+
+The source EOM was driven by a 10~kHz sinusoid and the injected-arm
+heater by a 1~kHz square wave (Fig.~\ref{fig:chip_interference_setup}).
+Heating changes the waveguide effective index, producing a phase shift
+$2\pi L\Delta n_{\rm eff}/\lambda$ over length $L$. For phases
+$\pi/2\pm\beta$, the cross term changes sign while the common
+input powers do not. In particular, the two states give
+$\cos(\pi/2-\beta)=\sin\beta$ and $\cos(\pi/2+\beta)=-\sin\beta$.
+The two output voltages should therefore exchange their relative
+brightness at each phase transition.
+
+\clearpage
+\begin{figure}[!htb]
+    \centering
+    \includegraphics[width=.72\linewidth]{chip_interference_10khz_1khz_comparison.png}
+    \caption[AM--PM interference in experiment and simulation]{AM--PM interference in experiment (left) and simulation
+    (right). Rows show HF port voltages, their spectra, the voltage
+    difference, and its spectrum. Model parameters were calibrated
+    from the traces.}
+    \label{fig:chip_interference_comparison}
+\end{figure}
+
+Figure~\ref{fig:chip_interference_comparison} shows the corresponding
+change of sign in the measured port difference. The individual
+ports contain a 10~kHz component that is suppressed by subtraction,
+whereas the differential spectrum retains the 1~kHz fundamental and
+its odd harmonics. The measured transitions are less abrupt and the
+plateaus vary more than in the calibrated model. This comparison
+tests the phase dependence of the cross term. We next hold its
+phase fixed and vary both amplitudes.

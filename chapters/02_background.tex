@@ -1,46 +1,294 @@
-\chapter{Theory of Optical Injection Locking}
+\chapter{Optical Injection Locking: Principles and Applications}
+\label{ch:oil_background}
 
-\section{Why Remote Coherence Is Needed}
+\section{From Oscillator Synchronization to Laser Locking}
 
-The central problem addressed in this dissertation is not only how to compute with light, but how to compute coherently with optical signals that are generated at different physical locations. Conventional networked computing treats optical links mainly as communication channels. A received optical signal is converted to an electrical waveform, digitized, processed electronically, and then possibly converted back into the optical domain. This workflow is reliable, but it discards the phase relationship carried by the optical field and introduces conversion penalties at every interface.
+An oscillator driven by a weak periodic signal need not respond as
+a passive resonator. The oscillator already has a source of energy
+and a preferred frequency. A small applied signal can determine
+the timing of successive cycles without supplying most of the
+output power. In a laser, the electrical pump sustains oscillation,
+while the field entering the cavity can establish the optical
+frequency and a phase reference. This distinction is the basis of
+optical injection locking.
 
-The proposed strategy is to preserve the useful optical phase reference across distance. A remotely modulated optical source is transmitted to a local processing node. Part of the received signal is used to injection-lock a local semiconductor laser, while another part is retained for later interference. The locked laser then acts as a local coherent carrier that can be independently remodulated with local data. Interference between the remote signal and the locally remodulated locked laser provides the physical multiplication mechanism required for coherent optical processing.
+Adler's 1946 analysis of electrical oscillators described the
+competition between the free-running frequency difference and the
+phase correction provided by the injected signal
+\cite{adler1946study}. In 1966, Stover and Steier demonstrated
+locking between laser oscillators by optical injection
+\cite{stover1966locking}. Semiconductor lasers subsequently made
+the interaction between the external field and the gain medium
+particularly important. In these devices a change in carrier density
+changes both optical gain and refractive index. The phase adjustment
+that accompanies locking can therefore change the output intensity.
 
-\section{Background and Development of Injection Locking}
+Lang analyzed injection into semiconductor lasers, and Mogensen
+et al.\ examined the conditions for locking and stability
+\cite{lang1982injection,mogensen1985locking}. An important distinction
+emerges from this work. Solving for an optical field that is stationary
+in the source frame establishes a possible locked state. Whether the
+laser returns to that state after a perturbation depends on the
+dynamics of the field and the carrier population. In particular,
+a solution can exist even when a small perturbation grows rather
+than decays. We first examine the simpler phase-only description
+and then return to this distinction.
 
-Injection locking is a general synchronization phenomenon in which an oscillator locks its frequency and phase to an externally injected signal. The classical description traces back to Adler's analysis of weakly forced oscillators, where locking occurs when the detuning between the free-running oscillator and the injected signal lies within a finite locking interval \cite{adler1946study}. In optical systems, the same concept appears when light from a master laser is injected into a slave laser. If the injected field is strong enough and the detuning is sufficiently small, the slave laser follows the frequency and phase of the master.
+\section{Adler's Equation}
 
-For semiconductor lasers, injection locking has been studied for decades as both a fundamental nonlinear-dynamics problem and a practical tool \cite{lang1982injection,mogensen1985locking,liu2020optical}. It has been used for linewidth reduction, frequency stabilization, modulation bandwidth enhancement, coherent communication, carrier recovery, and neuromorphic photonic systems \cite{liu2015homodyne,lau2009enhanced}. These applications often exploit the fact that a relatively simple local laser can inherit the spectral reference of a remote or higher-quality optical source.
-
-The use considered here differs from many communication-oriented uses of injection locking. In coherent communication, it may be desirable for modulation information to be preserved, transferred, or enhanced. In the distributed coherent computing architecture, the desired behavior is almost the opposite: the local laser should lock to the remote carrier while suppressing the modulation sidebands carried by the remote data. This is why the locking range must be large enough to track carrier-frequency variations, but not so broad or strongly driven that the local laser reproduces unwanted remote modulation components.
-
-\section{Locking Range and Spectral Selectivity}
-
-In Adler's weak-injection approximation, an oscillator with free-running angular frequency $\omega_0$ and quality factor $Q$ can lock when
+Let the angular frequencies of the source and free-running oscillator
+be $\omega_s$ and $\omega_0$, respectively. We define the phase
+difference $\psi=\phi_s-\phi_i$ and detuning
+$\Delta\omega=\omega_s-\omega_0$, where $\phi_i$ is the phase of
+the driven oscillator. Without injection the phase difference changes
+at the rate $\Delta\omega$. In the weak-injection limit, treating
+the oscillator amplitude as constant gives Adler's equation
+\cite{adler1946study}:
 \begin{equation}
-    |\Delta\omega|\leq\frac{\omega_0}{2Q}\frac{E_{\mathrm{in}}}{E_0},
+ \frac{d\psi}{dt}=\Delta\omega-K\sin\psi,\qquad
+ K=\frac{\omega_0}{2Q}\frac{E_{\rm in}}{E_0}.
+ \label{eq:adler}
 \end{equation}
-where $E_{\mathrm{in}}$ and $E_0$ are the injected and free-running field amplitudes \cite{adler1946study}. For semiconductor lasers, the corresponding interval is asymmetric when amplitude and phase are coupled:
-\begin{equation}
-    -\kappa \sqrt{1+\alpha^2}\sqrt{\frac{P_{\mathrm{remote}}}{P_0}}
-    < \Delta\omega <
-    \kappa \sqrt{\frac{P_{\mathrm{remote}}}{P_0}},
-    \label{eq:semiconductor_locking_range}
-\end{equation}
-where $\Delta\omega$ is the angular-frequency detuning between the remote and injected lasers, $P_{\mathrm{remote}}/P_0$ is the injection ratio, $\kappa$ is the effective injection coupling coefficient, and $\alpha$ is the linewidth enhancement factor. This expression captures two important design facts. First, increasing injection power increases the detuning range over which locking can occur. Second, a nonzero $\alpha$ makes the locking range asymmetric because amplitude fluctuations are coupled into phase dynamics.
+Here $Q$ is the resonator quality factor and $E_{\rm in}/E_0$ is
+the field-amplitude ratio in the weakly driven resonator model.
+The coupling rate $K$ has units of inverse time. Only the component
+of the injected field in quadrature with the oscillator field
+contributes to the phase correction in this approximation.
 
-\begin{figure}[t]
+Locking requires $d\psi/dt=0$. Thus the phase of a locked oscillator
+satisfies
+\begin{equation}
+ \sin\psi_*=\frac{\Delta\omega}{K},\qquad
+ |\Delta\omega|\leq K .
+ \label{eq:adler_bound}
+\end{equation}
+The two oscillators have the same frequency in this state, but their
+phases need not be equal. A nonzero phase offset supplies the
+correction required to compensate the free-running detuning.
+At zero detuning the stable offset is zero in this convention.
+For $\Delta\omega=K/2$ it is $\pi/6$. The resulting phase difference
+matters at a coherent receiver even though a spectrum analyzer would
+show equal frequencies.
+
+\subsection{Stability and Detuning Margin}
+
+To determine which solution is stable, write $\psi=\psi_*+\eta$ and
+retain terms linear in the small perturbation $\eta$. Then
+\begin{equation}
+ \frac{d\eta}{dt}=-K\cos\psi_*\,\eta .
+ \label{eq:adler_stability}
+\end{equation}
+For positive $K$, the branch with $\cos\psi_*>0$ is stable. On this
+branch the small-signal return rate is
+$K\cos\psi_*=\sqrt{K^2-\Delta\omega^2}$. A perturbation decays
+most rapidly near the center of the locking interval and more
+slowly as the operating point approaches either edge. Equality in
+Eq.~\eqref{eq:adler_bound} is a limiting case for which the linear
+restoring rate vanishes.
+
+For $|\Delta\omega|>K$ there is no phase at which the injected
+signal can compensate the detuning. The phase advances through
+successive cycles. Its velocity varies over each cycle because the
+correction is still present. This behavior distinguishes frequency
+pulling outside the interval from a fixed phase difference inside
+it. In an interference measurement, repeated phase slips appear as
+a time-dependent beat between the two fields.
+
+\subsection{Injection Power and the Semiconductor Laser}
+
+Optical injection is usually specified by a power ratio rather than
+a field ratio. For matched optical modes with the same normalization,
+\begin{equation}
+ R_{\rm inj}=10\log_{10}\frac{P_{\rm inj}}{P_0},\qquad
+ \frac{|E_{\rm inj}|}{|E_0|}=10^{R_{\rm inj}/20}.
+ \label{eq:ratio_convention}
+\end{equation}
+Here $R_{\rm inj}$ is the numerical value in dB. Increasing it by
+approximately 6~dB doubles the field ratio. The phase-only model
+then predicts twice the locking width, provided the oscillator
+amplitude and coupling remain unchanged. A power measurement at an
+external fiber port, however, does not by itself specify the field
+delivered to the lasing mode.
+
+For a semiconductor laser, the linewidth enhancement factor
+$\alpha$ relates gain changes to changes in optical phase. With
+source-minus-laser detuning, a commonly used approximate interval
+for positive $\alpha$ is \cite{lang1982injection,mogensen1985locking}
+\begin{equation}
+ -\kappa\sqrt{1+\alpha^2}\sqrt{P_{\rm inj}/P_0}
+ <\Delta\omega<
+ \kappa\sqrt{P_{\rm inj}/P_0}.
+ \label{eq:semiconductor_locking_range}
+\end{equation}
+The coupling rate $\kappa$ includes the cavity normalization.
+Equation~\eqref{eq:semiconductor_locking_range} illustrates how
+amplitude--phase coupling can extend one side of the interval.
+It does not test all perturbations of the carrier and photon
+populations. In Chapter~\ref{ch:theory} we instead classify the
+trajectories of the coupled system.
+
+\begin{figure}[!htbp]
     \centering
-    \includegraphics[width=0.68\textwidth]{fig1c_oil_concept_clean.png}
-    \caption{Optical injection locking concept. The remote carrier should fall within the effective locking range of the injected laser, while modulation sidebands should remain outside the range whenever possible. The locking range increases with injection ratio, creating a trade-off between detuning tolerance and modulation isolation.}
+    \includegraphics[width=0.60\textwidth]{fig1c_oil_concept_clean.png}
+    \caption[Carrier locking and modulation sidebands]{A source carrier and its modulation sidebands relative to the locking interval. The interval is a guide to carrier acquisition, not a sharp cutoff for modulation transfer.}
     \label{fig:oil_concept_clean}
 \end{figure}
 
-This spectral-selectivity requirement is the key physical constraint behind the simulation work. If the locking range is too narrow, practical detuning drift may break carrier locking. If the locking range or injection strength is too large, modulation sidebands and nonlinear relaxation-oscillation dynamics can contaminate the local carrier. The design goal is therefore not maximum injection strength, but an operating point that provides adequate carrier locking with minimal residual modulation transfer.
+\section{Applications in Optical Telecommunications}
+
+The review by Liu and Slav\'ik \cite{liu2020optical} describes how
+the same injection process can be used at the transmitting end of
+a link, at the receiving end, or to distribute an optical frequency
+reference. These applications differ in which property of the
+source should be reproduced. A transmitter may require a rapid
+intensity response to a local electrical drive. A receiver may
+instead require an optical reference with minimal intensity
+modulation. Distinguishing where a perturbation enters the laser
+is essential when comparing the corresponding bandwidths.
+
+\subsection{Transmitters and Frequency Distribution}
+
+In a directly modulated transmitter, the drive current changes the
+carrier density. The optical intensity follows through stimulated
+emission, while changes in refractive index also perturb the
+optical frequency. Injecting a reference field changes the
+steady state around which this electrical modulation takes place.
+The resulting response can have a higher resonance frequency and
+a larger usable modulation bandwidth than the free-running device
+\cite{lau2009enhanced}. Here the data are imposed on the
+injected laser itself, and a large response to the drive is useful.
+
+A different application uses a spectral line of an optical
+frequency comb as a reference. A comb supplies many lines with
+well-defined frequency spacing. A laser tuned close to one line
+can lock to it and deliver an output at the selected frequency.
+In this case the desired result is a usable optical tone, not a
+reproduction of every spectral component incident on the device.
+The available power per line, the separation of the lines, and
+the frequency drift of the laser all enter the choice of injection
+strength \cite{liu2020optical}.
+
+\subsection{Carrier Recovery at a Coherent Receiver}
+
+In homodyne detection the incoming field interferes with a local
+oscillator at the carrier frequency. A frequency offset rotates the
+measured quadratures over time. A receiver can estimate and remove
+this rotation electronically after sampling, or it can derive a
+reference from a transmitted carrier component before detection.
+The second approach is particularly relevant when the arriving
+field will take part in another optical operation.
+
+Liu et al.\ used optical injection locking for carrier recovery in a
+carrier-tone-assisted orthogonal frequency-division multiplexing
+(OFDM) link \cite{liu2015homodyne}. In this arrangement a carrier
+tone provides the optical reference, and data occupy neighboring
+subcarriers. The spectral guard band separates the reference from
+the nearest data. A wider guard band can ease the rejection of data
+components at the expense of spectrum available for transmission.
+The receiver therefore illustrates the connection between the
+signal format and the requirements placed on a carrier-recovery
+laser.
+
+The role of a slow controller also differs from that of optical
+injection. Temperature or bias changes can shift the free-running
+laser frequency until the operating point approaches a locking
+boundary. A slow electrical correction can return it toward the
+center of the interval. The optical field supplies the rapid phase
+correction while the laser remains locked. Neither action removes
+a phase change accumulated in a separate optical path after the
+recovered field leaves the laser.
+
+For the processor in Chapter~\ref{ch:slow}, the retained signal
+plays the role of the data-bearing field. Unlike an unmodulated
+homodyne local oscillator, the recovered field is deliberately
+modulated a second time. The reference must therefore be assessed
+both before and after this operation. A residual component that has
+little effect on the apparent optical carrier frequency can still
+change the amplitude of a locally programmed weight.
+
+\section{Phase-Sensitive Amplification}
+
+\subsection{How Phase Determines Optical Gain}
+
+Phase-sensitive amplification (PSA) offers another example in which
+a locally available optical wave must maintain a prescribed phase
+relationship with an incoming signal. The distinguishing property
+of a phase-sensitive amplifier is that the gain experienced by a
+signal depends on its phase relative to a pump-defined reference.
+Two signals of identical power can therefore leave the amplifier
+with different powers \cite{marhic2015parametric}.
+
+Consider an ideal degenerate parametric amplifier. Choose orthogonal
+field axes $X$ and $Y$ relative to the pump so that the signal
+envelope is $E=X+iY$. If $g>1$ denotes the field gain along the
+amplified axis, the ideal lossless transformation is
+\begin{equation}
+ X_{\rm out}=gX_{\rm in},\qquad Y_{\rm out}=g^{-1}Y_{\rm in}.
+ \label{eq:psa_axes}
+\end{equation}
+For $E_{\rm in}=A\exp(i\theta)$ the corresponding power gain is
+\begin{equation}
+ G_{\rm PSA}(\theta)=
+ \frac{|E_{\rm out}|^2}{|E_{\rm in}|^2}
+ =g^2\cos^2\theta+g^{-2}\sin^2\theta .
+ \label{eq:psa_gain}
+\end{equation}
+For example, let $g=2$. A signal aligned with the amplified
+quadrature has four times its input power at the output. Rotating
+the input by $\pi/2$ at the same incident power gives one quarter
+of the input power instead. The pump provides the energy for
+amplification. A change in relative phase determines how the
+signal participates in the nonlinear interaction.
+
+\subsection{Why an Injection-Locked Reference Is Useful}
+
+In a fiber parametric amplifier based on four-wave mixing, a pump
+interacts with a signal and a second wave called the idler. For a
+single pump at frequency $\nu_p$, the participating frequencies
+satisfy $2\nu_p=\nu_s+\nu_i$. When both signal and idler are
+present at the input, the field generated at the signal frequency
+can add to or subtract from the incident signal. The relevant
+phase contains the combination $2\phi_p-\phi_s-\phi_i$, together
+with a propagation-dependent phase. A pump with the correct
+frequency but an uncontrolled phase cannot maintain the desired
+gain \cite{marhic2015parametric}.
+
+Olsson et al.\ demonstrated a transmission link in which a weak
+received pump was used to injection-lock a local pump laser
+\cite{olsson2018long}. A separate phase-control loop compensated
+for differential path drift. The two functions should be
+distinguished: injection locking recovered the pump reference,
+whereas four-wave mixing in the nonlinear medium produced the
+phase-sensitive gain. Recovering a reference and setting the
+relative phase at the point of use are separate requirements in
+both this link and the optical processor.
+
+\begin{table}[!htbp]
+\centering
+\caption{Different uses of an optical phase reference.}
+\label{tab:phase_roles}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.24\linewidth}>{\raggedright\arraybackslash}p{.34\linewidth}>{\raggedright\arraybackslash}p{.32\linewidth}@{}}
+\toprule
+Operation & Physical interaction & Observed quantity\\
+\midrule
+Injection locking & Injected light drives a laser oscillator & Frequency and phase of the local field\\
+Phase-sensitive amplification & Pump and signal interact in a nonlinear medium & Optical gain relative to the pump phase\\
+Balanced detection & Optical interference and photocurrent subtraction & Electrical signal proportional to a field product\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The chip experiment uses the last operation in
+Table~\ref{tab:phase_roles}, not a parametric amplifier. A balanced
+receiver subtracts two photocurrents and thereby measures an
+interference term. Changing the phase can reverse the sign of
+this current without increasing the total optical power at the
+two output ports. For the ideal amplifier in Eq.~\eqref{eq:psa_gain},
+in contrast, the optical output power itself varies with phase.
 
 \section{Semiconductor Laser Rate Equations}
 
-To analyze these trade-offs beyond the static locking-range expression, this dissertation uses a semiconductor-laser rate-equation model. The injected laser is represented by a slowly varying complex intracavity field $E(t)$ and a carrier number $N(t)$. The field evolution is
+To understand why modulation can remain on a locked carrier, we return to the dynamics of the semiconductor laser. The injected laser is represented by a slowly varying complex intracavity field $E(t)$ and a carrier number $N(t)$. The field evolution is
 \begin{equation}
     \frac{dE}{dt}
     =
@@ -79,7 +327,9 @@ with net gain
 \end{equation}
 The parameters $g_0$, $N_0$, $s$, and $\tau_s$ denote the differential gain, transparency carrier number, gain saturation factor, and photon lifetime, respectively.
 
-Equations~\ref{eq:field_rate_equation}--\ref{eq:net_gain} are the core of the theoretical paper's simulation framework. They make it possible to follow the time evolution of both the optical field and the carrier population after remote injection is applied. They also naturally include amplitude-phase coupling, carrier relaxation, gain saturation, and modulation-driven perturbations. These effects are exactly what determine whether the local laser behaves as a clean carrier-recovery element or as a nonlinear device that transfers unwanted remote modulation into the local processing path.
+The gain $g$ accounts for stimulated emission, while $G$ includes
+the optical loss. This distinction matters in the carrier balance:
+photons lost from the cavity do not restore carriers.
 
 The equations are written in the remote-laser rotating frame, with
 $\Delta\omega=2\pi(\nu_{\mathrm{remote}}-\nu_0)$. For continuous-wave injection,
@@ -89,50 +339,59 @@ uses $\kappa=\kappa_{\mathrm{scale}}/t_{\mathrm{rt}}$, with
 $\kappa_{\mathrm{scale}}=1$ and $t_{\mathrm{rt}}=7$~ps, so the model injection
 ratio is interpreted as an effective intracavity power ratio.
 
-\begin{table}[htbp]
-    \centering
-    \caption{Baseline rate-equation parameters used in the main simulation sweeps \cite{fragkos2012amplitude}.}
-    \label{tab:baseline_laser_parameters}
-    \begin{tabular}{lll}
-        \toprule
-        Parameter & Symbol & Value \\
-        \midrule
-        Differential gain & $g_0$ & $10^{-8}$~ps$^{-1}$ \\
-        Gain saturation & $s$ & $5\times10^{-7}$ \\
-        Linewidth enhancement factor & $\alpha$ & $0,\ 5$ \\
-        Carrier lifetime & $\tau_n$ & $2$~ns \\
-        Transparency carrier number & $N_0$ & $2.1\times10^8$ \\
-        Photon lifetime & $\tau_s$ & $3.2$~ps \\
-        Round-trip time & $t_{\mathrm{rt}}$ & $7$~ps \\
-        Pump bias & $R_p$ & $1.15R_{\mathrm{th}}$ \\
-        \bottomrule
-    \end{tabular}
-\end{table}
 
-\section{Locking Criteria Used in Simulation}
 
-For each injection ratio and detuning, the rate equations are integrated until the transient response has decayed. The remaining steady-state window is then evaluated using two metrics. The relative intensity swing is
+\section{The Relaxation-Oscillation Peak}
+
+Suppose that a small increase in current raises the carrier
+population of a laser operating above threshold. The gain increases
+and the photon population grows. Stimulated emission then depletes
+the excess carriers. The photon population can continue to grow
+while the gain remains above the cavity loss, so its maximum occurs
+after the maximum in carrier density. When the gain falls below
+the loss, the optical power decreases and carriers accumulate again.
+This exchange produces damped relaxation oscillations (ROs).
+
+The origin of the resonance can be seen without injection by setting
+$S=|E|^2$ and temporarily neglecting gain saturation. At a nonzero
+steady state $(S_0,\bar N)$, $g(\bar N)=1/\tau_s$.
+Writing $g_N=\partial g/\partial N$ at this point and linearizing
+the photon and carrier equations gives
+\begin{align}
+ \delta\dot S &= g_N S_0\,\delta N,\\
+ \delta\dot N &= \delta R_p-
+ (\tau_n^{-1}+g_N S_0)\delta N-\delta S/\tau_s .
+\end{align}
+Eliminating $\delta N$ yields
 \begin{equation}
-    \frac{\Delta I}{\bar{I}}
-    =
-    \frac{I_{\max}-I_{\min}}{I_{\mathrm{mean}}},
-    \qquad I(t)=|E(t)|^2,
-    \label{eq:intensity_swing}
+ \delta\ddot S+\Gamma_R\delta\dot S+\omega_R^2\delta S
+ =g_N S_0\,\delta R_p,\qquad
+ \omega_R^2=\frac{g_N S_0}{\tau_s},
+ \label{eq:ro_linear}
 \end{equation}
-and the phase excursion is
+where $\Gamma_R=\tau_n^{-1}+g_N S_0$. The natural frequency
+$\omega_R$ increases with the steady-state photon population in
+this approximation. The frequency of the maximum driven response
+also depends on damping. In particular, the magnitude of the
+response to a sinusoidal pump perturbation is proportional to
 \begin{equation}
-    \Delta\phi
-    =
-    \max\!\left(\phi_{\mathrm{unwrap}}\right)
-    -
-    \min\!\left(\phi_{\mathrm{unwrap}}\right),
-    \qquad \phi(t)=\arg(E(t)).
-    \label{eq:phase_excursion}
+ \left[(\omega_R^2-\Omega^2)^2+
+       \Gamma_R^2\Omega^2\right]^{-1/2}.
 \end{equation}
-The continuous-wave maps use a fixed-step fourth-order Runge--Kutta solver
-with a 0.2~ps step and an 18~ns trajectory, starting from zero field and a
-carrier number at threshold. Spontaneous-emission noise is omitted. The
-metrics are evaluated over the final 0.6~ns. The empirical mask requires
-$\Delta I/\bar I\leq0.10$ and $\Delta\phi\leq0.10$~rad. It identifies
-low-variation operation under these settings, not the exact mathematical
-boundary of existence or stability of a locked solution.
+For sufficiently weak damping the peak occurs at
+$\Omega=\sqrt{\omega_R^2-\Gamma_R^2/2}$. A strongly damped
+response can instead roll off without a distinct maximum.
+
+Optical injection changes the steady-state field and couples the
+amplitude perturbation to a relative-phase perturbation. The
+free-running expression above explains the origin of the peak but
+does not locate it for an injection-locked device. Moreover, the
+input in the experiment is a modulation of the injected field,
+rather than the perturbation of the electrical pump in
+Eq.~\eqref{eq:ro_linear}. We therefore calculate the transfer
+from the optical input using the full coupled equations
+\cite{lau2009enhanced,gao2026coherent}.
+
+The locking range concerns optical detuning. The RO peak concerns
+the drive frequency at fixed detuning. A locked laser can therefore
+exhibit strong modulation transfer near resonance.

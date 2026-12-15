@@ -1,11 +1,11 @@
-\documentclass[hidelinks,pdftex,phd,11pt]{pittetd}
+\documentclass[hidelinks,phd,11pt]{pittetd}
 
 \usepackage{graphicx}
 \usepackage{amsmath,amsthm,amssymb}
 \usepackage{cite}
 \usepackage{indentfirst}
 \usepackage{pdflscape}
-\usepackage{booktabs}
+\usepackage{booktabs,array}
 \usepackage{siunitx}
 
 \graphicspath{{images/}{images/paper1/}{images/conventional/}{images/proposal/}{images/theory_paper/}{images/experiment/}{images/chip/}}
@@ -47,8 +47,8 @@
 \end{abstract}
 
 \tableofcontents
-\listoffigures
 \listoftables
+\listoffigures
 
 \phantomsection
 \preface
@@ -57,12 +57,13 @@
 \input{chapters/01_introduction}
 \input{chapters/02_background}
 \input{chapters/03_theory_and_model}
-\input{chapters/04_simulation_results}
-\input{chapters/05_chip_and_distributed_setup}
-\input{chapters/05_conclusion}
+\input{chapters/04_experiments}
+\input{chapters/05_high_speed}
+\input{chapters/06_conclusion}
 
 \appendix
 \input{chapters/appendix_a}
+\input{chapters/appendix_b}
 
 \bibliographystyle{plain}
 \safebibliography{references}

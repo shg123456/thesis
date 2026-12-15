@@ -1,0 +1,215 @@
+\chapter{Supporting Measurements and Calibration}
+\label{app:experiments}
+
+\section{Optical and RF Sweeps}
+
+Each optical sweep used 200 wavelength settings from 1550.3002 to
+1550.3400~nm in 0.0002~nm steps. Detuning is the source frequency
+minus the local reference estimated from the unlocked ends of
+each sweep.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=.85\linewidth]{images/pam16/spectra-zoom.pdf}
+    \caption[WaveAnalyzer optical spectra]{Measured optical spectra versus source wavelength at eleven injection ratios. Dashed lines mark the interval over which the dominant peak follows the source.}
+    \label{fig:wa_spectra}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\linewidth,height=.65\textheight,keepaspectratio]{images/pam16/spectral-edges.pdf}
+    \caption[WaveAnalyzer locking boundaries]{Spectrally inferred locking intervals versus nominal injection ratio. Orange and blue markers identify the upper and lower edges. Vertical segments show interval widths, not uncertainty bars. Dashed lines are independent edge fits of the form $a10^{x/20}+b$.}
+    \label{fig:wa_edges}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\textwidth]{injection_ratio_sweep_transfer_function.png}
+    \caption[Modulation transfer versus injection ratio]{AM-to-AM transfer near zero detuning. Left: simulation at zero detuning for injection ratios from $-35$ to $-55$~dB. Right: normalized VNA measurements at $+0.037420$~GHz detuning for nominal injection ratios from $-10$ to $-30$~dB. The curves in each panel are spaced by 5~dB in injection ratio.}
+    \label{fig:injection_ratio_sweep_transfer_function}
+\end{figure}
+
+Figures~\ref{fig:wa_spectra} and~\ref{fig:wa_edges} show the
+optical trajectories and the resulting edge fits.
+Figure~\ref{fig:injection_ratio_sweep_transfer_function} compares
+the amplitude transfer near zero detuning at five injection ratios.
+
+The injection term $\kappa E_{\mathrm{inj}}$ allows an equivalent
+description in terms of field coupling. With a round-trip time of
+7~ps, the nominal coupling rate is
+$\kappa_0=1/t_{\mathrm{rt}}\approx1.43\times10^{11}~\mathrm{s}^{-1}$.
+At fixed external injection, the rounded $-25$~dB offset used for the
+RF comparison would correspond to
+\[
+\frac{\kappa_{\mathrm{eff}}}{\kappa_0}=10^{-25/20}\approx0.056,
+\qquad
+\kappa_{\mathrm{eff}}\approx8.0\times10^9~\mathrm{s}^{-1}.
+\]
+This is an equivalent parameterization, not an independent measurement
+of $\kappa$. The simulations keep $\kappa_{\mathrm{scale}}=1$ and use
+the shifted injection ratio only.
+
+\clearpage
+\section{Phase Control and Chip Layout}
+Figure~\ref{fig:chip_layout_and_micrograph} shows the thermal circuit
+used for the phase-switching measurement. The LF signal in
+Fig.~\ref{fig:measured_lf} is the sample-by-sample difference of
+the two recorded voltages, without scaling the differential or
+common-mode components. The elapsed time and voltage axes are
+identical for the two feedback conditions.
+
+\begin{figure}[!htbp]
+    \centering
+    \begin{minipage}[t]{0.49\linewidth}
+        \raggedright
+        \textbf{(a)}\par\smallskip
+        \includegraphics[width=\linewidth,height=.32\textheight,keepaspectratio]{chip-design.png}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.49\linewidth}
+        \raggedright
+        \textbf{(b)}\par\smallskip
+        \includegraphics[width=\linewidth,height=.32\textheight,keepaspectratio]{chip-microscope.png}
+    \end{minipage}
+    \caption[Thermal modulation circuit and micrograph]{Photonic circuit used for the chip-scale interference experiment. \textbf{(a)} Device layout. \textbf{(b)} Microscope image of the corresponding fabricated chip region.}
+    \label{fig:chip_layout_and_micrograph}
+\end{figure}
+
+\section{Amplitude Modulators and Drive Calibration}
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\linewidth]{images/pam16/onchip-setup-numbered.pdf}
+    \caption[AM--AM implementation with a PN-junction MZM]{AM--AM laboratory setup and chip micrograph: (1) source laser, (2) off-chip EOM, (3) circulator, (4) injected laser, (5) photonic chip, (6) thermal phase shifter for LF feedback, (7) PN-junction MZM for local amplitude modulation, and (8) thermal phase shifter for the HF interference bias. Devices 6--8 are on chip (5).}
+    \label{fig:pam16_installation}
+\end{figure}
+
+We used separate arbitrary waveform generator (AWG) channels
+for the off-chip modulator (CH1) and the on-chip modulator (CH2).
+Figure~\ref{fig:pam16_sweeps} shows the usable monotonic branch of
+each response. To increase the encoded level, the nominal AWG voltage
+increased from $-1.341$ to $+0.338$~V on CH1 but decreased from
+$+0.400$ to $-0.200$~V on CH2. We selected the drive voltages at
+the desired response levels, loaded them into separate AWG lookup
+tables, and adjusted the entries using the observed oscilloscope
+plateaus. The opposite slopes and unequal voltage increments preclude
+using a common voltage table for both channels.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\linewidth,height=.65\textheight,keepaspectratio]{images/pam16/mzm-sweeps.png}
+    \caption[Modulator voltage sweeps]{Interference-response sweeps and selected drive voltages for the off-chip (left) and on-chip (right) modulators. The upper panels show the full sweeps, the middle panels use operational reference coordinates, and the lower panels compare selected levels with their ideal targets.}
+    \label{fig:pam16_sweeps}
+\end{figure}
+
+For the 100-pair experiment, separate training and validation captures
+allowed bounded adjustments to interior drive voltages while keeping
+the endpoints and target coordinates fixed. Of the 200 channel--pair
+combinations, 155 retained a correction and 45 retained the initial
+table. These adjustments preceded the measurement used for evaluation.
+
+\section{Electrical Acquisition}
+The AWG operated at 1~GSa/s. Each oscilloscope acquisition contained
+100,000 samples spanning 40~$\mu$s. For the fixed input pair (Group~0),
+we used ten independently triggered acquisitions per condition.
+Correlation alignment identified four complete periods per record.
+The first two established the voltage-to-symbol mapping; the remaining
+two were averaged within each record and then across the ten records.
+For the 100 additional random input pairs we used one acquisition
+per modulation condition and pair. Repeated periods within a record
+do not constitute independent acquisitions.
+
+The voltage-to-symbol conversion serves a different purpose from the
+drive lookup tables. The tables set the optical inputs, whereas the
+conversion expresses each received RF voltage as
+$s=(V_{\mathrm{RF}}-V_0)/G$. The pairs $(G,V_0)$, in volts per symbol
+and volts, were $(0.322141,-0.171923)$ for CH1,
+$(0.343743,-0.218807)$ for CH2, and $(0.608050,-0.212603)$ for
+simultaneous modulation. We used the same constants for all 100
+random pairs. These coordinates do not restore the absolute DC level
+of the AC-coupled receiver.
+
+Figure~\ref{fig:pam16_fixed_traces} compares the two single-channel
+responses with the simultaneous drive for the same Group~0 pair.
+The first two traces use the individual PAM16 levels as references;
+the third uses their symbol-by-symbol product. The simultaneous output
+was acquired directly from the BPD with both drives active. It was
+not constructed by multiplying the two single-channel recordings.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=.79\linewidth]{images/pam16/ch1.pdf}\par\smallskip
+    \includegraphics[width=.79\linewidth]{images/pam16/ch2.pdf}\par\smallskip
+    \includegraphics[width=.79\linewidth]{images/pam16/both.pdf}
+    \caption[Fixed-pair coherent waveforms]{Group~0 ten-acquisition mean traces under CH1-only, CH2-only, and simultaneous Both modulation, from top to bottom. Panels show the 6.4~$\mu$s analysis window and a view of the first fifty valid symbols. Dashed traces indicate offset-inclusive ideal references.}
+    \label{fig:pam16_fixed_traces}
+\end{figure}
+
+\clearpage
+\section{Error Measures}
+Table~\ref{tab:pam16_accuracy}
+also reports the error relative to the identity line, obtained by
+replacing $ax_j+b$ with $x_j$ in Eq.~\eqref{eq:pam16_nrmse}.
+
+\begin{table}[htbp]
+    \centering
+    \caption[PAM16 product and MAC errors]{PAM16 results for 100 input pairs. The fitted residuals quantify scatter after accounting for gain and offset. The identity comparison retains both effects.}
+    \label{tab:pam16_accuracy}
+    \begin{tabular}{lrr}
+        \toprule
+        Quantity & Product & 590-symbol MAC \\
+        \midrule
+        Number of points & 59,000 & 100 \\
+        Ideal range & 0.973538 & 9.875005 \\
+        Fitted slope & 0.829010 & 0.577651 \\
+        Fitted intercept & 0.060243 & 86.606506 \\
+        Residual RMS & 0.029844 & 0.479271 \\
+        Fit-residual NRMSE & 3.066\% & 4.853\% \\
+        Identity-reference NRMSE & 4.974\% & 12.684\% \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+To see why the lines differ, write the measured product as
+$z_{g,i}=a_p p_{g,i}+b_p+r_{g,i}$, where $r_{g,i}$ is the product-fit
+residual. Summing over one input pair gives
+\begin{equation}
+ Z_g=a_pP_g+590b_p+\sum_{i=1}^{590}r_{g,i}.
+ \label{eq:pam16_sum_residuals}
+\end{equation}
+The product fit minimizes error across individual symbols, not across
+their sums. Opposite signs can cancel within a record, whereas a
+persistent offset contributes at every symbol. Using the summed
+product fit without refitting gives a residual RMS of 0.6881, or
+6.968\% of the ideal MAC range. Refitting the 100 sums reduces this to
+4.853\%. The latter is an in-sample measure of MAC scatter, not a
+prediction obtained from the product calibration alone.
+
+\subsection{Cumulative Error for the Fixed Input Pair}
+
+Group~0 provides a separate test of the product fit. We applied the
+100-pair multiplication coefficients without refitting to this sequence.
+For a reference $q_i$ equal to either $p_i$ or $a_p p_i+b_p$, the
+signed cumulative deviation after $k$ symbols is
+\begin{equation}
+ C_k=100\%\frac{\sum_{i=1}^{k}(z_i-q_i)}{\sum_{i=1}^{k}q_i}.
+\end{equation}
+The fitted reference includes the product intercept once per symbol,
+as in Eq.~\eqref{eq:pam16_sum_residuals}. It does not use the MAC
+regression. Against the ideal products, the symbol NRMSE was 4.773\%
+and $C_{590}=+0.861\%$. Against the fixed product fit, the corresponding
+values were 3.418\% and $+0.122\%$.
+
+Figure~\ref{fig:pam16_temporal} illustrates why the distinction matters:
+the accumulated deviation can approach zero even when individual
+symbol errors remain appreciable. The early cumulative values are more
+sensitive to individual symbols because the running denominator is
+small. The final $+0.122\%$ is a signed deviation for one averaged
+sequence, not the error of each multiplication. Group~0 and the
+random-pair measurements differ in both input sequences and acquisition
+averaging, so their differences cannot be assigned to averaging alone.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\linewidth]{images/pam16/thesis-set0-errors.pdf}
+    \caption[Group 0 symbol and cumulative errors]{Group~0 errors for the same ten-acquisition mean output against the ideal products (top) and the fixed multiplication regression from the 100-pair experiment (bottom). Cumulative percentages are signed deviations relative to the running reference sum.}
+    \label{fig:pam16_temporal}
+\end{figure}
