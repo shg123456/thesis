@@ -297,50 +297,76 @@ laser avoids the extra factor of $x_n$ but introduces the beat in
 Eq.~\eqref{eq:intro_beat}. The receiver needs a local field that
 follows the incoming carrier without copying its data.
 
-\subsection{A Reference Derived from the Received Signal}
+\subsection{Optical Carrier Recovery in Telecommunications}
 
-Liu and Slav\'ik describe a related problem in carrier-assisted
-orthogonal frequency-division multiplexing (OFDM)
-\cite{liu2020optical,liu2015homodyne}. In Fig.~15 of their review,
-the transmitter leaves a carrier tone between two groups of data
-subcarriers. The receiver directs 1\% of the received power to
-a local laser and sends the remaining 99\% to the signal port.
-Through optical injection locking (OIL), the laser synchronizes
-to the tone and acts as the local oscillator for homodyne detection
-[Fig.~\ref{fig:intro_carrier}(a)]. A guard band separates the
-tone from the nearest data subcarriers. Widening it eases carrier
-selection but leaves less spectrum for data.
-
-The experiment of Liu et al.~\cite{liu2015homodyne} illustrates
-the trade-off. With a six-subcarrier guard band, the recovered
-oscillator gave less phase spread in the received constellation
-than an independent intradyne oscillator. With only two subcarriers
-reserved, increasing the injection power allowed more of the data
-to reach the local oscillator and increased the error vector
-magnitude. A wider locking range can thus come at the expense
-of carrier purity.
+Liu et al.\ recovered a local oscillator (LO) directly from a
+received orthogonal frequency-division multiplexing (OFDM) signal
+\cite{liu2015homodyne,liu2020optical}. The transmitter retained
+a carrier tone and left nearby subcarriers empty. This guard band
+appears as a gap on either side of the central peak in
+Fig.~\ref{fig:intro_carrier}(a). A circulator directs a sample of
+the entire signal into a semiconductor laser. With the carrier
+inside the locking range and the data subcarriers outside it,
+optical injection locking (OIL) synchronizes the laser to the
+carrier while suppressing the data sidebands. The field returning
+through port~3 serves as the LO for homodyne detection.
 
 \begin{figure}[!htb]
 \centering
-\includegraphics[width=.97\linewidth]{carrier-reference.pdf}
-\caption[Carrier recovery for communication and multiplication]{Two uses
-of a recovered optical carrier. (a) Homodyne reception, illustrated
-here from the principle in Liu and Slav\'ik~\cite{liu2020optical},
-\href{https://doi.org/10.1109/JLT.2019.2945718}{Fig.~15}.
-(b) Local modulation of the recovered field for multiplication
-\cite{gao2026coherent}. Blue denotes the received field and green
-the local laser output.}
+\makebox[.54\linewidth][l]{\sffamily\bfseries (a)}\hfill
+\makebox[.432\linewidth][l]{\sffamily\bfseries (b)}\par
+% Hide only the original internal panel letters in the slide's left image.
+\begin{minipage}[b]{.54\linewidth}
+\setlength{\unitlength}{\dimexpr\linewidth/660\relax}
+\begin{picture}(660,426)
+\put(0,0){\includegraphics[width=\linewidth]{liu2015-carrier-spectra.png}}
+\color{white}
+\put(0,385){\rule{27\unitlength}{39\unitlength}}
+\put(4,205){\rule{26\unitlength}{30\unitlength}}
+\put(334,201){\rule{27\unitlength}{31\unitlength}}
+\end{picture}
+\end{minipage}\hfill
+\includegraphics[width=.432\linewidth]{liu2015-receiver-constellations.png}
+\caption[Optical carrier recovery in a coherent OFDM receiver]{%
+\textbf{(a)} Carrier recovery and spectra on different frequency
+scales. \textbf{(b)} Intradyne (top) and OIL-assisted homodyne
+(bottom) receivers and constellations. Liu et al.~\cite{liu2015homodyne},
+Figs.~1, 4 and~5, adapted in N.~Youngblood's ONR Annual Review,
+Dec.~11, 2026, slide~15.}
 \label{fig:intro_carrier}
 \end{figure}
 
+The two receivers in Fig.~\ref{fig:intro_carrier}(b) differ in
+how they obtain their LO. The intradyne receiver uses an independent
+laser, so the receiver must estimate and correct the frequency
+offset. The homodyne receiver sends 95\% of the received light to
+the signal port and taps 5\% to seed its LO. A polarization
+controller aligns the tapped field with the laser mode, and a
+variable optical attenuator sets the injected power. The tap
+fraction describes the splitter. The injection ratio instead
+compares the carrier power injected into the laser after attenuation
+with the output power of that laser \cite{liu2015homodyne}.
+
+At an injection ratio of $-70$~dB with a six-subcarrier guard band,
+the four quadrature phase-shift keying (QPSK) clusters in the
+lower constellation show less angular spread than those obtained
+with the independent LO. When Liu et al.\ narrowed the guard band
+to two subcarriers, increasing the injection power transferred more
+data to the LO and increased the error vector magnitude
+\cite{liu2015homodyne}. A wider locking range therefore need not
+yield a cleaner reference.
+
 \subsection{Applying a Local Weight to the Recovered Carrier}
 
-In Fig.~\ref{fig:intro_carrier}(b), a local modulator weights
-the recovered carrier before interference. Unlike carrier-assisted
-OFDM, the received amplitude sequence has no deliberate guard
-band. Even a locked laser can follow slow changes in input
-amplitude. The key quantity is therefore the modulation transferred
-to the local field as a function of frequency.
+In a homodyne receiver, the recovered field provides a reference
+against which the transmitted data are measured. We use that same
+field to carry a second operand. A local modulator encodes the
+weight $w_n$ on the locked laser output before it interferes with
+the retained input $x_n$ [Fig.~\ref{fig:proposed_architecture}(c,d)].
+Subtracting the complementary detector currents cancels the two
+individual optical powers. At a fixed relative phase, the remaining
+cross term is proportional to $x_n w_n$. The receiver thus measures
+the product without first digitizing and remodulating $x_n$.
 
 \begin{figure}[!htb]
     \centering
@@ -353,23 +379,26 @@ to the local field as a function of frequency.
     \label{fig:proposed_architecture}
 \end{figure}
 
-With fractional leakage $\epsilon x_n$ onto the local field,
-the multiplier in Fig.~\ref{fig:proposed_architecture}(d) gives
+Unlike the OFDM signal in Fig.~\ref{fig:intro_carrier}(a), our
+amplitude sequence has no deliberate guard band. Slow variations
+in the received amplitude can therefore modulate the locked laser.
+For example, fractional leakage $\epsilon x_n$ changes the product to
 \begin{equation}
  x_n w_n(1+\epsilon x_n)=x_n w_n+\epsilon x_n^2 w_n .
  \label{eq:intro_leakage}
 \end{equation}
-A constant offset cannot correct this data-dependent error.
-With a finite response time, earlier symbols can also contribute.
+This data-dependent error cannot be removed by subtracting a constant.
+The example assumes instantaneous leakage. In a laser with a finite
+response time, earlier symbols can also affect the measured product.
+This is why we characterize modulation transfer as a function of
+frequency in addition to measuring the locking range.
 
 \section{Scope of the Dissertation}
 
-We test how much modulation reaches the locked laser and how
-accurately the receiver multiplies two real, nonnegative field
-amplitudes. We assess both individual products and their sums
-because errors of opposite sign can cancel during accumulation.
-The measurements address one receiver, not the energy efficiency
-of an entire network.
+We measure modulation transfer and multiplication accuracy at
+one receiver. We evaluate individual products of real, nonnegative
+field amplitudes as well as their sums because errors of opposite
+sign can cancel during accumulation.
 
 Chapter~\ref{ch:oil_background} introduces injection locking and
 its use in telecommunications. Chapter~\ref{ch:theory} models
