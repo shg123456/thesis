@@ -3,134 +3,380 @@
 
 \section{Conclusions}
 
-Optical injection locking can recover a mutually coherent local carrier
-from a remotely modulated signal over fiber. For coherent computation, the
-useful operating point is not necessarily the one with the widest locking
-range. Stronger injection increases detuning tolerance, but it can also
-transfer more remote modulation to the local carrier, particularly near
-relaxation oscillations. The simulations favor the weakest injection that
-still provides sufficient locking margin for the expected frequency drift.
+A receiver that uses a remote optical signal for computation needs
+two versions of the same field. One must preserve the data. The
+other must preserve the carrier phase while rejecting enough of
+the data to carry an independent weight. In this dissertation we
+obtained the first field by retaining a portion of the incoming
+light and the second by injecting another portion into a local
+semiconductor laser. The central finding is that the two
+requirements on the local laser, frequency locking and modulation
+rejection, favor different injection strengths.
 
-The fiber measurements support the simulated continuous-wave locking and
-modulated-response trends. The symbol-level multiply-and-accumulate study
-separately predicts that weaker injection can improve accuracy once
-locking is maintained. The PAM16 hardware experiment demonstrates
-coherent multiplication and numerical accumulation, yielding
-affine-fit residual NRMSE values of 3.066\% for symbol products and
-4.853\% for complete 590-symbol MACs. It does not test the predicted
-dependence of computational error on injection ratio.
+\subsection{What the Laser Model Predicts}
 
-\section{Extending the Measurement to Higher Symbol Rates}
+The continuous-wave maps in Fig.~\ref{fig:simulation_locking_overview}
+identify operating points at which both intensity and relative phase
+settle. Increasing injection generally widens this region. The
+modulation sweeps show why its width alone is a poor guide to
+computational accuracy. At a fixed detuning inside the region, the
+locked laser can transmit part of the incoming modulation to its
+output. The amount depends on frequency, and amplitude--phase
+coupling allows phase modulation to reappear as an amplitude
+fluctuation. After local modulation this fluctuation multiplies
+the intended weight. It therefore produces an error correlated
+with the data rather than a constant receiver offset
+\cite{gao2026coherent}.
 
-The immediate experimental question is whether the modulation
-rejection observed with a single RF tone predicts the readout
-of a broadband symbol stream. A useful comparison would keep the
-input pairs, detector calibration, and phase setpoint fixed while
-changing the injection ratio and detuning. At each operating
-point the measurement should include a constant-weight trace
-to isolate residual source modulation and a simultaneous-drive
-trace to quantify the product error. Measuring timing skew and
-receiver bandwidth separately would help distinguish laser
-dynamics from electrical limitations. These measurements remain
-future work.
+The consequences are clearest in the 1000-vector comparison in
+Fig.~\ref{fig:simulation_mac}. At zero detuning and $\alpha=5$,
+the normalized error of the 1024-symbol sums fell from 41.7\% at
+$-30$~dB injection to 0.93\% at $-40$~dB and 0.14\% at $-50$~dB.
+At $\alpha=0$ the corresponding values were 3.31\%, 1.32\% and
+0.47\%. Thus a larger linewidth enhancement factor did not always
+increase the error. At the calibrated interference maximum, a
+small amplitude error enters the product to first order, whereas
+a small phase error enters to second order
+[Eq.~\eqref{eq:sim_detector_error}]. The relative importance of
+the two channels changes with injection strength.
 
-\section{Future Work: Distributed Coherent Matrix--Vector Multiplication}
+The smallest simulated error came with a cost. At $-50$~dB and
+$\alpha=5$, the continuous-wave detuning tolerance was only about
+$\pm320$~MHz. The calculation also excluded detector noise.
+A receiver should therefore be operated where it both maintains
+lock over the expected drift and rejects modulation over the
+occupied signal spectrum. Neither maximum locking width nor
+minimum injected power alone defines that operating point.
+
+\subsection{What the Measurements Establish}
+
+In fiber, the spectrally inferred locking width increased from
+374.2 to 972.9~MHz as the nominal injection ratio increased from
+$-25$ to $-15$~dB. A single shift of $-25.357$~dB along the
+injection axis aligned the 22 measured edges with the model at
+$\alpha=2$ and approximately 1.94 times threshold, with a residual
+RMS of 22.41~MHz (Fig.~\ref{fig:wa_model}). The shift relates the
+external power setting to the effective injection term. It is
+neither a measurement of $\kappa$ nor a correction to the RF
+response amplitude.
+
+The RF comparison in Fig.~\ref{fig:fiber_experiment_neg15_summary}
+distinguishes two observations. The beat between the lasers was
+suppressed over a central detuning interval without modulation.
+With a driven source, the weakest transfer occurred within a
+narrower band at slightly negative detuning. The model reproduced
+this distinction, although the measured and simulated frequency
+dependences differed near the upper end of the sweep. This
+difference matters when selecting a bias for broadband data.
+
+On chip, frequency locking still left a path-dependent phase to
+control. Differential feedback reduced the peak-to-peak voltage
+at the low-frequency monitor from 101.6 to 16.6~mV over
+23.18~ms. With the loop engaged, the 1~kHz thermal phase drive
+reversed the sign of the high-frequency port difference. The
+10~kHz component common to the two ports was strongly suppressed
+by subtraction (Fig.~\ref{fig:chip_interference_comparison}).
+These observations motivated separate controls for the shared
+path phase and the readout bias.
+
+With the readout set at the interference maximum, two calibrated
+amplitude modulators encoded independent PAM16 operands at
+100~MBaud. The balanced detector measured the product, and we
+summed the recorded products numerically. Across 100 random input
+pairs, the fitted residual NRMSE was 3.066\% for 59,000 products
+and 4.853\% for 100 complete 590-symbol sums. Using the product
+calibration to predict each sum without a separate MAC fit gave
+6.968\%. This last comparison is particularly relevant to a
+parallel receiver: a calibration that works for individual
+products need not predict a full row sum equally well.
+
+The numerical study and the chip experiment address different
+questions. The simulation isolates the error introduced by the
+recovered field using signed, antipodally encoded inputs and an
+ideal-output RMS reference. The experiment includes modulator
+and receiver imperfections, uses positive field levels, and
+normalizes fitted residuals to the ideal range. The measurements
+demonstrate multiplication at one node. They do not yet test the
+predicted dependence of computational accuracy on injection ratio.
+
+\section{Testing the Receiver at Higher Symbol Rates}
+
+The next experiment should vary injection strength while holding
+the computation fixed. At each symbol rate, the same input pairs
+would be replayed at several detunings and injection ratios.
+A reference measurement with both arms derived from a split
+source would establish the error of the modulators, coupler and
+receiver without carrier recovery. Matching the mean detector
+powers and repeating the timing alignment in both configurations
+would make a comparison with the injection-locked arm meaningful.
+
+Three measurements at each setting would separate the causes
+of error. With both drives off, the optical spectrum and the
+phase monitor would record loss of lock or slow drift. With only
+the remote drive active, a tap before the local modulator would
+measure residual modulation on the recovered carrier. Measuring
+the balanced output alone in this condition would mix that
+leakage with the intended remote data. With both drives active,
+the receiver would then record products and sums for the same
+vectors. The voltage calibration and weight tables would be
+fixed before evaluating these test vectors.
+
+A comparison of the input spectrum with the transfer maps in
+Fig.~\ref{fig:simulation_transfer_functions} would identify which
+parts of the waveform overlap the resonance. Increasing the
+symbol rate alone does not remove low-frequency components.
+Comparing paired and unpaired encoding at equal information rate
+would test how suppressing this part of the spectrum affects
+accuracy. The comparison should report the additional bandwidth
+required by the paired encoding, the rate of lost-lock events,
+and the product and sum errors while locked. Otherwise, an
+operating point that gives low error only during brief locked
+intervals could appear suitable for continuous processing.
+
+\section{Future Work: Distributed Coherent Optical Computing}
 \label{sec:distributed_mvm}
 
-The AM--AM experiment in Section~\ref{sec:pam16_chip} implements one
-dot product by interfering a source waveform with a locally weighted
-field. A matrix--vector multiplication repeats this operation with the
-same input vector and a different weight vector for each matrix row.
-This suggests two ways to reuse the optical signal: distribute the
-input vector to multiple data centers, then share one injection-locked
-laser among several weight channels at each local node.
+A natural use of the receiver is a calculation in which several
+sites need the same input vector but store different weights.
+For example, a layer of a neural network can be partitioned by
+output neuron. The transmitter would encode the activations
+once, and each destination would apply the rows of the weight
+matrix stored there. The proposed architecture extends the
+single-node operation in Chapter~\ref{ch:slow} in two ways:
+the optical input is distributed across sites, and the recovered
+carrier is shared across rows within a site.
 
-\subsection{Distributing One Input Vector to Multiple Data Centers}
+\subsection{Distributing the Input Across Data Centers}
 
-At the transmitting site, a single source laser supplies the carrier.
-A modulator encodes the input vector $\mathbf{x}=(x_1,\ldots,x_N)^T$
-as a sequence of $N$ field amplitudes. A passive splitter can send
-copies of this modulated waveform over separate fiber links, while an
-optical circuit switch (OCS) selects the routes to the destination
-nodes. Figure~\ref{fig:distributed_node_concept} illustrates the routing
-and receiver architecture. Simultaneous delivery of the same waveform
-requires optical fanout in addition to point-to-point switching.
+Figure~\ref{fig:distributed_node_concept} shows how a processing
+node could be connected to an optical circuit switch (OCS). A
+source laser supplies a carrier on which the transmitter encodes
+the entries of $\mathbf{x}=(x_1,\ldots,x_N)^T$ in time. The
+switch selects the path to a receiver. To serve several data
+centers simultaneously, a splitter or a multicast-capable switch
+must also replicate the waveform. An ordinary point-to-point
+switch by itself would require separate transmissions.
 
-\begin{figure}[!htb]
+\begin{figure}[!htbp]
     \centering
-    \includegraphics[width=.79\linewidth]{images/pam16/distributed-setup-original.pdf}
-    \caption[Proposed distributed coherent processing]{Proposed distribution of a common source signal to multiple processing nodes. The node detail shows the local injection and feedback paths. The network and complex-valued operation are proposed extensions of the real-valued, single-node experiment.}
+    \includegraphics[width=.96\linewidth]{images/pam16/distributed-setup-original.pdf}
+    \caption[Proposed distributed coherent processing]{Proposed
+    routing of an optical data stream to processing nodes. The inset
+    shows the injection path, phase monitor and balanced receiver
+    at one destination. The real-valued experiment tests a single
+    node; the switched network and complex-valued signals are
+    proposed extensions.}
     \label{fig:distributed_node_concept}
 \end{figure}
 
-Each receiving node taps a fraction of the incoming light and routes it
-through a variable attenuator and circulator to one local semiconductor
-laser. The tap provides the carrier reference for injection locking.
-The remaining light bypasses the laser and preserves the input symbols.
-These paths have complementary roles: the input path must retain the
-source modulation, whereas the locked laser should reproduce the carrier
-with as little residual source modulation as possible.
+Each destination would retain the data in the optical domain
+until multiplication. A tap feeds an attenuator and circulator
+that set the seed power for one local laser. The larger share
+of the received light bypasses the laser and carries the
+original input to the readout. The tap ratio need not be
+identical at every site. A link with greater loss may need to
+allocate a larger share to injection, leaving less light for
+the data arm.
 
-The optical fields interfere locally, not between data centers. Thus,
-each node needs a stable relative phase between its received signal and
-its own locked laser. The absolute optical phases at separate sites need
-not match when the nodes return electrical dot products. Likewise, each
-receiver can align its weight sequence to the local arrival of the
-input vector rather than requiring equal fiber delays to all sites.
+The two fields interfere at the destination. If each site
+returns electrical row sums, the absolute optical phases at
+different data centers need not agree. Nor must the links have
+equal propagation delays. A frame identifier and preamble
+would allow each receiver to select the correct local weight
+block and align its first weight with the arriving first symbol.
+A longer link still delays completion of the full result, but
+it need not impose a different symbol clock on the calculation.
 
-\subsection{Parallel Weight Channels Within a Local Node}
+\subsection{Sharing One Locked Laser Across Parallel Rows}
 
-Suppose a node is assigned $M$ rows of a weight matrix. After locking,
-the node splits the output of its single injected laser into $M$
-branches. Each branch has an independently driven PN-junction MZM.
-At symbol time $n$, modulator $m$ encodes the weight $w_{mn}$.
-A second splitter distributes the retained input field to the other
-port of each branch's interference coupler. All $M$ couplers therefore
-receive the same input $x_n$ but different weights at the same instant.
+Figure~\ref{fig:distributed_fanout} distinguishes two places
+where the optical signal can be split. In panel~(a), a copy of
+the transmitted waveform reaches each receiver, and each receiver
+has its own injected laser. Panel~(b) expands one local node.
+Here the second split occurs \emph{after} injection locking.
+One laser supplies several modulators, each carrying a different
+weight sequence. This arrangement avoids having to tune a
+separate laser for every row.
 
-For the real-valued AM--AM readout, let $x_n$ and $w_{mn}$ denote the
-calibrated field coordinates, including any retained offsets. From
-Eq.~\eqref{eq:chip_differential_power}, the ideal differential current
-in branch $m$ is
+\begin{figure}[!htbp]
+    \centering
+    \begin{minipage}{.88\linewidth}
+        \textbf{(a)}\par
+        \includegraphics[width=\linewidth]{images/experiment/distributed_matrix.png}
+        \par\smallskip
+        \textbf{(b)}\par
+        \includegraphics[width=\linewidth]{images/experiment/distributed_local_matrix.png}
+    \end{minipage}
+    \caption[Network and local distribution of optical fields]{%
+    Two levels of optical distribution. \textbf{(a)} A common
+    modulated source feeds an array of receivers with local
+    carrier recovery. The amplifier illustrates an optional
+    link component. \textbf{(b)} Within one receiver, the data
+    path (purple) and the output of one locked laser (blue)
+    feed three parallel dot products. Each local modulator
+    encodes a different row.}
+    \label{fig:distributed_fanout}
+\end{figure}
+
+Suppose a node holds $M$ rows. At time $n$ a splitter delivers
+the retained field $x_n$ to all $M$ couplers. In parallel, the
+$m$th modulator writes $w_{mn}$ onto its share of the recovered
+carrier. For real field coordinates, the ideal differential
+current in that branch is
 \begin{equation}
-    i_m[n]=G_m x_n w_{mn}\cos\!\bigl(\Delta\phi_m[n]\bigr),
+ i_m[n]=G_m x_n w_{mn}\cos\!\bigl(\Delta\phi_m[n]\bigr)+b_m ,
+ \label{eq:distributed_branch}
 \end{equation}
-where $G_m$ includes the optical splitting factors, path transmission,
-and detector responsivity. The LF feedback loop stabilizes the relative
-phase of the shared paths. Each HF branch also needs a phase adjustment
-because its modulator and waveguides introduce a branch-specific phase
-offset. Setting each HF bias at the positive interference maximum makes
-the current proportional to the desired product.
-
-After correcting the receiver offset and gain in each branch, the
-products can be summed numerically as in the PAM16 experiment.
-In the ideal limit, all $M$ row results are available after one pass
-through the $N$ input symbols:
+where $G_m$ accounts for splitting, transmission and detector
+responsivity, and $b_m$ denotes an electrical offset. With
+each readout phase set to the positive interference maximum,
+the calibrated sums give
 \begin{equation}
-    y_m=\sum_{n=1}^{N}w_{mn}x_n,\qquad
-    \mathbf{y}=\mathbf{W}\mathbf{x}.
-    \label{eq:distributed_mvm}
+ y_m=\sum_{n=1}^{N}\frac{i_m[n]-b_m}{G_m}
+     =\sum_{n=1}^{N} w_{mn}x_n,\qquad
+ \mathbf{y}=\mathbf{W}\mathbf{x}.
+ \label{eq:distributed_mvm}
 \end{equation}
-The column index advances in time, while the row index selects a
-physical branch. Each row has its own weight modulator, phase
-adjustment, coupler, and balanced receiver, but all rows at the node
-share one local laser.
+The column index advances in time. The row index selects a
+physical branch. All $M$ rows can be evaluated during the same
+$N$ symbol intervals provided the weight drivers and receivers
+operate in parallel. The initial implementation would use the
+numerical accumulation of Eq.~\eqref{eq:pam16_readout}.
 
-\subsection{Partitioning the Matrix Across Sites}
+For example, consider an eight-row matrix divided between two
+data centers. Each site would operate one locked laser and four
+weight channels. The first site would return entries 1--4 of
+$\mathbf{y}$ and the second entries 5--8. The host would place
+the two blocks in row order without adding outputs from different
+sites. By contrast, partitioning by columns would require each
+site to return partial sums and the host to add corresponding
+entries. Row partitioning is particularly attractive when the
+same input can be broadcast and the weights remain local.
 
-For example, consider an eight-row matrix and two data centers, each
-with one four-branch node. Both receive the same $N$-symbol input.
-The first site programs rows 1--4 into its four MZMs, and the other
-programs rows 5--8. Each site returns four dot products. Placing these
-outputs in row order yields the eight-element result without summing
-partial products across sites. The weights remain local, and the
-transmitter encodes the input only once.
+\subsection{Representing Weights and Correcting Offsets}
 
-This example describes a proposed extension of the single-channel
-experiment. The two stages of splitting impose different power
-constraints. Network fanout reduces the power available to lock each
-local laser and to carry the input. Local fanout divides the retained
-input and the recovered carrier among the balanced receivers. A
-multi-node test would therefore need to verify the locking margin at
-each site and measure the signal-to-noise ratio, phase drift, and timing
-skew of each branch as the number of rows increases.
+Equation~\eqref{eq:distributed_mvm} computes a product of physical
+field coordinates. For a neural network the desired operands may
+instead be numerical values starting at zero. The distinction is
+important because neither modulator in Chapter~\ref{ch:slow}
+reached zero on its selected branch. Let $s_n$ and $v_{mn}$ be
+logical inputs and weights between zero and one. With the encoding
+of Eq.~\eqref{eq:pam16_alphabets}, write $x_n=\rho_1+c_1s_n$ and
+$w_{mn}=\rho_2+c_2v_{mn}$, where $c_k=1-\rho_k$. The measured
+field product then accumulates to
+\begin{align}
+ y_m={}&c_1c_2\sum_n s_nv_{mn}+c_1\rho_2\sum_n s_n
+ \notag\\
+ &+\rho_1c_2\sum_n v_{mn}+N\rho_1\rho_2 .
+ \label{eq:distributed_offsets}
+\end{align}
+A single receiver offset cannot remove all three unwanted
+terms. The weight sum can be stored with each row, while the
+input sum need only be computed once per vector and shared
+across rows. Subtracting these contributions and dividing by
+$c_1c_2$ would recover the logical dot product under the affine
+field model. The correction should be tested on new inputs with
+the calibration held fixed, since division also scales residual
+measurement errors.
+
+A next step would be to encode signed weights by adding a
+$\pi$ phase shift for a negative entry, using the sign reversal
+tested in Fig.~\ref{fig:chip_interference_comparison}. That
+measurement established the principle at kilohertz rates, not
+symbol-rate sign switching. For complex weights the proposed
+in-phase and quadrature receiver in
+Fig.~\ref{fig:proposed_architecture}(c) would measure the two
+components of $x_n w_{mn}^*$. Programming the conjugated weight
+would then implement an ordinary complex matrix product. Both
+quadratures would require independent gain and phase calibration.
+
+\section{Scaling and Experimental Validation}
+
+\subsection{Optical Power at the Laser and the Detector}
+
+The number of destinations and the number of rows per destination
+affect different parts of the optical power budget. Consider an
+ideal equal split among $K$ sites, with launched mean power $P_T$
+and transmission $T_k$ to site $k$ excluding the split. Let
+$\eta_k$ be the fraction tapped for injection and $T_{\rm seed}$
+the transmission from tap to laser. The available powers are
+\begin{equation}
+ P_{{\rm rx},k}=\frac{P_T T_k}{K},\qquad
+ P_{{\rm seed},k}=\eta_k T_{\rm seed}P_{{\rm rx},k}.
+ \label{eq:distributed_seed}
+\end{equation}
+For fixed tap and laser output, doubling $K$ reduces the nominal
+injection ratio by about 3~dB. The operating point can move
+outside the useful detuning interval even though a weaker seed
+may improve modulation rejection. The fitted shift in
+Eq.~\eqref{eq:wa_offset} applies to the measured apparatus and
+should be recalibrated for each new coupling path.
+
+Now hold $K$ fixed and divide both local paths equally among
+$M$ branches. Let $P_L$ be the recovered laser power before
+splitting, and let $T_x$ and $T_w$ include the respective
+post-split losses at a reference drive level. The available
+powers at one coupler are
+\begin{equation}
+ P_x=\frac{(1-\eta_k)T_xP_{{\rm rx},k}}{M},\qquad
+ P_w=\frac{T_wP_L}{M}.
+ \label{eq:distributed_powers}
+\end{equation}
+Since the maximum differential current is proportional to
+$2\sqrt{P_xP_w}$, it scales as $1/M$ at fixed total powers.
+Doubling the local row count therefore halves the current without
+directly reducing the power that locks the laser. This distinction
+suggests a practical test: vary network attenuation at fixed row
+count to measure the locking margin, then vary local splitting
+at fixed seed power to measure the readout limit. Neither the
+maximum fanout nor the attainable link length follows from the
+single-node measurements alone.
+
+\subsection{Phase, Frequency and Timing Control}
+
+A shared carrier reduces the number of lasers but also introduces
+a common source of error. A residual amplitude fluctuation on the
+locked field reaches every weight modulator at the node. To first
+order, a fractional fluctuation $a_n$ produces a row error
+$\sum_n a_n x_n w_{mn}$ at the interference maximum. These errors
+need not be independent across rows. Repeating an identical
+weight sequence in two branches would make their difference
+sensitive to unequal gains, delays and phase biases, while their
+common deviation from the ideal result would reveal errors that
+a branch-to-branch comparison alone misses.
+
+Slow frequency drift, differential path drift and timing skew
+require separate measurements. A carrier-selective monitor could
+provide feedback to the local laser current or temperature to
+maintain the desired detuning. Combined optical injection and
+electronic phase locking provides a precedent for this approach
+\cite{bordonalli1999phase}. The LF monitor would still stabilize
+the shared interferometer path. Each HF branch would need its
+own phase trim after the split, since the common monitor cannot
+sense a phase change confined to one weight modulator. A training
+preamble could align the weight clocks, and polarization monitoring
+would help distinguish loss of mode overlap from phase drift.
+
+\subsection{A Two-Site Demonstration}
+
+An initial experiment could use two fiber paths with independently
+variable attenuation and delay, one injected laser per path, and
+two weight branches per laser. A single transmitted frame would
+then produce four row sums. The first test would duplicate one
+weight row across all four branches. Changing the delay of one
+link would test local frame alignment, while attenuating that
+link would test whether the other node continues operating when
+one receiver loses lock. Replacing the duplicate rows with four
+different weight sequences would then test a full $4\times N$
+matrix on input vectors excluded from calibration.
+
+The reference comparison should use the same four rows processed
+sequentially by one calibrated receiver. In addition to reporting
+the error of each row, the experiment should record the fraction
+of frames for which all rows are valid, the time to reacquire
+lock after a route change, and the latency to the last valid
+output. Energy per completed vector should include laser bias,
+weight drivers, feedback, detection and accumulation. These
+measurements would determine whether distributing one optical
+input and sharing one recovered carrier per node improves the
+cost of a complete matrix operation at a specified accuracy.
