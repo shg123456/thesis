@@ -3,16 +3,26 @@
 
 \section{From Carrier Recovery to a Dot Product}
 
-This chapter presents the theoretical study by Gao, L\"udge, Da Ros,
-and Youngblood \cite{gao2026coherent}. The resonance curves in
-Fig.~\ref{fig:ro_sweeps} assume a stable locked state and an
-infinitesimal optical drive. Here we integrate
-Eqs.~\eqref{eq:field_rate_equation} and~\eqref{eq:carrier_rate_equation}
-in time to determine where the laser locks and how it responds to
-finite modulation. We then use the simulated local field to compute
-a dot product. This last step tests whether a laser that tracks the
-source frequency also suppresses the source data well enough to
-serve as a local reference.
+A small modulation component on the recovered carrier can change a
+dot product even when the two lasers remain locked. The simple
+example in Eq.~\eqref{eq:intro_leakage} assumes that this component
+depends only on the current symbol. The frequency dependence in
+Fig.~\ref{fig:ro_sweeps} suggests a different picture: the local
+laser responds to a sequence of earlier symbols as well. Whether
+these contributions cancel depends on the timing and signs of the
+two input sequences.
+
+In our theoretical study \cite{gao2026coherent}, we followed the
+complex field through one receiving node. Part of the incoming
+light seeds the local laser, while the remainder carries the data
+to one input of a balanced receiver. The second input is the local
+laser output modulated with independently chosen weights. We first
+find the operating points at which an unmodulated seed establishes
+a steady reference. We then drive the same laser with single tones
+to identify which components of the remote signal survive. Finally,
+we replace the tones with random data and compare the accumulated
+output with that of an ideal coherent receiver. The same nonlinear
+rate equations govern all three calculations.
 
 \section{Mapping the Locking Region}
 
@@ -36,9 +46,47 @@ serve as a local reference.
     \end{tabular}
 \end{table}
 
+\subsection{Numerical Initialization and Sampling}
+
+We integrate Eqs.~\eqref{eq:field_rate_equation}
+and~\eqref{eq:carrier_rate_equation} in the rotating frame of the
+remote laser. The state variables are the real and imaginary parts
+of the local field $E$ and the carrier number $N$. This choice
+allows us to start at $E(0)=0$, where the optical phase is undefined.
+The initial carrier population is the threshold value
+$N_{\rm th}=N_0+1/(g_0\tau_s)$, and the threshold pump rate is
+$R_{\rm th}=N_{\rm th}/\tau_n$.
+
+To define the injection ratio, we first solve for the free-running
+photon number at the chosen bias. Setting the net gain to zero in
+Eq.~\eqref{eq:net_gain} and imposing carrier balance gives
+\begin{equation}
+ A_{\rm fr}^2=\frac{(R_p-R_{\rm th})\tau_s}{1+s/(g_0\tau_n)},
+ \qquad E_0=A_{\rm fr}\,10^{R_{\rm inj}/20}.
+ \label{eq:sim_seed}
+\end{equation}
+Here $E_0$ denotes the unmodulated seed amplitude and $R_{\rm inj}$
+is in dB. We fix $\kappa=1/t_{\rm rt}$ so that a change in injection
+ratio changes only the applied field, not the coupling coefficient.
+The resulting ratio is an effective intracavity quantity. A power
+ratio measured at an external fiber port need not have the same
+numerical value.
+
+For each $\alpha$ in Table~\ref{tab:baseline_laser_parameters}, we
+scan $R_{\rm inj}$ from $-60$ to 0~dB in 1~dB increments and
+$\Delta\nu$ from $-30$ to $+30$~GHz in 100~MHz increments
+\cite{gao2026coherent}. Each of the $61\times601$ operating points
+starts from the same initial state. We use a fourth-order
+Runge--Kutta integration with a fixed step of 0.2~ps for 90,000
+steps (18~ns). The scan omits spontaneous-emission noise. We retain
+the last 3,000 samples (0.6~ns) for classification.
+
 \subsection{Intensity and Phase Criteria}
 
-For each injection ratio and detuning, the rate equations are integrated until the transient response has decayed. The remaining steady-state window is then evaluated using two metrics. The relative intensity swing is
+The two measurements address different failure modes. A time-varying
+field magnitude would modulate a constant local weight. A drifting
+phase would rotate the interference term even at constant power.
+We quantify the first effect by the relative intensity swing
 \begin{equation}
     \frac{\Delta I}{\bar{I}}
     =
@@ -46,7 +94,7 @@ For each injection ratio and detuning, the rate equations are integrated until t
     \qquad I(t)=|E(t)|^2,
     \label{eq:intensity_swing}
 \end{equation}
-and the phase excursion is
+and the second by the excursion of the unwrapped phase,
 \begin{equation}
     \Delta\phi
     =
@@ -56,29 +104,43 @@ and the phase excursion is
     \qquad \phi(t)=\arg(E(t)).
     \label{eq:phase_excursion}
 \end{equation}
-The continuous-wave maps use a fixed-step fourth-order Runge--Kutta solver
-with a 0.2~ps step and an 18~ns trajectory, starting from zero field and a
-carrier number at threshold. Spontaneous-emission noise is omitted. The
-metrics are evaluated over the final 0.6~ns. The empirical mask requires
-$\Delta I/\bar I\leq0.10$ and $\Delta\phi\leq0.10$~rad. It identifies
-low-variation operation under these settings, not the exact mathematical
-boundary of existence or stability of a locked solution.
+Unwrapping removes artificial jumps at the phase branch cut. We
+retain any linear phase drift at this stage because a nonzero
+frequency offset is precisely what the phase test should detect.
+We accept a point only if $\Delta I/\bar I\leq0.10$ and
+$\Delta\phi\leq0.10$~rad. A constant phase offset passes this test:
+it can be compensated at the receiver.
 
 \begin{figure}[!htb]
     \centering
     \includegraphics[width=.94\linewidth]{fig2_full.png}
-    \caption[Continuous-wave locking maps]{Continuous-wave locking maps. \textbf{(a)} Rate-equation workflow for sweeping injection ratio and optical detuning. \textbf{(b)} Relative intensity swing over that grid for $\alpha=0$ and $\alpha=5$; red contours outline the region satisfying $\Delta I/\bar I\leq0.10$. \textbf{(c)} Empirical locking maps for the same $\alpha$ values require both $\Delta I/\bar I\leq0.10$ and $\Delta\phi\leq0.10$~rad in the steady-state analysis window.}
+    \caption[Continuous-wave locking maps]{%
+    CW locking maps \cite{gao2026coherent}. \textbf{(a)} Injection
+    geometry and intensity measurement. \textbf{(b)} Relative
+    intensity swing for $\alpha=0$ and 5, with the 0.10 contour
+    in red. \textbf{(c)} Yellow marks points that also satisfy
+    $\Delta\phi\leq0.10$~rad.}
     \label{fig:simulation_locking_overview}
 \end{figure}
 
-Figure~\ref{fig:simulation_locking_overview} illustrates why both
-criteria are needed. A field can have nearly constant intensity
-while its phase slips relative to the source. The intensity mask
-alone would count such an operating point as locked. Applying
-the phase criterion removes these points. Increasing injection
-generally broadens the joint mask, but at nonzero $\alpha$ the
-response becomes asymmetric and parts of the boundary become
-sensitive to small changes in detuning.
+Figure~\ref{fig:simulation_locking_overview}(b) shows why a dark
+region in an intensity map need not identify a useful reference.
+At weak injection the local laser can run at nearly constant power
+even as its phase slips relative to the source. The joint test in
+panel~(c) excludes such points. At $\alpha=0$ the accepted region
+widens almost symmetrically about zero detuning. At $\alpha=5$ it
+extends farther toward negative detuning, where the source frequency
+is below the free-running frequency. The narrow gaps at stronger
+injection indicate that a point inside the outer envelope can
+still fail the test.
+
+How sensitive is this result to the choice of cutoffs? In the
+supplementary analysis of Ref.~\cite{gao2026coherent}, tightening
+both limits from 0.10 to 0.01 changed the accepted area by only
+0.23\% for $\alpha=0$ and 0.96\% for $\alpha=5$. This comparison
+uses the same observation window. It supports the overall shape of
+the maps but does not resolve slow phase slips or establish a
+mathematical stability boundary.
 
 The pump level also changes the map. The main sweeps use
 $1.15R_{\rm th}$, whereas the 0~dBm laser in
@@ -90,130 +152,355 @@ calculated at the experimental bias for the fiber comparison.
 
 \section{Frequency-Dependent Modulation Transfer}
 
-After the carrier-level locking region is known, the next issue is whether modulation on the remote source leaks through the injection-locked laser. This is tested by driving the remote injection field with controlled amplitude modulation and phase modulation. The resulting injected-laser field is decomposed into amplitude and phase response channels. This produces four transfer functions: amplitude-to-amplitude, amplitude-to-phase, phase-to-amplitude, and phase-to-phase.
+\subsection{Separating the Four Response Channels}
 
-For a drive at $\Omega=2\pi f_{\mathrm{mod}}$, the input field is
-$E_{\mathrm{inj}}=A_m e^{i\theta_m}$. In an AM run, $A_m=E_0+\Delta E\sin\Omega t$
-and $\theta_m$ is constant; in a PM run, $A_m=E_0$ and
-$\theta_m=\phi_0+\Delta\phi\sin\Omega t$. A single-frequency Fourier
-projection of the steady-state field amplitude and unwrapped phase
-gives their fundamental amplitudes. Dividing each by the corresponding
-drive amplitude ($\Delta E$ for AM or $\Delta\phi$ for PM) gives the
-respective transfer magnitude, reported as $20\log_{10}|H|$. At large
-depth this is a fundamental response, not a measure of harmonic distortion.
-The normalized depths are $m_a=\Delta E/E_0$ and $m_\phi=\Delta\phi/\pi$.
-The injection-ratio sweep uses 100 modulation-frequency points from
-0.1 to 10~GHz. A smaller fundamental response implies stronger suppression
-at the drive frequency; it does not rule out transfer to other harmonics.
+The continuous-wave (CW) test establishes a reference for a
+constant input. To measure the departure from that reference, we
+perturb one input variable at a time and record both output
+variables. With $\Omega=2\pi f_{\rm mod}$, the two incident fields
+are
+\begin{align}
+ E_{\rm inj}^{\rm AM}(t)&=E_0[1+m_a\sin(\Omega t)]e^{i\phi_0},
+ \label{eq:sim_am_drive}\\
+ E_{\rm inj}^{\rm PM}(t)&=E_0\exp\{i[\phi_0+\pi m_\phi\sin(\Omega t)]\}.
+ \label{eq:sim_pm_drive}
+\end{align}
+An amplitude modulation (AM) depth of 25\% corresponds to a peak
+field excursion of $0.25E_0$. The same numerical phase modulation
+(PM) depth corresponds to a peak phase excursion of $\pi/4$~rad.
+The two drives are applied in separate runs.
 
-\begin{figure}[!htb]
+Following the supplementary methods of Ref.~\cite{gao2026coherent},
+we discard the startup transient and define the amplitude channel
+of each field $F$ as $a_F=|F|/\langle|F|\rangle-1$, where the mean
+is taken over the analysis window. For the phase channel $\varphi_F$
+we unwrap $\arg F$ and subtract its linear trend. Here detrending
+separates the sinusoidal response from slow drift. It would be
+inappropriate for the preceding locking test because it could
+remove evidence of a frequency mismatch.
+
+For a sampled waveform $z_j$ at times $t_j$, the single-sided
+amplitude at the drive frequency is obtained by combining the
+sine and cosine projections. For a window of $M$ uniformly spaced
+samples spanning complete drive periods, this reads
+\begin{equation}
+ {\cal F}_{\Omega}[z]=
+ \frac{2}{M}\left|\sum_{j=0}^{M-1} z_j e^{-i\Omega t_j}\right|.
+ \label{eq:sim_projection}
+\end{equation}
+Let $u$ denote the driven channel of the seed and $v$ the observed
+channel of the local field, each chosen from $a$ and $\varphi$.
+The plotted transfer is
+\begin{equation}
+ H_{u\to v,{\rm dB}}=
+ 20\log_{10}\!\left(\frac{{\cal F}_{\Omega}[v_{\rm local}]}
+                          {{\cal F}_{\Omega}[u_{\rm inj}]}\right).
+ \label{eq:sim_transfer}
+\end{equation}
+\begin{figure}[!t]
     \centering
-    \includegraphics[width=.82\linewidth]{fig3_full.png}
-    \caption[Injection-ratio sweep and relaxation-oscillation peak]{Injection-ratio sweep at $\Delta\nu=0$ with normalized drive depths $m_a=m_\phi=0.1\%$. \textbf{(a)} Simulation arrangement for extracting frequency-dependent transfer. \textbf{(b,d)} AM-to-AM heatmaps for $\alpha=0$ and $\alpha=5$, showing $20\log_{10}|H|$ versus modulation frequency and injection ratio ($-60$ to $-20$~dB). \textbf{(c)} AM-to-AM and PM-to-PM responses for $\alpha=0$. \textbf{(e)} Direct responses and AM-to-PM and PM-to-AM crosstalk for $\alpha=5$. \textbf{(f)} The relaxation-oscillation peak shifts from roughly 2.0 to 2.2~GHz for $\alpha=0$ and from roughly 2.0 to 5~GHz for $\alpha=5$.}
+    \includegraphics[width=.94\linewidth]{fig3_full.png}
+    \caption[Injection-ratio sweep and relaxation-oscillation peak]{%
+    Modulation transfer at zero detuning and 0.1\% drive depth
+    \cite{gao2026coherent}. \textbf{(a)} Single-tone calculation.
+    \textbf{(b,d)} AM-to-AM response versus injection ratio and
+    modulation frequency for $\alpha=0$ and 5.
+    \textbf{(c,e)} Direct and cross-channel responses at selected
+    injection ratios; negligible cross terms are omitted in (c).
+    \textbf{(f)} Peak frequency of the AM-to-AM response.}
     \label{fig:simulation_transfer_functions}
 \end{figure}
 
-At zero detuning, the relaxation peak in
-Fig.~\ref{fig:simulation_transfer_functions} moves from approximately
-2.0 to 2.2~GHz for $\alpha=0$ as injection increases from $-60$ to
-$-20$~dB. For $\alpha=5$ it reaches approximately 5~GHz, consistent
-with the 4.98~GHz small-signal peak in Fig.~\ref{fig:ro_sweeps}(a).
-We compare peak frequencies here. At a fixed operating point, the
-fractional AM depth ratio in Section~\ref{sec:ro_peak} differs from
-the field-amplitude ratio by a frequency-independent factor
-$E_0/A_L$, which changes the vertical scale but not the peak location.
+The AM input amplitude is thus $\Delta E/E_0=m_a$ in fractional
+field units, and the PM input amplitude is $\Delta\phi=\pi m_\phi$
+in radians. Using the full field rather than its intensity avoids
+confusing a change in optical power with a change in field amplitude.
+The direct responses quantify how much of the original modulation
+remains. The other two responses measure conversion between amplitude
+and phase. A weak AM-to-AM signal alone could therefore conceal
+substantial phase modulation.
 
-At $\alpha=0$ the cross-channel responses are negligible under these
-conditions. With amplitude--phase coupling, a phase drive can
-perturb the output amplitude, so a measurement of direct AM transfer
-alone cannot characterize the recovered field.
+\subsection{Injection Strength at Matched Optical Frequencies}
+
+We sweep $R_{\rm inj}$ from $-60$ to $-20$~dB at $\Delta\nu=0$,
+using $m_a=m_\phi=0.1\%$ in their respective runs.
+At each injection ratio we sample 100 drive
+frequencies between 0.1 and 10~GHz. Each row of
+Fig.~\ref{fig:simulation_transfer_functions}(b,d) is one such
+frequency sweep. The line plots show selected rows together with
+the other response channels.
+
+For $\alpha=0$, the two direct channels in
+Fig.~\ref{fig:simulation_transfer_functions}(c) behave differently.
+The local phase follows slow phase modulation and increasingly
+rejects it as the drive frequency rises. The amplitude response
+has a maximum near 2~GHz. Reducing the injection ratio lowers both
+curves, while the AM peak moves by only about 0.2~GHz across the
+sweep. Cross-channel transfer is negligible at zero detuning in
+this case.
+
+For $\alpha=5$, all four panels in
+Fig.~\ref{fig:simulation_transfer_functions}(e) show a localized
+enhancement at strong injection. At $-20$~dB the AM-to-AM maximum
+occurs near 5~GHz, consistent with the 4.98~GHz prediction of
+Fig.~\ref{fig:ro_sweeps}(a). The new result is that the same
+frequency band also transfers PM into AM and AM into PM. A
+phase-encoded input can therefore leave amplitude fluctuations
+on the local carrier even though the incident power is constant.
+For a broadband data stream, the relevant question is how much
+of its spectrum overlaps these regions of high transfer.
 
 \section{Detuning and Modulation Depth}
 
-A frequency sweep at zero detuning does not establish how much
-variation in the source frequency can be tolerated. We therefore
-repeat the modulation calculation across detuning and overlay the
-continuous-wave boundaries. Figure~\ref{fig:simulation_injection_tradeoff}
-shows that a wider locking interval need not give a wider interval
-of weak transfer.
+\subsection{How Much Frequency Drift Can the Receiver Tolerate?}
+
+We now increase the drive depth to 25\% and vary the source
+frequency relative to the free-running local laser. Each horizontal
+slice of Fig.~\ref{fig:simulation_injection_tradeoff} is a frequency
+response at one optical detuning. A vertical slice instead shows
+what happens to a fixed modulation tone as the carrier drifts.
+The dashed lines are CW reference limits from the unmodulated
+calculation. A small Fourier component outside these lines cannot
+by itself establish useful suppression: a laser that has lost lock
+can also respond weakly at the imposed frequency.
 
 \begin{figure}[!htb]
     \centering
     \includegraphics[width=.93\linewidth]{fig4_full.png}
-    \caption[Detuning-resolved modulation transfer]{Detuning-resolved transfer at $m_a=m_\phi=25\%$. \textbf{(a)} Simulation arrangement. \textbf{(b,c)} Injection ratio $-20$~dB for $\alpha=0$ and $\alpha=5$, respectively. \textbf{(d,e)} The corresponding $-50$~dB maps zoom to $\pm1$~GHz, with $\pm10$~GHz shown in the insets. Red dashed lines mark the empirical continuous-wave locking intervals: at $-20$~dB, $[-2.3,2.3]$~GHz and $[-7.2,0.8]$~GHz for $\alpha=0$ and $\alpha=5$; at $-50$~dB, $[-75,75]$~MHz and $[-320,320]$~MHz, respectively. These limits are not recalculated under modulation.}
+    \caption[Detuning-resolved modulation transfer]{%
+    Transfer at 25\% depth in separate AM and PM runs.
+    \textbf{(a)} Optical drive and detection.
+    \textbf{(b,c)} AM-to-AM and PM-to-PM responses at $-20$~dB for
+    $\alpha=0$ and 5. \textbf{(d,e)} Corresponding $-50$~dB maps
+    enlarged to $\pm1$~GHz; insets show $\pm10$~GHz. Dashed lines
+    indicate the unmodulated locking limits \cite{gao2026coherent}.}
     \label{fig:simulation_injection_tradeoff}
 \end{figure}
 
-For example, at $\alpha=0$ the $-20$~dB case permits continuous-wave
-detunings of roughly $\pm2.3$~GHz, compared with $\pm75$~MHz at
-$-50$~dB. The weaker drive reduces the residual response but requires
-closer control of the carrier frequencies. The red contours describe
-the unmodulated reference case; they do not certify stable operation
-for every frequency and depth of the modulated drive.
+At $-20$~dB, the reported CW limits are $-2.3$ to $+2.3$~GHz
+for $\alpha=0$ and $-7.2$ to $+0.8$~GHz for $\alpha=5$
+\cite{gao2026coherent}. The latter interval is wider, yet a laser
+initially tuned to zero detuning has only 0.8~GHz of headroom
+toward positive detuning. Thus, for drift in either direction
+about zero, the narrower of the two intervals actually allows the
+larger symmetric excursion. The strong frequency dependence within
+panel~(c) also means that moving the operating point toward the
+center of the interval can change the amount of leakage.
+
+At $-50$~dB the corresponding approximate limits are $\pm75$~MHz
+and $\pm320$~MHz. These values are the guides reported for the
+transfer maps, not a claim of sub-grid precision for the CW scan.
+Within the narrow central band, the amplitude response is generally
+weaker and smoother than at $-20$~dB. The insets in panels~(d,e)
+show how little of the original detuning span this band occupies.
+The benefit of weak injection therefore depends on how closely the
+receiver can maintain the selected detuning.
+
+\subsection{When the Fundamental Misses Distortion}
+
+At $-50$~dB and zero detuning we vary the drive depth from 1\% to
+100\% in one-percentage-point steps. In a linear response, doubling
+the input doubles the output fundamental, leaving their ratio
+unchanged. The nearly coincident AM-to-AM curves in
+Fig.~\ref{fig:simulation_modulation_depth}(a,b) closely follow
+this expectation. The PM-to-PM curves separate with increasing
+depth, especially above 40\%. A decrease in this ratio can reflect
+redistribution into higher harmonics.
 
 \begin{figure}[!htb]
     \centering
     \includegraphics[width=.88\linewidth]{fig5_full.png}
-    \caption[Modulation-depth sweep and nonlinear response]{Modulation-depth sweep at $-50$~dB and $\Delta\nu=0$. \textbf{(a)} AM-to-AM and PM-to-PM responses for $\alpha=0$. \textbf{(b)} Direct responses and PM-driven crosstalk for $\alpha=5$; the dashed guide marks the relaxation-oscillation region where deep modulation can distort the response. \textbf{(c,d)} Time-domain phase response to a 2~GHz PM drive for $\alpha=0$ and $\alpha=5$, respectively. \textbf{(e)} The corresponding PM-to-AM waveform for $\alpha=5$. Depth is swept from 1\% to 100\% in 1\% increments; traces at 20\%, 40\%, 60\%, 80\%, and 100\% are shown.}
+    \caption[Modulation-depth sweep and nonlinear response]{%
+    Response at $-50$~dB and zero detuning for depths of 20\%,
+    40\%, 60\%, 80\%, and 100\% \cite{gao2026coherent}.
+    \textbf{(a,b)} Frequency sweeps for $\alpha=0$ and 5.
+    \textbf{(c,d)} Phase response to a 2~GHz phase drive at the
+    same two values of $\alpha$. \textbf{(e)} Amplitude response
+    to that phase drive for $\alpha=5$.}
     \label{fig:simulation_modulation_depth}
 \end{figure}
 
-Across the depth sweep in Fig.~\ref{fig:simulation_modulation_depth},
-the AM-to-AM fundamental varies comparatively little with depth.
-The PM-to-PM fundamental decreases as the drive grows. For
-$\alpha=5$ near 2~GHz, a deep phase drive can distort the waveform
-and enhance the second harmonic. A smaller fundamental does not
-necessarily mean that less total modulation remains. The time traces
-in Fig.~\ref{fig:am_pm_modulation_sweep} in the appendix illustrate
-this distinction.
+The time traces at 2~GHz resolve this ambiguity. One input cycle
+lasts 0.5~ns. At $\alpha=0$ the output phase remains approximately
+sinusoidal. At $\alpha=5$ and $m_\phi=80\%$, the amplitude trace
+in panel~(e) develops two prominent excursions per cycle, consistent
+with an enhanced 4~GHz component \cite{gao2026coherent}. The
+distortion is less pronounced at some larger depths, so it cannot
+be described by a constant compression factor. The additional
+waveforms in Fig.~\ref{fig:am_pm_modulation_sweep} show the four
+channels for the same operating point. Equation~\eqref{eq:sim_transfer}
+samples only the 2~GHz component in this example. For a dot
+product we must instead retain the entire field, including its
+harmonics and its phase relative to the data.
 
 \section{End-to-End Multiply-and-Accumulate Simulation}
 
-The final simulation connects the laser dynamics to the computational output. A remote data sequence modulates the source laser. Optical injection locking is used to recover a coherent local carrier. The recovered carrier is then remodulated with a second local data sequence, interfered with the original remote signal, detected using a balanced photodetection model, and temporally integrated.
+\subsection{Encoding the Remote Data and Local Weights}
+
+Let $x(t)$ and $y(t)$ be the signed, filtered waveforms of the
+remote data and local weights, respectively. Each input magnitude
+$a$ is encoded as two consecutive symbols $(+a,-a)$, with a
+$\pi$ phase change for the negative symbol. The pair has zero
+signed area before filtering. When both inputs reverse sign
+together, however, the ideal product is unchanged:
+$(-a)(-b)=ab$. This choice suppresses low-frequency content in the
+drive without cancelling the desired product. It does not make
+the instantaneous optical power constant.
+
+Encoding doubles the rate from 5~Gbaud to 10~Gbaud, giving a
+100~ps encoded symbol interval. We apply a zero-order hold and a
+20~GHz low-pass filter to each stream. The seed contains a DC
+carrier and the remote data,
+$E_{\rm inj}(t)=E_0[1+x(t)]$. During the first 200 encoded
+intervals, $x=y=0$, so the laser settles under CW injection.
+Figure~\ref{fig:simulation_mac}(a) shows the first 7.5~ns of this
+20~ns interval. In the illustrative run, the next 200 intervals
+carry data from 20 to 40~ns; panels~(b,c) display the first half
+of this record. Once locked, the laser does not require a new
+settling interval between consecutive vectors.
 
 \begin{figure}[!htb]
     \centering
-    \includegraphics[width=.86\linewidth]{fig6_full.png}
-    \caption[Simulated coherent multiply-and-accumulate operation]{Simulated coherent multiply-and-accumulate operation. \textbf{(a)} Remote and local optical paths, with the injected field's initial settling under continuous-wave injection. \textbf{(b)} Remote input waveform (top) and locally remodulated injected-laser waveforms (bottom) at $-30$, $-40$, and $-50$~dB. The dashed reference assumes perfect mutual coherence and no residual injection modulation. \textbf{(c)} Differential balanced-detector multiplication error (top) and its signal's running accumulation (bottom). \textbf{(d)} Simulated versus ideal dot products for 1000 random vector pairs, each with 1024 encoded symbols, across injection ratios and $\alpha$ values. \textbf{(e)} Error histograms with Gaussian overlays based on the standard deviations of the trials in (d).}
+    \includegraphics[width=.99\linewidth]{fig6_full.png}
+    \caption[Simulated coherent multiply-and-accumulate operation]{%
+    Coherent multiplication with a recovered carrier \cite{gao2026coherent}.
+    \textbf{(a)} Receiver and initial settling.
+    \textbf{(b)} Remote and locally remodulated fields; the dashed
+    curve is the ideal local reference.
+    \textbf{(c)} Instantaneous product error and running sum.
+    \textbf{(d)} Accumulated outputs for 1000 vector pairs of
+    1024 encoded symbols each. Columns vary injection ratio and
+    rows vary $\alpha$. \textbf{(e)} Distributions of final errors
+    normalized to the RMS ideal output, with Gaussian overlays.}
     \label{fig:simulation_mac}
 \end{figure}
 
-Each real input symbol is encoded as $(a,-a)$, with a $\pi$ phase shift
-for the negative symbol. The 5~Gbaud data stream thus becomes a 10~Gbaud
-encoded stream. The drives are zero-order held and filtered at 20~GHz;
-active modulation begins after a 20~ns settling interval. Pairing
-removes the signed data's DC component, but instantaneous optical power
-can still vary. Opposite-polarity symbols partially cancel multiplication
-errors in the integrated result. The example in
-Fig.~\ref{fig:simulation_mac}(a) displays the first 7.5~ns of settling;
-the active example runs from 20 to 40~ns. The initial settling interval
-is not repeated between consecutive operations once locking is established.
+\subsection{From Complex Field to Accumulated Output}
 
-The full complex injected field, including residual remote sidebands,
-is retained when applying the local weights. In the calibrated detection
-quadrature, the sampled balanced signal is proportional to
-$2\operatorname{Re}\{x_j[E_{\mathrm{local},j}^{(\mathrm{mod})}]^*\}$.
-The ideal reference uses the same filtered waveforms and assumes perfectly
-coherent carriers without residual injection modulation. This comparison
-isolates injection-locking errors, not errors relative to unfiltered digital
-symbols or noise-limited performance. The influence of $\alpha$ is
-operating-point dependent: increasing it can slightly reduce the error
-at weak injection, but increases error in the $-30$~dB case.
+We calibrate the local carrier once, before applying the data.
+Writing $\bar E_{\rm CW}$ for the complex mean of the local field
+over 10--19~ns, the normalized field at sample $j$ and the field
+after local modulation are
+\begin{equation}
+ C_j=\frac{E(t_j)}{\bar E_{\rm CW}},\qquad B_j=y_j C_j .
+ \label{eq:sim_local_field}
+\end{equation}
+The calibration removes the steady gain and phase offset of the
+locked laser. Since the denominator is fixed, it does not remove
+data-dependent fluctuations. The laser sees the carrier plus
+data, $1+x_j$, whereas the signed data field in the computational
+arm is $x_j$. The offset used to display the waveforms in
+Fig.~\ref{fig:simulation_mac}(b) is not part of the multiplication.
 
-The additional length sweep in Fig.~\ref{fig:simulation_length_metrics}
-in the appendix shows that absolute error grows as more symbols
-are accumulated. Error normalized by the ideal-output RMS and
-the correlation stabilize comparatively quickly. Modeled facet
-reflection has little effect for the tested conditions.
+A 3~dB coupler combines the fields. Subtracting the photocurrents
+cancels the two individual power terms and retains the interference
+term \cite{hamerly2019large}. We set the relative phase for maximum
+interference, absorbing the coupler phase into the calibrated
+reference. In normalized units the balanced photodetector (BPD)
+signal and its ideal counterpart are
+\begin{equation}
+ D_j=2\operatorname{Re}\{x_j B_j^*\},
+ \qquad D_j^{\rm ideal}=2x_jy_j .
+ \label{eq:sim_detector}
+\end{equation}
+The ideal receiver uses the same filtered waveforms with $C_j=1$.
+This isolates the effect of carrier recovery from the difference
+between a filtered waveform product and an unfiltered digital
+product.
 
-\subsection{Implications for the Experiment}
+Writing $C_j=(1+a_j)e^{i\varphi_j}$ separates the residual
+fractional amplitude $a_j$ from the residual phase $\varphi_j$.
+For small deviations about the calibrated quadrature,
+\begin{align}
+ D_j-D_j^{\rm ideal}
+ &=2x_jy_j\big[(1+a_j)\cos\varphi_j-1\big] \notag\\
+ &\simeq 2x_jy_j\left(a_j-\tfrac12\varphi_j^2\right).
+ \label{eq:sim_detector_error}
+\end{align}
+Amplitude leakage enters to first order, whereas the phase
+contribution starts at second order because the interference
+signal is at an extremum. This distinction explains why converting
+some AM into PM can reduce the measured product error. It also
+depends on the bias: away from the extremum a phase fluctuation
+can contribute at first order. We use the exact expression in
+Eq.~\eqref{eq:sim_detector}, not the expansion, for every trial.
 
-The simulated dot products approach the ideal coherent reference
-as the injection ratio is reduced within the locked regime. The
-advantage of weaker injection is conditional: a reduction that
-places the carrier outside the locking range invalidates the
-assumed phase relationship. The experiments therefore start by
-locating the optical boundaries, examine the RF response at an
-operating point inside them, and then test the balanced readout.
-The simulated 10~Gbaud encoded waveform is not an experimental
-high-speed result.
+With 64 samples per encoded symbol, the running accumulation
+through $L$ symbols is
+\begin{equation}
+ A(L)=\frac{1}{64}\sum_{j=1}^{64L}D_j .
+ \label{eq:sim_accumulation}
+\end{equation}
+This sums symbol averages rather than sampling only at symbol
+centers. In Fig.~\ref{fig:simulation_mac}(c), the largest
+instantaneous deviations occur at $-30$~dB, yet some excursions
+of opposite sign cancel. At 30~ns the ideal sum is 12.67. The
+corresponding sums are 12.46, 12.61, and 12.65 at $-30$, $-40$,
+and $-50$~dB, respectively. This example spans 100 encoded
+symbols. To determine whether the cancellation persists for
+other inputs, we next compare an ensemble of longer vectors.
+
+\subsection{Accuracy over Random Vector Pairs}
+
+At zero detuning we simulate $Q=1000$ independent pairs of remote
+and local vectors. Each contains 1024 active encoded symbols
+generated from eight magnitude levels at 100\% field modulation
+depth. The same input pairs are used for all nine combinations of
+injection ratio and $\alpha$ in Fig.~\ref{fig:simulation_mac}(d).
+For vector pair $q$ define the accumulated error
+$\epsilon_q(L)=A_q(L)-A_q^{\rm ideal}(L)$. We report
+\begin{equation}
+ {\rm NRMSE}(L)=100\%
+ \sqrt{\frac{\sum_{q=1}^{Q}\epsilon_q(L)^2}
+             {\sum_{q=1}^{Q}[A_q^{\rm ideal}(L)]^2}} .
+ \label{eq:sim_nrmse}
+\end{equation}
+The ratio compares the RMS error with the RMS of the ideal outputs
+across the ensemble, so an individual dot product close to zero does not
+dominate the statistic. Panel~(e) uses this same common RMS to
+scale the signed errors at $L=1024$. The width of a distribution
+describes the scatter about its mean, whereas the NRMSE also
+includes any bias.
+
+At $-50$~dB, the NRMSE falls from 0.47\% to 0.25\% and then
+0.14\% as $\alpha$ increases from 0 to 2 and 5. The corresponding
+values at $-40$~dB are 1.32\%, 0.95\%, and 0.93\%. These trends
+are consistent with the reduced direct AM transfer at weak
+injection and the different amplitude and phase sensitivities in
+Eq.~\eqref{eq:sim_detector_error}. At $-30$~dB the trend reverses:
+the errors are 3.31\%, 4.31\%, and 41.7\%, respectively. The
+broad scatter for $\alpha=5$ shows that cancellation in one
+short record is not a reliable predictor of accuracy. In this
+regime both direct transfer and conversion between channels are
+strong, and the small-residual approximation is insufficient.
+
+Figure~\ref{fig:simulation_length_metrics} in
+Appendix~\ref{app:simulation} repeats the comparison using the
+first $L$ symbols of each vector. Absolute RMS error generally
+grows with length, but the normalized error and Pearson correlation
+settle much earlier. Correlation alone would miss a constant gain
+error. We also tested coherent facet reflection by replacing
+$E(t_j)$ in the numerator of Eq.~\eqref{eq:sim_local_field} with
+$E(t_j)+\sqrt{R_f}E_{\rm inj}(t_j)$ while keeping the same CW
+calibration \cite{gao2026coherent}. Changing the modeled power
+reflectivity $R_f$ from zero to 0.30 had a smaller effect than
+changing the injection ratio under these conditions.
+
+\section{Implications for the Experiment}
+
+The lowest error in this sweep, 0.14\%, occurs at $-50$~dB
+and $\alpha=5$, where the CW detuning margin is only about
+$\pm320$~MHz. The result assumes zero detuning and excludes
+shot noise and thermal noise. It therefore identifies a useful
+operating regime for testing, not an accuracy limit for a physical
+receiver.
+
+Chapter~\ref{ch:slow} first measures how far the source frequency
+can drift while the local laser follows it. The RF measurements
+then test how much modulation remains inside that interval.
+Finally, the chip experiments stabilize the interference phase
+and measure products and sums. Those experiments use a different
+encoding and report fitted residuals relative to the ideal range.
+Their percentages are not directly comparable to the RMS-normalized
+errors in Eq.~\eqref{eq:sim_nrmse}. The 10~Gbaud results here
+refer to the simulated encoded stream.
