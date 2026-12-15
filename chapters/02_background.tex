@@ -127,84 +127,143 @@ It does not test all perturbations of the carrier and photon
 populations. In Chapter~\ref{ch:theory} we instead classify the
 trajectories of the coupled system.
 
-\begin{figure}[!htbp]
-    \centering
-    \includegraphics[width=0.60\textwidth]{fig1c_oil_concept_clean.png}
-    \caption[Carrier locking and modulation sidebands]{A source carrier and its modulation sidebands relative to the locking interval. The interval is a guide to carrier acquisition, not a sharp cutoff for modulation transfer.}
-    \label{fig:oil_concept_clean}
-\end{figure}
-
 \section{Applications in Optical Telecommunications}
 
-The review by Liu and Slav\'ik \cite{liu2020optical} describes how
-the same injection process can be used at the transmitting end of
-a link, at the receiving end, or to distribute an optical frequency
-reference. These applications differ in which property of the
-source should be reproduced. A transmitter may require a rapid
-intensity response to a local electrical drive. A receiver may
-instead require an optical reference with minimal intensity
-modulation. Distinguishing where a perturbation enters the laser
-is essential when comparing the corresponding bandwidths.
+The receiver in Fig.~\ref{fig:intro_carrier} uses optical injection
+locking (OIL) to suppress data on a reference field. At the
+transmitter, the objective can be quite different. A laser must
+respond rapidly to an electrical data stream while retaining a
+well-defined optical phase. Two examples from Liu and Slav\'ik
+\cite{liu2020optical} illustrate how the choice of the injected
+field changes what the transmitter can do. A single optical tone
+can synchronize two lasers to synthesize a complex waveform. A
+comb of tones can instead set the frequencies of many independent
+wavelength channels.
 
-\subsection{Transmitters and Frequency Distribution}
+\subsection{Bandwidth and Chirp in a Directly Modulated Laser}
 
-In a directly modulated transmitter, the drive current changes the
-carrier density. The optical intensity follows through stimulated
-emission, while changes in refractive index also perturb the
-optical frequency. Injecting a reference field changes the
-steady state around which this electrical modulation takes place.
-The resulting response can have a higher resonance frequency and
-a larger usable modulation bandwidth than the free-running device
-\cite{lau2009enhanced}. Here the data are imposed on the
-injected laser itself, and a large response to the drive is useful.
+A directly modulated laser (DML) encodes data by varying its
+injection current. Raising the current changes the carrier density,
+which changes both the gain and the refractive index. The resulting
+optical pulse can change frequency across its leading and trailing
+edges. This frequency excursion, or chirp, matters in a dispersive
+fiber because different spectral components arrive at different
+times. It also matters when two lasers are combined: an unintended
+phase change in one branch rotates its contribution to the sum.
 
-A different application uses a spectral line of an optical
-frequency comb as a reference. A comb supplies many lines with
-well-defined frequency spacing. A laser tuned close to one line
-can lock to it and deliver an output at the selected frequency.
-In this case the desired result is a usable optical tone, not a
-reproduction of every spectral component incident on the device.
-The available power per line, the separation of the lines, and
-the frequency drift of the laser all enter the choice of injection
-strength \cite{liu2020optical}.
+A continuous-wave seed supplies a phase reference while the drive
+current varies. Within stable lock the laser can change its
+intensity with a smaller phase excursion than in free-running
+operation. Figure~\ref{fig:oil_qam}(b) illustrates the distinction.
+The free-running laser visits many phases at a given amplitude;
+the locked laser places its amplitude levels close to a single
+axis. This is the property needed to use a DML as one component
+of a coherent transmitter \cite{liu2014qam}.
 
-\subsection{Carrier Recovery at a Coherent Receiver}
+Injection also changes the frequency response to the current
+drive. In the example in Fig.~7 of Liu and Slav\'ik
+\cite{liu2020optical}, the injection ratio is held at 0~dB while
+the optical detuning is varied. At $+20$~GHz detuning, the
+calculated response has a pronounced peak near 40~GHz.
+Injection changes the steady-state carrier density and shifts the
+cavity resonance relative to the locked emission frequency. The
+separation of these frequencies contributes to the enhanced
+resonance \cite{lau2009enhanced}. A higher peak frequency alone
+does not guarantee a flat response across the data band. Detuning
+changes the damping as well.
 
-In homodyne detection the incoming field interferes with a local
-oscillator at the carrier frequency. A frequency offset rotates the
-measured quadratures over time. A receiver can estimate and remove
-this rotation electronically after sampling, or it can derive a
-reference from a transmitted carrier component before detection.
-The second approach is particularly relevant when the arriving
-field will take part in another optical operation.
+\begin{figure}[!htbp]
+\centering
+% Present the two original panels side by side instead of stacking them.
+\newlength{\qamHeight}
+\settoheight{\qamHeight}{\includegraphics{liu2014-qam-fig1.jpg}}
+\raisebox{-.5\height}{\includegraphics[width=.405\linewidth,trim=0 {.373\qamHeight} 0 0,clip]{liu2014-qam-fig1.jpg}}\hfill
+\raisebox{-.5\height}{\includegraphics[width=.56\linewidth,trim=0 0 0 {.627\qamHeight},clip]{liu2014-qam-fig1.jpg}}
+\caption[Coherent synthesis with directly modulated lasers]{%
+\textbf{(a)} Combining two amplitude alphabets and cancelling the
+carrier. \textbf{(b)} Phase excursions under direct modulation
+with and without injection. Panels rearranged from Liu et al.\
+\cite{liu2014qam}, \href{https://doi.org/10.1038/ncomms6911}{Fig.~1},
+\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+See also Fig.~11 of Liu and Slav\'ik \cite{liu2020optical}.}
+\label{fig:oil_qam}
+\end{figure}
 
-Liu et al.\ used optical injection locking for carrier recovery in a
-carrier-tone-assisted orthogonal frequency-division multiplexing
-(OFDM) link \cite{liu2015homodyne}. In this arrangement a carrier
-tone provides the optical reference, and data occupy neighboring
-subcarriers. The spectral guard band separates the reference from
-the nearest data. A wider guard band can ease the rejection of data
-components at the expense of spectrum available for transmission.
-The receiver therefore illustrates the connection between the
-signal format and the requirements placed on a carrier-recovery
-laser.
+\subsection{Synthesizing a Complex Field with Two Lasers}
 
-The role of a slow controller also differs from that of optical
-injection. Temperature or bias changes can shift the free-running
-laser frequency until the operating point approaches a locking
-boundary. A slow electrical correction can return it toward the
-center of the interval. The optical field supplies the rapid phase
-correction while the laser remains locked. Neither action removes
-a phase change accumulated in a separate optical path after the
-recovered field leaves the laser.
+The transmitter in Fig.~\ref{fig:oil_qam}(a) uses two lasers
+locked to the same optical tone. One carries the in-phase drive
+$I(t)$ and the other the quadrature drive $Q(t)$. The common seed
+prevents their relative phase from rotating continuously. A path
+phase adjustment sets the two fields $90^\circ$ apart at the
+combiner. Locking alone does not set that angle.
 
-For the processor in Chapter~\ref{ch:slow}, the retained signal
-plays the role of the data-bearing field. Unlike an unmodulated
-homodyne local oscillator, the recovered field is deliberately
-modulated a second time. The reference must therefore be assessed
-both before and after this operation. A residual component that has
-little effect on the apparent optical carrier frequency can still
-change the amplitude of a locally programmed weight.
+Suppose the two field amplitudes, including their positive bias
+levels, are $A_I+I(t)$ and $A_Q+Q(t)$. With the common optical
+oscillation omitted, their sum is
+\begin{equation}
+ E_{\rm sum}(t)=(A_I+iA_Q)+I(t)+iQ(t).
+ \label{eq:oil_qam}
+\end{equation}
+The first term displaces the constellation from the origin. A
+third, unmodulated branch from the seed laser supplies the opposite
+field $-(A_I+iA_Q)$. Destructive interference removes the offset
+without removing the data. Two levels per branch give four points
+for quadrature phase-shift keying. Four levels per branch give the
+sixteen points of 16-level quadrature amplitude modulation (16-QAM).
+
+Liu et al.\ tested this approach over 230~km of fiber. For
+orthogonal frequency-division multiplexing with 16-QAM on each
+subcarrier, the transmitter required about 0.5~dB more optical
+signal-to-noise ratio than the lithium niobate I/Q modulator at
+a bit error ratio of $10^{-3}$ \cite{liu2014qam}. This comparison
+tests the fidelity of the synthesized signal after transmission.
+It does not imply that the two semiconductor lasers are free of
+chirp. Residual chirp, a phase error between branches, and an
+imperfect carrier null affect different features of the
+constellation.
+
+\subsection{Selecting Wavelength Channels from an Optical Comb}
+
+A wavelength-division multiplexed (WDM) transmitter needs several
+carriers at distinct frequencies. An optical frequency comb supplies
+a set of lines $f_m=f_0+m f_{\rm rep}$, where $f_{\rm rep}$ is the
+line spacing. Figure~\ref{fig:oil_comb} shows why splitting a comb
+is useful even though each branch receives the same spectrum.
+The free-running frequency of each laser is tuned close to a
+different line. The selected line sets the emission frequency,
+while the electrical bias of that laser supplies most of its
+output power.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{oil-comb-transmitter.pdf}
+\caption[Comb-seeded wavelength-division multiplexed transmitter]{%
+Three lasers select different lines from a common comb. Independent
+I/Q modulators encode the channels before multiplexing. Schematic
+based on Fig.~13 of Liu and Slav\'ik \cite{liu2020optical};
+spectra are illustrative.}
+\label{fig:oil_comb}
+\end{figure}
+
+The desired line must remain within the locking interval as the
+device drifts, while neighboring lines should remain outside.
+Increasing the injection ratio improves detuning tolerance but
+reduces selectivity if the locking interval approaches the line
+spacing. Operating with a narrow interval also does not guarantee
+that the output contains no other tones: light reflected from the
+laser facet can reach the output without participating in locking.
+
+Liu et al.\ used a tunable indium phosphide laser to select a
+line from a 25~GHz comb. Injection reduced the laser linewidth
+from the megahertz range to approximately 4~kHz
+\cite{liu2016comb,liu2020optical}. The 25~GHz spacing describes
+the separation between carriers, whereas the linewidth describes
+the spectral width of one carrier. Neither is the data rate.
+Unlike the two-laser transmitter in Fig.~\ref{fig:oil_qam}, this
+architecture applies the data after tone selection. It is thus
+possible to optimize the laser for spectral selectivity and the
+external modulator for data bandwidth separately.
 
 \section{Phase-Sensitive Amplification}
 
@@ -240,28 +299,153 @@ of the input power instead. The pump provides the energy for
 amplification. A change in relative phase determines how the
 signal participates in the nonlinear interaction.
 
-\subsection{Why an Injection-Locked Reference Is Useful}
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=.97\linewidth]{oil-psa-gain.pdf}
+\caption[Phase-dependent gain and binary phase regeneration]{%
+\textbf{(a)} Power gain from Eq.~\eqref{eq:psa_gain} for $g=2$.
+\textbf{(b)} Equal input amplitudes with phase errors about $0$ and
+$\pi$, before and after Eq.~\eqref{eq:psa_axes}. Calculated examples
+illustrating the gain mechanism in Fig.~16 of Liu and Slav\'ik
+\cite{liu2020optical}, not measured constellations.}
+\label{fig:psa_gain}
+\end{figure}
 
-In a fiber parametric amplifier based on four-wave mixing, a pump
-interacts with a signal and a second wave called the idler. For a
-single pump at frequency $\nu_p$, the participating frequencies
-satisfy $2\nu_p=\nu_s+\nu_i$. When both signal and idler are
-present at the input, the field generated at the signal frequency
-can add to or subtract from the incident signal. The relevant
-phase contains the combination $2\phi_p-\phi_s-\phi_i$, together
-with a propagation-dependent phase. A pump with the correct
-frequency but an uncontrolled phase cannot maintain the desired
-gain \cite{marhic2015parametric}.
+For binary phase-shift keying (BPSK), the two symbols lie on
+opposite sides of the same axis. A small phase error $\delta$
+moves either symbol away from that axis. In
+Fig.~\ref{fig:psa_gain}(b), the amplifier stretches the horizontal
+component and compresses the vertical one. Taking the ratio of
+the two components in Eq.~\eqref{eq:psa_axes} gives
+\begin{equation}
+ \tan\delta_{\rm out}=g^{-2}\tan\delta_{\rm in}.
+ \label{eq:psa_phase_error}
+\end{equation}
+For $g=2$, a small angular error is reduced to approximately one
+quarter of its initial value. The two signs remain distinct.
+This ideal transformation corrects phase errors near the two
+symbol axes; it does not remove arbitrary amplitude noise or
+correct a decision that has already crossed into the other half
+of the complex plane.
 
-Olsson et al.\ demonstrated a transmission link in which a weak
-received pump was used to injection-lock a local pump laser
-\cite{olsson2018long}. A separate phase-control loop compensated
-for differential path drift. The two functions should be
-distinguished: injection locking recovered the pump reference,
-whereas four-wave mixing in the nonlinear medium produced the
-phase-sensitive gain. Recovering a reference and setting the
-relative phase at the point of use are separate requirements in
-both this link and the optical processor.
+\subsection{How Two Pumps Set the Gain Axis}
+
+In the two-pump implementation reviewed by Liu and Slav\'ik
+\cite{liu2020optical}, four-wave mixing (FWM) in a highly nonlinear
+fiber (HNLF) generates a field at the signal frequency. Let
+$\omega_1$ and $\omega_2$ denote the pump frequencies and $\omega_s$
+the signal frequency. For $\omega_1+\omega_2=2\omega_s$, the mixing
+product $E_1E_2E_s^*$ oscillates at
+$\omega_1+\omega_2-\omega_s=\omega_s$. It can therefore interfere
+with the incident signal. The relative phase is
+\begin{equation}
+ \Phi=\phi_1+\phi_2-2\phi_s+\phi_{\rm mix},
+ \label{eq:psa_relative_phase}
+\end{equation}
+where $\phi_{\rm mix}$ includes the phase introduced by the
+nonlinear interaction and propagation. At $\Phi=0$ the generated
+field adds constructively. Changing the signal phase by $\pi/2$
+changes $\Phi$ by $\pi$ and makes the interference destructive.
+Changing the signal phase by $\pi$ instead leaves $\Phi$ unchanged
+modulo $2\pi$. This explains why both BPSK symbols experience the
+same gain in Fig.~\ref{fig:psa_gain}(a).
+
+Two independently tuned pumps could satisfy the frequency condition
+at one instant without keeping $\Phi$ fixed. Moreover, a reference
+that followed every rapid phase error of the signal would rotate
+the gain axis with that error. A regenerator needs a reference that
+follows the underlying carrier phase but rejects the fluctuations
+it is intended to correct.
+
+\subsection{Generating a Synchronized Pump by Injection Locking}
+
+Slav\'ik et al.\ demonstrated a regenerator that derives the
+required pump relationship from the incoming data and one local
+continuous-wave pump \cite{slavik2010regenerator}. The two sections
+of nonlinear fiber in Fig.~\ref{fig:psa_pumps} perform different
+operations. The first generates a reference for a second laser.
+The second provides the phase-sensitive gain.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{oil-psa-pumps.pdf}
+\caption[Injection locking of the second pump in an optical regenerator]{%
+Pump synchronization for binary phase regeneration. The idler from
+the first mixing stage seeds a laser that supplies pump~2 to the
+amplifier. Functional diagram based on Fig.~17 of Liu and
+Slav\'ik \cite{liu2020optical} and the experiment of Slav\'ik
+et al.~\cite{slavik2010regenerator}. Filters and path controls are
+omitted.}
+\label{fig:psa_pumps}
+\end{figure}
+
+In the first fiber, the relevant mixing product is $E_s^2 E_1^*$.
+The new wave, called the idler, has frequency and phase
+\begin{equation}
+ \omega_i=2\omega_s-\omega_1,\qquad
+ \phi_i=2\phi_s-\phi_1+\phi_a ,
+ \label{eq:psa_idler}
+\end{equation}
+where $\phi_a$ is a fixed mixing phase. Write the signal phase
+as $\phi_s=\phi_c+b\pi+\delta$, where $\phi_c$ is the underlying
+carrier phase, $b\in\{0,1\}$ is the data bit, and $\delta$ is a
+phase error. The data contribution to $\phi_i$ is $2b\pi$ and
+therefore disappears. The error contribution $2\delta$ remains.
+The idler is consequently free of the ideal binary phase jumps
+but can still be a noisy pump.
+
+After wavelength separation, the idler injection-locks the second
+pump laser. The laser supplies optical power at $\omega_i$ and
+tracks sufficiently slow changes in $2\phi_c-\phi_1$. Its finite
+response attenuates faster idler fluctuations. Liu and Slav\'ik
+describe a sub-gigahertz locking bandwidth for a signal occupying
+tens of gigahertz \cite{liu2020optical}. These scales illustrate
+the separation between reference tracking and data bandwidth;
+they do not specify a universal noise cutoff.
+
+At the second fiber, the two pump phases now sum approximately
+to $2\phi_c$ plus a controllable offset. With the paths adjusted
+for maximum gain at the ideal symbol phases, a rapid error
+$\delta$ contributes approximately $-2\delta$ to
+Eq.~\eqref{eq:psa_relative_phase}. The gain axis stays nearly
+fixed while the noisy symbol moves. The nonlinear interaction
+then reduces the angular error as in Eq.~\eqref{eq:psa_phase_error}.
+Injection locking prepares the pump; it does not itself amplify
+the data in this stage.
+
+\subsection{Recovering a Transmitted Pump Between Fiber Spans}
+
+A different arrangement sends the pump along with the signal.
+In the link of Olsson et al.~\cite{olsson2018long}, a nonlinear
+copier generates an idler before transmission
+(Fig.~\ref{fig:psa_link}). Unlike the two-pump regenerator, this
+one-pump amplifier uses separate signal and idler frequencies with
+$2\omega_p=\omega_s+\omega_i$. The phase controlling gain now
+contains $2\phi_p-\phi_s-\phi_i$. Both the signal and its
+correlated idler must reach the amplifier with the correct phase
+relative to the pump.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{olsson2018-link-fig1.png}
+\caption[Pump recovery in a long-haul phase-sensitive link]{%
+The transmitted pump is separated from the signal and idler,
+regenerated and phase adjusted before recombination. Reproduced
+from Olsson et al.~\cite{olsson2018long},
+\href{https://doi.org/10.1038/s41467-018-04956-5}{Fig.~1},
+\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.}
+\label{fig:psa_link}
+\end{figure}
+
+Fiber loss reduces the available pump power. The weak pump at the
+end of a span seeds a local laser, while a separate feedback loop
+adjusts the optical path with a fiber stretcher. The first operation
+restores a pump referenced to the transmitted wave. The second
+corrects phase drift accumulated after the paths separate. A laser
+can remain locked while the amplifier moves away from its maximum
+gain if that differential phase drifts.
+
+\subsection{Connection to Coherent Photonic Computing}
 
 \begin{table}[!htbp]
 \centering
@@ -278,8 +462,9 @@ Balanced detection & Optical interference and photocurrent subtraction & Electri
 \end{tabular}
 \end{table}
 
-The chip experiment uses the last operation in
-Table~\ref{tab:phase_roles}, not a parametric amplifier. A balanced
+The chip experiment combines the first and last operations in
+Table~\ref{tab:phase_roles}. Injection locking establishes a local
+reference, and feedback stabilizes the relative path phase. A balanced
 receiver subtracts two photocurrents and thereby measures an
 interference term. Changing the phase can reverse the sign of
 this current without increasing the total optical power at the
