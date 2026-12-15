@@ -18,7 +18,7 @@ operands now control amplitude.
 \begin{figure}[!htbp]
     \centering
     \includegraphics[width=.95\linewidth]{images/pam16/onchip-setup-numbered.pdf}
-    \caption[AM--AM implementation with a PN-junction MZM]{AM--AM laboratory setup and chip micrograph: (1) source laser, (2) off-chip EOM, (3) circulator, (4) injected laser, (5) photonic chip, (6) thermal phase shifter for LF feedback, (7) PN-junction MZM for local amplitude modulation, and (8) thermal phase shifter for the HF interference bias. Devices 6--8 are on chip (5).}
+    \caption[AM--AM implementation with a PN-junction MZM]{AM--AM setup and chip micrograph: (1) source laser, (2) off-chip EOM, (3) circulator, (4) injected laser, (5) photonic chip, (6) LF feedback phase shifter, (7) PN-junction MZM and (8) HF bias phase shifter. Devices 6--8 are on chip (5). Also shown in Gao et al.~\cite{gaoDistributedConference}, Fig.~1(a).}
     \label{fig:pam16_installation}
 \end{figure}
 
@@ -50,8 +50,10 @@ the normalized cross term would be $\sqrt{0.5}\sqrt{0.5}=0.5$,
 rather than the desired product of 0.25. Equal voltage steps also
 fail because the two MZMs have nonlinear and different responses.
 
-We kept both fields present, held one arm at a nonzero reference
-and swept the voltage on the other \cite{zhu2024matrix}. With
+Zhu et al.~\cite{zhu2024matrix} used a constant reference field
+to calibrate five levels per input (Supporting Information,
+Sec.~S1, Fig.~S2). We applied this principle to PAM16, holding
+one arm at a nonzero reference and sweeping the other. With
 phase and reference amplitude fixed, the BPD difference is
 linear in the field being swept. We chose a monotonic branch
 of each curve in Fig.~\ref{fig:pam16_sweeps} and inverted it
@@ -163,7 +165,8 @@ The fits and residuals use the same points.
     \includegraphics[width=.96\linewidth]{images/pam16/thesis-random100-fit.pdf}
     \caption[Measured products and full-sequence sums]{Products and 590-symbol sums for 100 random input pairs.
 Dashed lines are independent affine fits. Insets show residuals
-relative to each fitted value.}
+relative to each fitted value. Gao et al.~\cite{gaoDistributedConference},
+Fig.~2(c,d), show the same data after inverse affine calibration.}
     \label{fig:pam16_random}
 \end{figure}
 
@@ -204,7 +207,7 @@ intercept per symbol. Neither calculation uses the MAC fit.
 \begin{figure}[!htbp]
     \centering
     \includegraphics[width=.91\linewidth]{images/pam16/thesis-set0-errors.pdf}
-    \caption[Group 0 symbol and cumulative errors]{Group~0 errors for the same ten-acquisition mean output against the ideal products (top) and the fixed multiplication regression from the 100-pair experiment (bottom). Cumulative percentages are signed deviations relative to the running reference sum.}
+    \caption[Group 0 symbol and cumulative errors]{Group~0 ten-acquisition mean compared with ideal products (top) and the fixed product fit (bottom). Cumulative deviations are relative to the running reference sum. The lower panels correspond to Fig.~2(a,b) of Gao et al.~\cite{gaoDistributedConference}.}
     \label{fig:pam16_temporal}
 \end{figure}
 

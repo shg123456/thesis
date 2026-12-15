@@ -25,7 +25,10 @@ rate equations govern all three calculations.
 
 \begin{table}[!htb]
     \centering
-    \caption[Baseline laser parameters]{Baseline rate-equation parameters used in the main simulation sweeps \cite{fragkos2012amplitude}.}
+    \caption[Baseline laser parameters]{Laser parameters adapted from
+    Table~I of Fragkos et al.~\cite{fragkos2012amplitude}. The
+    pump bias and the additional cases $\alpha=0$ and 2 are
+    choices of our simulation study \cite{gao2026coherent}.}
     \label{tab:baseline_laser_parameters}
     \begin{tabular}{lll}
         \toprule
@@ -113,11 +116,12 @@ it can be compensated at the receiver.
     \centering
     \includegraphics[width=.94\linewidth]{fig2_full.png}
     \caption[Continuous-wave locking maps]{%
-    CW locking maps \cite{gao2026coherent}. \textbf{(a)} Injection
+    CW locking maps. \textbf{(a)} Injection
     geometry and intensity measurement. \textbf{(b)} Relative
     intensity swing for $\alpha=0$ and 5, with the 0.10 contour
     in red. \textbf{(c)} Yellow marks points that also satisfy
-    $\Delta\phi_{\rm pp}\leq0.10$~rad.}
+    $\Delta\phi_{\rm pp}\leq0.10$~rad.
+    Reproduced from Gao et al.~\cite{gao2026coherent}, Fig.~2.}
     \label{fig:simulation_locking_overview}
 \end{figure}
 
@@ -199,13 +203,14 @@ The plotted transfer is
     \centering
     \includegraphics[width=.94\linewidth]{fig3_full.png}
     \caption[Injection-ratio sweep and relaxation-oscillation peak]{%
-    Modulation transfer at zero detuning and 0.1\% drive depth
-    \cite{gao2026coherent}. \textbf{(a)} Single-tone calculation.
+    Modulation transfer at zero detuning and 0.1\% drive depth.
+    \textbf{(a)} Single-tone calculation.
     \textbf{(b,d)} AM-to-AM response versus injection ratio and
     modulation frequency for $\alpha=0$ and 5.
     \textbf{(c,e)} Direct and cross-channel responses at selected
     injection ratios; negligible cross terms are omitted in (c).
-    \textbf{(f)} Peak frequency of the AM-to-AM response.}
+    \textbf{(f)} Peak frequency of the AM-to-AM response.
+    Reproduced from Gao et al.~\cite{gao2026coherent}, Fig.~3.}
     \label{fig:simulation_transfer_functions}
 \end{figure}
 
@@ -272,7 +277,8 @@ can also respond weakly at the imposed frequency.
     \textbf{(b,c)} AM-to-AM and PM-to-PM responses at $-20$~dB for
     $\alpha=0$ and 5. \textbf{(d,e)} Corresponding $-50$~dB maps
     enlarged to $\pm1$~GHz; insets show $\pm10$~GHz. Dashed lines
-    indicate the unmodulated locking limits \cite{gao2026coherent}.}
+    indicate the unmodulated locking limits.
+    Reproduced from Gao et al.~\cite{gao2026coherent}, Fig.~4.}
     \label{fig:simulation_injection_tradeoff}
 \end{figure}
 
@@ -311,11 +317,12 @@ redistribution into higher harmonics.
     \includegraphics[width=.88\linewidth]{fig5_full.png}
     \caption[Modulation-depth sweep and nonlinear response]{%
     Response at $-50$~dB and zero detuning for depths of 20\%,
-    40\%, 60\%, 80\%, and 100\% \cite{gao2026coherent}.
+    40\%, 60\%, 80\%, and 100\%.
     \textbf{(a,b)} Frequency sweeps for $\alpha=0$ and 5.
     \textbf{(c,d)} Phase response to a 2~GHz phase drive at the
     same two values of $\alpha$. \textbf{(e)} Amplitude response
-    to that phase drive for $\alpha=5$.}
+    to that phase drive for $\alpha=5$.
+    Reproduced from Gao et al.~\cite{gao2026coherent}, Appendix, Fig.~6.}
     \label{fig:simulation_modulation_depth}
 \end{figure}
 
@@ -363,7 +370,7 @@ settling interval between consecutive vectors.
     \centering
     \includegraphics[width=.99\linewidth]{fig6_full.png}
     \caption[Simulated coherent multiply-and-accumulate operation]{%
-    Coherent multiplication with a recovered carrier \cite{gao2026coherent}.
+    Coherent multiplication with a recovered carrier.
     \textbf{(a)} Receiver and initial settling.
     \textbf{(b)} Remote and locally remodulated fields; the dashed
     curve is the ideal local reference.
@@ -371,7 +378,8 @@ settling interval between consecutive vectors.
     \textbf{(d)} Accumulated outputs for 1000 vector pairs of
     1024 encoded symbols each. Columns vary injection ratio and
     rows vary $\alpha$. \textbf{(e)} Distributions of final errors
-    normalized to the RMS ideal output, with Gaussian overlays.}
+    normalized to the RMS ideal output, with Gaussian overlays.
+    Reproduced from Gao et al.~\cite{gao2026coherent}, Fig.~5.}
     \label{fig:simulation_mac}
 \end{figure}
 
@@ -492,15 +500,11 @@ changing the injection ratio under these conditions.
 
 \section{Implications for the Experiment}
 
-The lowest error in this sweep, 0.14\%, occurs at $-50$~dB
-and $\alpha=5$, where the CW detuning margin is only about
-$\pm320$~MHz. The result assumes zero detuning and excludes
-shot noise and thermal noise. It therefore identifies a useful
-operating regime for testing, not an accuracy limit for a physical
-receiver.
+At $-50$~dB and $\alpha=5$, the lowest error (0.14\%) comes
+with a CW detuning margin of only about $\pm320$~MHz. It assumes
+zero detuning and excludes shot and thermal noise, so it does
+not set an accuracy limit for a physical receiver.
 
-The model specifies the injected field at the cavity. In the
-laboratory the accessible quantity is instead the power delivered
-to the laser port. To connect the two, Chapter~\ref{ch:slow} uses
-the measured locking boundaries to calibrate the injection axis
+Chapter~\ref{ch:slow} uses measured locking boundaries to relate
+the power at the laser port to the modeled intracavity injection
 before comparing modulation transfer.

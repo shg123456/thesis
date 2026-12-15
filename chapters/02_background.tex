@@ -21,9 +21,10 @@ particularly important. In these devices a change in carrier density
 changes both optical gain and refractive index. The phase adjustment
 that accompanies locking can therefore change the output intensity.
 
-Lang analyzed injection into semiconductor lasers, and Mogensen
+Lang analyzed injection into semiconductor lasers
+\cite{lang1982injection}, and Mogensen
 et al.\ examined the conditions for locking and stability
-\cite{lang1982injection,mogensen1985locking}. An important distinction
+\cite{mogensen1985locking}. An important distinction
 emerges from this work. Solving for an optical field that is stationary
 in the source frame establishes a possible locked state. Whether the
 laser returns to that state after a perturbation depends on the
@@ -115,15 +116,18 @@ delivered to the lasing mode.
 
 For a semiconductor laser, the linewidth enhancement factor
 $\alpha$ relates gain changes to changes in optical phase. With
-source-minus-laser detuning, a commonly used approximate interval
-for positive $\alpha$ is \cite{lang1982injection,mogensen1985locking}
+source-minus-laser detuning and positive $\alpha$, we use the
+approximate interval in Eq.~(6) of Liu and Slav\'ik
+\cite{liu2020optical}, following Lau et al.~\cite{lau2009enhanced}:
 \begin{equation}
  -\kappa\sqrt{1+\alpha^2}\sqrt{P_{\rm inj}/P_0}
  <\Delta\omega<
  \kappa\sqrt{P_{\rm inj}/P_0}.
  \label{eq:semiconductor_locking_range}
 \end{equation}
-The coupling rate $\kappa$ includes the cavity normalization.
+Here the output power in the denominator is approximated by
+the free-running power $P_0$. The coupling rate $\kappa$
+includes the cavity normalization.
 Equation~\eqref{eq:semiconductor_locking_range} illustrates how
 amplitude--phase coupling can extend one side of the interval.
 It does not test all perturbations of the carrier and photon
@@ -182,7 +186,8 @@ carrier. \textbf{(b)} Phase excursions under direct modulation
 with and without injection. Panels rearranged from Liu et al.\
 \cite{liu2014qam}, \href{https://doi.org/10.1038/ncomms6911}{Fig.~1},
 \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
-See also Fig.~11 of Liu and Slav\'ik \cite{liu2020optical}.}
+For the related transmitter and its measured spectrum, see
+Fig.~11 of Liu and Slav\'ik \cite{liu2020optical}.}
 \label{fig:oil_qam}
 \end{figure}
 
@@ -237,8 +242,8 @@ output power.
 \includegraphics[width=\linewidth]{oil-comb-transmitter.pdf}
 \caption[Comb-seeded wavelength-division multiplexed transmitter]{%
 Three lasers select different lines from a common comb. Independent
-I/Q modulators encode the channels before multiplexing. Schematic
-based on Fig.~13 of Liu and Slav\'ik \cite{liu2020optical};
+I/Q modulators encode the channels before multiplexing. Redrawn
+from the concept in Fig.~13 of Liu and Slav\'ik \cite{liu2020optical};
 spectra are illustrative.}
 \label{fig:oil_comb}
 \end{figure}
@@ -252,9 +257,9 @@ that the output contains no other tones: light reflected from the
 laser facet can reach the output without participating in locking.
 
 Liu et al.\ used a tunable indium phosphide laser to select a
-line from a 25~GHz comb. Injection reduced the laser linewidth
-from the megahertz range to approximately 4~kHz
-\cite{liu2016comb,liu2020optical}. The 25~GHz spacing describes
+line from a 25~GHz comb \cite{liu2016comb}. Both the original
+experiment and the review \cite{liu2020optical} report a locked
+linewidth of approximately 4~kHz. The 25~GHz spacing describes
 the separation between carriers, whereas the linewidth describes
 the spectral width of one carrier. Neither is the data rate.
 Unlike the two-laser transmitter in Fig.~\ref{fig:oil_qam}, this
@@ -426,21 +431,22 @@ relative to the pump.
 \centering
 \includegraphics[width=\linewidth]{olsson2018-link-fig1.png}
 \caption[Pump recovery in a long-haul phase-sensitive link]{%
-The transmitted pump is separated from the signal and idler,
-regenerated and phase adjusted before recombination. Reproduced
+Conceptual multispan link. The transmitted pump is separated
+from the signal and idler and regenerated at each stage. Reproduced
 from Olsson et al.~\cite{olsson2018long},
 \href{https://doi.org/10.1038/s41467-018-04956-5}{Fig.~1},
 \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.}
 \label{fig:psa_link}
 \end{figure}
 
-Fiber loss reduces the available pump power. The weak pump at the
-end of a span seeds a local laser, while a separate feedback loop
-adjusts the optical path with a fiber stretcher. The first operation
-restores a pump referenced to the transmitted wave. The second
-corrects phase drift accumulated after the paths separate. A laser
-can remain locked while the amplifier moves away from its maximum
-gain if that differential phase drifts.
+Olsson et al.~\cite{olsson2018long} implemented the link with
+a recirculating loop. From the second pass onward, the returning
+pump seeded the original pump laser by self-injection locking.
+An erbium-doped fiber amplifier then raised the pump power.
+A separate feedback loop drove a fiber stretcher to compensate
+for differential path drift. Without this correction the laser
+could remain locked while the amplifier drifted away from its
+maximum gain.
 
 \subsection{Connection to Coherent Photonic Computing}
 
@@ -470,7 +476,13 @@ in contrast, the optical output power itself varies with phase.
 
 \section{Semiconductor Laser Rate Equations}
 
-To understand why modulation can remain on a locked carrier, we return to the dynamics of the semiconductor laser. The injected laser is represented by a slowly varying complex intracavity field $E(t)$ and a carrier number $N(t)$. The field evolution is
+To understand why modulation can remain on a locked carrier, we
+use the rate equations of our simulation study
+\cite{gao2026coherent}, based on the semiconductor laser model
+of Fragkos et al.~\cite{fragkos2012amplitude}. We retain the
+carrier and field dynamics but omit spontaneous-emission noise.
+For a slowly varying complex intracavity field $E(t)$ and carrier
+number $N(t)$, the field equation is
 \begin{equation}
     \frac{dE}{dt}
     =
@@ -543,7 +555,8 @@ the excess carriers. The photon population can continue to grow
 while the gain remains above the cavity loss, so its maximum occurs
 after the maximum in carrier density. When the gain falls below
 the loss, the optical power decreases and carriers accumulate again.
-This exchange produces damped relaxation oscillations (ROs).
+This exchange produces damped relaxation oscillations (ROs)
+\cite{lau2009enhanced,liu2020optical}.
 
 The origin of the resonance can be seen without injection by setting
 $S=|E|^2$ and temporarily neglecting gain saturation. At a nonzero
@@ -675,9 +688,11 @@ detuning and the cavity redshift, as in Eq.~\eqref{eq:ro_cavity}.
 When the lower modulation sideband approaches $\omega_{\rm cav}$,
 its beating with the locked field enhances the intensity response.
 This mechanism is known as photon--photon resonance
-\cite{murakami2003cavity,lau2009enhanced}. Detuning also changes
-the damping, which helps explain why the peak broadens and
-weakens as the detuning decreases in Fig.~\ref{fig:ro_cavity}(a).
+\cite{liu2020optical}. The cavity shift and the changing damping
+both affect the modulation bandwidth
+\cite{murakami2003cavity,lau2009enhanced}. Greater damping at
+lower detuning broadens and weakens the peak in
+Fig.~\ref{fig:ro_cavity}(a).
 In the strong-injection regime, the frequency separation estimates
 the resonance frequency. It does not generally determine the RO
 peak: at zero detuning and $\alpha=0$, for example, the separation
@@ -721,7 +736,8 @@ on a frequency grid with 5~MHz spacing.
 \centering
 \includegraphics[width=\linewidth]{ro-optical-sweeps.pdf}
 \caption[Small-signal optical amplitude transfer under injection]{%
-Calculated AM depth transfer at $\alpha=5$ and $1.15R_{\rm th}$.
+AM depth transfer calculated here from Eq.~\eqref{eq:ro_small_signal}
+at $\alpha=5$ and $1.15R_{\rm th}$.
 \textbf{(a)} Injection ratio varied at zero detuning.
 \textbf{(b)} Detuning varied at $-20$~dB injection.
 Dots mark maxima over 0.1--10~GHz. Unlike Fig.~\ref{fig:ro_cavity}(a),
