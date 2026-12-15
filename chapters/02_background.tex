@@ -628,59 +628,76 @@ the cavity resonance is
  \label{eq:ro_cavity}
 \end{equation}
 
+\subsection{Detuning and the Modulation Response}
+
+Figure~\ref{fig:ro_cavity}(a) compares the response of a
+free-running laser to direct current modulation with that of the
+same laser under optical injection \cite{liu2020optical}. The
+horizontal axis is the electrical modulation frequency. The
+legend gives the optical detuning $\Delta f$, denoted by
+$\Delta\nu$ in this dissertation. The three locked curves share
+the same injection ratio of 0~dB.
+
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=.9\linewidth]{ro-cavity-separation.pdf}
-\caption[Cavity shift under positive optical detuning]{%
-Positive detuning and a redshift of the cavity both increase the
-separation between the locked emission and the cavity resonance.
-Frequency diagram based on Fig.~7(b) of Liu and Slav\'ik
-\cite{liu2020optical}. Positions are schematic.}
+\includegraphics[width=.78\linewidth]{liu-2020-fig7.jpg}
+\caption[Modulation response and cavity shift under optical injection]{%
+\textbf{(a)} Small-signal response of a free-running laser (black)
+and a laser locked at detunings of $-20$~GHz (blue), 0~GHz (red),
+and $+20$~GHz (green) at an injection ratio of 0~dB.
+\textbf{(b)} Optical frequencies before and after locking for
+positive detuning. The emission follows $\omega_{\rm inj}$ while
+the cavity resonance shifts below $\omega_0$.
+Reproduced from Liu and Slav\'ik \cite{liu2020optical},
+Fig.~7, p.~48. \textcopyright~2019 IEEE.}
 \label{fig:ro_cavity}
 \end{figure}
 
-Figure~\ref{fig:ro_cavity} explains the strong-injection limit.
-When the lower modulation sideband approaches the shifted cavity
-resonance, its beating with the locked field can enhance the
-intensity response. This mechanism is often called photon--photon
-resonance \cite{murakami2003cavity,lau2009enhanced}. The frequency
-separation in Eq.~\eqref{eq:ro_cavity} is a useful scale in that
-regime, not an exact expression for the driven RO peak. For example,
-at zero detuning and $\alpha=0$ the separation vanishes, yet the
-carrier and photon populations still support a finite-frequency
-resonance.
+The black curve peaks near 12~GHz at the free-running relaxation
+resonance. At $-20$~GHz detuning, the blue dotted curve stays
+nearly flat up to about 28~GHz before rolling off. At zero
+detuning, the red dashed curve has a broad maximum near 35~GHz.
+The green dash-dotted curve at $+20$~GHz detuning has a much
+sharper peak, about 5~dB above the low-frequency response near
+41~GHz. These frequencies describe the example in the review,
+not the laser parameters used in Chapter~\ref{ch:theory}.
 
-\subsection{Reading the Detuning Sweep of Liu and Slav\'ik}
+Why does a detuning of only $+20$~GHz produce a peak near
+40~GHz? In Fig.~\ref{fig:ro_cavity}(b), the left diagram shows
+the initial separation $\Delta\omega$ between the source and
+the free-running laser. After locking (right), the laser emits
+at $\omega_{\rm inj}$, but the reduced carrier population shifts
+the cavity resonance down to $\omega_{\rm cav}$. The separation
+between the two frequencies now includes both the original
+detuning and the cavity redshift, as in Eq.~\eqref{eq:ro_cavity}.
 
-Figure~7(a) of Liu and Slav\'ik \cite{liu2020optical} compares
-the small-signal response to direct current modulation at a fixed
-injection ratio of 0~dB. The free-running trace has a pronounced
-peak near 12~GHz. Of the three locked traces, the one at
-$-20$~GHz detuning is relatively flat at low frequencies and
-rolls off without a prominent peak. At zero detuning a broad
-maximum appears in the mid-30~GHz range. At $+20$~GHz detuning,
-the peak is sharper and reaches about 5~dB near 40~GHz. These
-are approximate readings of the review's example, not parameters
-of the laser used in this dissertation.
+When the lower modulation sideband approaches $\omega_{\rm cav}$,
+its beating with the locked field enhances the intensity response.
+This mechanism is known as photon--photon resonance
+\cite{murakami2003cavity,lau2009enhanced}. Detuning also changes
+the damping, which helps explain why the peak broadens and
+weakens as the detuning decreases in Fig.~\ref{fig:ro_cavity}(a).
+In the strong-injection regime, the frequency separation estimates
+the resonance frequency. It does not generally determine the RO
+peak: at zero detuning and $\alpha=0$, for example, the separation
+vanishes but the carrier and photon populations still oscillate.
 
-The positive-detuning case illustrates two effects. The injected
-frequency lies above the free-running frequency, and the cavity
-resonance shifts below it. Their separation thus exceeds the
-applied detuning. At the same time, the damping changes, so
-the response does not simply translate along the frequency axis.
-A broad, moderately enhanced response can be preferable to a
-higher, narrower peak for a transmitter. For the local reference
-in Fig.~\ref{fig:proposed_architecture}, a strong response to the
-remote modulation is undesirable in either case.
+A transmitter can benefit from a wider range of modulation
+frequencies with a nearly flat response. For the local reference
+in Fig.~\ref{fig:proposed_architecture}, the question is instead
+how much of the modulation on the incoming light survives in
+the locked field.
 
 \subsection{Separating Injection Strength from Detuning}
 
-The three locked curves in the review vary detuning, not injection
-ratio. To isolate these controls for our optical input, we
+To separate the effects of injection ratio and detuning, we vary
+one at a time. Unlike the current drive in
+Fig.~\ref{fig:ro_cavity}(a), our drive modulates the amplitude
+of the injected light at fixed electrical bias. We
 linearize Eqs.~\eqref{eq:field_rate_equation}
 and~\eqref{eq:carrier_rate_equation} about each stable locked
-state using Table~\ref{tab:baseline_laser_parameters}. We keep
-the electrical bias fixed and apply a fractional amplitude
+state using Table~\ref{tab:baseline_laser_parameters}. We apply
+a fractional amplitude
 perturbation $m=\delta A_{\rm inj}/A_{\rm inj}$. In coordinates
 $\mathbf{u}=(\delta A/A_L,\delta\phi,\delta N)^T$, the response is
 \begin{equation}
@@ -707,8 +724,8 @@ Calculated AM depth transfer at $\alpha=5$ and $1.15R_{\rm th}$.
 \textbf{(a)} Injection ratio varied at zero detuning.
 \textbf{(b)} Detuning varied at $-20$~dB injection.
 Dots mark maxima over 0.1--10~GHz. The blue trace is common to
-both panels. These are optical-drive calculations, not the
-direct-modulation curves of Liu and Slav\'ik \cite{liu2020optical}.}
+both panels. Here the input is optical AM, whereas
+Fig.~\ref{fig:ro_cavity}(a) uses current modulation.}
 \label{fig:ro_sweeps}
 \end{figure}
 
