@@ -1,13 +1,75 @@
 \subsection{Optical Locking Range}
 \label{sec:waveanalyzer}
 
-With the source unmodulated, we recorded 200 spectra at each of
-eleven ratios from $-25$ to $-15$~dB using a Finisar WaveAnalyzer
-1500S. We fitted the dominant peak wavelength versus the source
-setting with three straight segments. The central segment was
-constrained to unit slope. Its endpoints delimit the interval
-of spectral following. The width grew from 374.2 to 972.9~MHz
-as the nominal ratio increased by 10~dB.
+We first recorded the total optical power spectrum with a Finisar
+WaveAnalyzer 1500S. At each nominal ratio from $-25$ to $-15$~dB
+in 1~dB steps we swept the unmodulated source from 1550.3002 to
+1550.3400~nm in 0.0002~nm steps. After each change we allowed
+1.5~s for settling and skipped at least one analyzer scan. Each
+of the eleven sweeps contained 200 spectra. The source step near
+1550~nm corresponds to 24.95~MHz, distinct from the analyzer's
+100~MHz sampling grid.
+
+In the spectral maps of Fig.~\ref{fig:wa_spectra}, the local laser
+ridge is nearly horizontal far from the source frequency. In the
+central region it instead follows the source wavelength. To locate
+the transitions, we refined the dominant peak using a quadratic
+fit to three adjacent log-power samples. We then fitted the peak
+wavelength versus source setting over 1550.310--1550.330~nm using
+three straight segments. We allowed the two outer slopes to vary
+and fixed the central slope at unity. The pair of transitions with
+the smallest total squared residual defined the two edges, placed
+midway between adjacent source settings.
+
+For each sweep we estimated the free-running reference $\nu_0$
+by averaging the median frequencies of the local ridge in the first
+and last 25 spectra. We also estimated a source correction
+$\delta\nu_s$ from the median difference between the resolved
+source peak and its nominal frequency in these unlocked spectra.
+The detuning in the convention of Chapter~\ref{ch:theory} is
+\begin{equation}
+ \Delta\nu=c/\lambda_{\rm set}+\delta\nu_s-\nu_0,\qquad
+ W=\Delta\nu_{\rm upper}-\Delta\nu_{\rm lower}.
+ \label{eq:wa_width}
+\end{equation}
+Increasing wavelength decreases frequency, so the shorter-wavelength
+edge gives the upper frequency limit. A common reference error shifts
+both edges but leaves their separation $W$ unchanged.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=.83\linewidth,height=.46\textheight,keepaspectratio]{images/pam16/spectral-edges.pdf}
+    \caption[WaveAnalyzer locking boundaries]{Spectrally inferred locking intervals versus nominal injection ratio. Orange and blue markers identify the upper and lower edges. Vertical segments show interval widths, not uncertainty bars. Dashed lines are independent edge fits of the form $a10^{x/20}+b$.}
+    \label{fig:wa_edges}
+\end{figure}
+
+Figure~\ref{fig:wa_edges} shows that the width increased monotonically
+from 374.2 to 972.9~MHz, a factor of 2.60. At $-25$~dB the edges
+were $-172.4$ and $+201.8$~MHz. At $-15$~dB they reached
+$-482.5$ and $+490.4$~MHz. The individual edges were not always
+symmetric: at $-20$~dB they were $-337.1$ and $+261.6$~MHz.
+Fitting each edge as a linear function of the field ratio
+$10^{x/20}$ and subtracting the fits gives
+\begin{equation}
+ W_{\rm fit}(x)=\big(5164.49\,10^{x/20}+79.11\big)~{\rm MHz}.
+ \label{eq:wa_width_fit}
+\end{equation}
+The intercept describes the measured interval only. Each setting
+was swept once in increasing wavelength, so these data cannot
+establish hysteresis or repeatability. Spectral following alone
+also cannot establish the phase stability required for computation.
+
+\subsection{Matching the Experimental and Simulated Injection Ratios}
+
+The laser's current--power characteristic places the 0~dBm operating
+point at approximately 1.94 times threshold. We therefore compare
+with the model at this bias and $\alpha=2$, rather than the
+$1.15R_{\rm th}$ baseline of Table~\ref{tab:baseline_laser_parameters}
+\cite{gao2026coherent}. We apply the same intensity and phase
+tests as in Chapter~\ref{ch:theory} on a finer 25~MHz detuning grid.
+At each injection ratio we follow the connected set of accepted
+points containing zero detuning and place each boundary halfway
+between the last accepted and first rejected samples.
 
 \begin{figure}[!htbp]
     \centering
@@ -18,10 +80,23 @@ as the nominal ratio increased by 10~dB.
     \label{fig:wa_model}
 \end{figure}
 
-For the 0~dBm bias we solved Eqs.~\eqref{eq:field_rate_equation}
-and~\eqref{eq:carrier_rate_equation} with $\alpha=2$ at approximately
-1.94 times threshold. A common shift of $-25.36$~dB on the injection
-axis gave an RMS difference of 22.41~MHz across all 22 edges
-(Fig.~\ref{fig:wa_model}). Detuning was not shifted. This fit
-aligns the effective injection strengths, not the modulation amplitudes,
-and does not independently measure $\kappa$.
+We interpolated the model edges linearly between adjacent 1~dB
+settings and fitted a single horizontal displacement by minimizing
+the sum of squared detuning differences over all 22 edges. The
+alignment in Fig.~\ref{fig:wa_model} is
+\begin{equation}
+ x_{\rm model}=x+\delta,\qquad \delta=-25.357~{\rm dB}.
+ \label{eq:wa_offset}
+\end{equation}
+We did not translate the detuning axis. The RMS discrepancy was
+20.65~MHz for the upper edges and 24.04~MHz for the lower edges,
+or 22.41~MHz overall. These residuals describe agreement on the
+same points used for alignment. Only the triangles are measured;
+the background is the joint intensity and phase mask.
+
+Since the injection term is proportional to $\kappa E_0$, the
+shift is equivalent to multiplying the field coupling by
+$10^{\delta/20}\simeq0.054$ at fixed external power. We apply the
+shift once, retaining the model value of $\kappa$. The fit does
+not separately identify coupling efficiency, propagation loss
+or the absolute intracavity power.

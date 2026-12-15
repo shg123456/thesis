@@ -2,23 +2,38 @@
 \label{ch:slow}
 \label{ch:oil_validation}
 
-We first test the carrier-recovery stage in fiber and then examine
-the interference of two independently modulated fields on chip.
-The radio-frequency (RF) sweeps characterize the laser response
-to a single tone.
-The chip experiments use kilohertz waveforms for a phase-sensitive
-test and 100~MBaud sequences for multiplication.
+In Chapter~\ref{ch:theory}, reducing injection improved the simulated
+dot product only while the local laser remained locked. In the
+laboratory we can adjust the incident power, but we cannot directly
+observe the complex intracavity field used in that calculation.
+We therefore test three consequences of the model. First, does the
+local emission follow the source over a measurable range of optical
+detunings? Second, how strongly does a modulation tone on the source
+appear at the local output? Finally, can that output carry an
+independent weight and interfere with the source to produce a
+measurable field product?
+
+We address the first two questions in fiber, before introducing
+the chip interferometer. On chip, a thermal phase drive tests the
+sign of the interference term. A circuit with a junction modulator
+then tests its magnitude using two independent amplitude sequences.
+The RF sweeps probe the laser dynamics at frequencies up to 5~GHz.
+The symbol experiment runs at 100~MBaud, not at the 10~Gbaud
+encoded rate simulated in Chapter~\ref{ch:theory}.
 
 \section{Carrier Recovery in Fiber}
+\subsection{Optical Paths and Power Reference}
 
-A Santec TSL-570 source seeded an Eblana EP1550-NLW-B-100
-semiconductor laser through a variable optical attenuator and
-circulator. The nominal injection ratio compares the power at
-the injection port with the free-running output of 0~dBm. We
-observed the return from port~3 with either an optical spectrum
-analyzer or a photoreceiver (Fig.~\ref{fig:fiber_unmodulated_setup}).
-For modulation transfer measurements, an electro-optic modulator
-(EOM) varied the source amplitude before injection.
+Figure~\ref{fig:fiber_unmodulated_setup} shows the two measurements
+on the same laser pair. The Santec TSL-570 tunable source sets the
+optical frequency. A variable optical attenuator controls the seed
+power, and an optical circulator separates the incident and returning
+fields. Light entering port~1 leaves port~2 toward the Eblana
+Photonics EP1550-NLW-B-100 laser. Its output returns through port~2
+and exits port~3 for analysis. For the RF measurements, a low-$V_\pi$
+electro-optic modulator (EOM, LNLVL-IM-Z) in the source path lets us
+switch between continuous-wave (CW) injection and a sinusoidal
+drive without changing the receiver \cite{gao2026coherent}.
 
 \begin{figure}[!htb]
 \centering
@@ -37,18 +52,37 @@ undriven or driven, respectively.}
 \label{fig:fiber_unmodulated_setup}
 \end{figure}
 
+We set the free-running local laser output to 0~dBm. The nominal
+injection ratio $x$ compares the seed power at port~2 with this
+output reference. For example, $-15$~dBm relative to 0~dBm
+corresponds to $x=-15$~dB. Neither the source power setting nor
+this external ratio specifies the field coupled into the laser
+cavity. We determine the correspondence with the model from the
+optical spectra before interpreting the RF measurements.
+
 \input{chapters/04_waveanalyzer}
 
 \subsection{RF Spectra and Modulation Transfer}
 \label{sec:oil_rf}
 
-We used a New Focus 1544 photoreceiver and a Siglent SVA1075X
-spectrum and vector network analyzer (SVA). The nominal $-15$~dB
-setting corresponds approximately to $-40$~dB on the simulation
-grid. With the source EOM undriven, the RF beat weakens near zero
-detuning and moves to higher frequency outside the inferred locking
-interval. The simulated spectrum is the Fourier magnitude of
-$|E(t)|^2$ [Fig.~\ref{fig:fiber_experiment_neg15_summary}(a,b)].
+For the RF measurement we replaced the optical analyzer at port~3
+with a New Focus 1544 photoreceiver connected to a Siglent SVA1075X
+spectrum and vector network analyzer (SVA). We chose the nominal
+$-15$~dB setting, where the optical scan gave the widest interval.
+Equation~\eqref{eq:wa_offset} places it at $-40.36$~dB, close to the
+$-40$~dB simulation in Fig.~\ref{fig:fiber_experiment_neg15_summary}.
+Each horizontal trace is an electrical spectrum or frequency sweep
+at a fixed optical detuning.
+
+With the source EOM undriven, we recorded
+the photoreceiver spectrum in spectrum-analyzer mode. For comparison,
+we Fourier transformed the simulated intensity $|E(t)|^2$. There
+is no applied RF tone to divide out. In panels~(a,b), the dominant
+beat moves to higher frequency as the magnitude of the detuning
+increases outside the central region. Near zero detuning the beat
+is strongly suppressed over a band about 1~GHz wide, consistent
+with the optical width of 0.973~GHz. The additional spectral
+branches are more distinct in the simulation.
 
 \begin{figure}[!htb]
     \centering
@@ -60,24 +94,54 @@ $|E(t)|^2$ [Fig.~\ref{fig:fiber_experiment_neg15_summary}(a,b)].
     \label{fig:fiber_experiment_neg15_summary}
 \end{figure}
 
-We then drove the source modulator (LNLVL-IM-Z) and measured
-$S_{21}$ in vector network analyzer mode. The output and the
-source reference taken before the circulator used the same
-detector and RF chain. With $S_{21}$ in dB and mean detector
-powers in linear units,
+We then drove the EOM from the vector network analyzer (VNA)
+and measured the forward response $S_{21}$ at the drive frequency.
+The first measurement used the local laser output. For the reference,
+we measured the modulated source before the circulator through the
+same photoreceiver and RF chain. Under linear detection, the RF
+voltage scales with both modulation depth and mean optical power.
+Subtracting the reference in dB removes the common frequency response,
+but unequal powers at the photodiode still require a correction:
 \begin{equation}
- H_{\rm dB}=S_{21,\rm out}-S_{21,\rm ref}
-      -20\log_{10}(P_{\rm out}/P_{\rm ref}).
+ H_{\rm dB}(f)=S_{21,\rm out}(f)-S_{21,\rm ref}(f)
+      -20\log_{10}\!\left(\frac{P_{\rm out}}{P_{\rm ref}}\right).
  \label{eq:exp_transfer}
 \end{equation}
-The 0 and $-15$~dBm detector powers require an additional 30~dB
-subtraction, distinct from the injection-coordinate shift.
-The simulation uses a 10\% field-amplitude drive with 0.10~rad
-in-phase modulation to represent possible chirp. Both lower
-panels show suppressed transfer at slightly negative detuning.
-The comparison concerns the shape of the response, not a
-frequency-by-frequency fit. Additional spectra and sweeps are
-given in Appendix~\ref{app:experiments}.
+Here the two $S_{21}$ magnitudes are in dB, and the powers in the
+ratio are linear. The 0 and $-15$~dBm detector powers differ by
+a factor of 31.6, so we subtract 30~dB from the electrical response
+difference. This correction acts on the measured transfer magnitude.
+It is independent of the shift along the injection axis in
+Eq.~\eqref{eq:wa_offset}.
+
+In Chapter~\ref{ch:theory} the AM and PM drives were applied
+separately to identify conversion between channels. The experimental
+EOM can instead impose phase modulation along with the intended AM.
+To represent this possibility, we used the combined drive
+\cite{gao2026coherent}
+\begin{equation}
+ E_{\rm inj}(t)=E_0[1+0.10\sin(\Omega t)]
+                   \exp[i\,0.10\sin(\Omega t)] .
+ \label{eq:fiber_combined_drive}
+\end{equation}
+We divided the simulated fractional field response at $\Omega$
+by the input AM depth of 0.10. The in-phase PM excursion of
+0.10~rad is a model parameter, not a measured chirp coefficient.
+For small AM, a fractional field change produces twice that
+fractional change in power. This factor cancels between the
+output and reference in the depth ratio.
+
+Both lower panels of Fig.~\ref{fig:fiber_experiment_neg15_summary}
+show a band of particularly weak transfer at slightly negative
+detuning. Thus the smallest response need not occur at the center
+of the CW interval. The measured minimum varies more with RF
+frequency than the simulated one. The near-zero-detuning cuts in
+Fig.~\ref{fig:injection_ratio_sweep_transfer_function} show a
+second difference: the simulated response rises toward 5~GHz,
+whereas several measured traces roll off at the upper end of
+the sweep. Both sets generally show less transfer at weaker
+injection. Agreement in this ordering does not establish a
+point-by-point fit or determine the residual optical phase.
 
 \input{chapters/04_chip}
 \input{chapters/04_pam16}

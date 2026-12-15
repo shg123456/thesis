@@ -15,12 +15,14 @@ each sweep.
     \label{fig:wa_spectra}
 \end{figure}
 
-\begin{figure}[!htbp]
-    \centering
-    \includegraphics[width=\linewidth,height=.65\textheight,keepaspectratio]{images/pam16/spectral-edges.pdf}
-    \caption[WaveAnalyzer locking boundaries]{Spectrally inferred locking intervals versus nominal injection ratio. Orange and blue markers identify the upper and lower edges. Vertical segments show interval widths, not uncertainty bars. Dashed lines are independent edge fits of the form $a10^{x/20}+b$.}
-    \label{fig:wa_edges}
-\end{figure}
+The eleven maps in Fig.~\ref{fig:wa_spectra} are the raw spectral
+basis for the edge fits in Fig.~\ref{fig:wa_edges}. Changing the
+reference window from 25 spectra per side to 15 or 35 changed the
+estimated reference frequency by at most 3.17~MHz. In contrast,
+half the separation of the two side medians reached 68.14~MHz at
+$-15$~dB. The former tests the choice of window length; the latter
+captures disagreement between the two ends of a sweep. Neither
+is a confidence interval.
 
 \begin{figure}[!htbp]
     \centering
@@ -29,8 +31,8 @@ each sweep.
     \label{fig:injection_ratio_sweep_transfer_function}
 \end{figure}
 
-Figures~\ref{fig:wa_spectra} and~\ref{fig:wa_edges} show the
-optical trajectories and the resulting edge fits.
+
+
 Figure~\ref{fig:injection_ratio_sweep_transfer_function} compares
 the amplitude transfer near zero detuning at five injection ratios.
 
@@ -75,15 +77,11 @@ identical for the two feedback conditions.
 \end{figure}
 
 \section{Amplitude Modulators and Drive Calibration}
-\begin{figure}[!htbp]
-    \centering
-    \includegraphics[width=\linewidth]{images/pam16/onchip-setup-numbered.pdf}
-    \caption[AM--AM implementation with a PN-junction MZM]{AM--AM laboratory setup and chip micrograph: (1) source laser, (2) off-chip EOM, (3) circulator, (4) injected laser, (5) photonic chip, (6) thermal phase shifter for LF feedback, (7) PN-junction MZM for local amplitude modulation, and (8) thermal phase shifter for the HF interference bias. Devices 6--8 are on chip (5).}
-    \label{fig:pam16_installation}
-\end{figure}
+The AWG settings were 2.38039~V peak-to-peak with a $-0.59019$~V
+offset for CH1 and 0.8~V peak-to-peak with zero offset for CH2.
+These are instrument settings, not independent measurements at
+the electrodes of the devices in Fig.~\ref{fig:pam16_installation}.
 
-We used separate arbitrary waveform generator (AWG) channels
-for the off-chip modulator (CH1) and the on-chip modulator (CH2).
 Figure~\ref{fig:pam16_sweeps} shows the usable monotonic branch of
 each response. To increase the encoded level, the nominal AWG voltage
 increased from $-1.341$ to $+0.338$~V on CH1 but decreased from
@@ -100,22 +98,12 @@ using a common voltage table for both channels.
     \label{fig:pam16_sweeps}
 \end{figure}
 
-For the 100-pair experiment, separate training and validation captures
-allowed bounded adjustments to interior drive voltages while keeping
-the endpoints and target coordinates fixed. Of the 200 channel--pair
-combinations, 155 retained a correction and 45 retained the initial
-table. These adjustments preceded the measurement used for evaluation.
-
 \section{Electrical Acquisition}
-The AWG operated at 1~GSa/s. Each oscilloscope acquisition contained
-100,000 samples spanning 40~$\mu$s. For the fixed input pair (Group~0),
-we used ten independently triggered acquisitions per condition.
-Correlation alignment identified four complete periods per record.
-The first two established the voltage-to-symbol mapping; the remaining
-two were averaged within each record and then across the ten records.
-For the 100 additional random input pairs we used one acquisition
-per modulation condition and pair. Repeated periods within a record
-do not constitute independent acquisitions.
+The recorded preamble and payload occupy 6.4~$\mu$s of each
+8~$\mu$s period. The first and last payload windows have centers
+at 0.505 and 6.395~$\mu$s, respectively. The alignment procedure
+locates these windows independently of the measured product
+amplitudes.
 
 The voltage-to-symbol conversion serves a different purpose from the
 drive lookup tables. The tables set the optical inputs, whereas the
@@ -175,41 +163,20 @@ residual. Summing over one input pair gives
  Z_g=a_pP_g+590b_p+\sum_{i=1}^{590}r_{g,i}.
  \label{eq:pam16_sum_residuals}
 \end{equation}
-The product fit minimizes error across individual symbols, not across
-their sums. Opposite signs can cancel within a record, whereas a
-persistent offset contributes at every symbol. Using the summed
-product fit without refitting gives a residual RMS of 0.6881, or
-6.968\% of the ideal MAC range. Refitting the 100 sums reduces this to
-4.853\%. The latter is an in-sample measure of MAC scatter, not a
-prediction obtained from the product calibration alone.
+Without refitting, the RMS of the residual sums is 0.6881,
+or 6.968\% of the ideal MAC range. Refitting the 100 sums gives
+the 4.853\% in Table~\ref{tab:pam16_accuracy}.
 
 \subsection{Cumulative Error for the Fixed Input Pair}
 
-Group~0 provides a separate test of the product fit. We applied the
-100-pair multiplication coefficients without refitting to this sequence.
-For a reference $q_i$ equal to either $p_i$ or $a_p p_i+b_p$, the
-signed cumulative deviation after $k$ symbols is
+For Group~0 we evaluated the same measured sequence against
+two references $q_i$, either $p_i$ or $a_p p_i+b_p$.
+The symbol error and the signed cumulative deviation plotted
+in Fig.~\ref{fig:pam16_temporal} are
 \begin{equation}
+ e_i=100\%\frac{z_i-q_i}{D},\qquad
  C_k=100\%\frac{\sum_{i=1}^{k}(z_i-q_i)}{\sum_{i=1}^{k}q_i}.
 \end{equation}
-The fitted reference includes the product intercept once per symbol,
-as in Eq.~\eqref{eq:pam16_sum_residuals}. It does not use the MAC
-regression. Against the ideal products, the symbol NRMSE was 4.773\%
-and $C_{590}=+0.861\%$. Against the fixed product fit, the corresponding
-values were 3.418\% and $+0.122\%$.
-
-Figure~\ref{fig:pam16_temporal} illustrates why the distinction matters:
-the accumulated deviation can approach zero even when individual
-symbol errors remain appreciable. The early cumulative values are more
-sensitive to individual symbols because the running denominator is
-small. The final $+0.122\%$ is a signed deviation for one averaged
-sequence, not the error of each multiplication. Group~0 and the
-random-pair measurements differ in both input sequences and acquisition
-averaging, so their differences cannot be assigned to averaging alone.
-
-\begin{figure}[!htbp]
-    \centering
-    \includegraphics[width=\linewidth]{images/pam16/thesis-set0-errors.pdf}
-    \caption[Group 0 symbol and cumulative errors]{Group~0 errors for the same ten-acquisition mean output against the ideal products (top) and the fixed multiplication regression from the 100-pair experiment (bottom). Cumulative percentages are signed deviations relative to the running reference sum.}
-    \label{fig:pam16_temporal}
-\end{figure}
+Here $D=0.973538$ is the ideal product range. Early values of
+$C_k$ are sensitive to individual residuals because the running
+reference sum is small.

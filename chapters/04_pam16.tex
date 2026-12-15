@@ -3,13 +3,34 @@
 \label{sec:pam16_chip}
 
 The AM--AM circuit implements the multiplier of
-Fig.~\ref{fig:simulation_mac}. We use 16-level pulse-amplitude modulation (PAM16).
-An off-chip Mach--Zehnder modulator
-(MZM) encodes the source operand. An on-chip PN-junction MZM
-encodes a second operand on the locked field. Its junction
-changes the relative phase between the internal arms, which
-recombine to yield an amplitude proportional to
-$|\cos(\delta_{\rm MZM}/2)|$ in an ideal balanced device.
+Fig.~\ref{fig:simulation_mac} using real, positive operands.
+Figure~\ref{fig:pam16_installation} identifies the optical paths
+and the three active devices on the photonic chip. The off-chip
+Mach--Zehnder modulator (MZM) encodes the source waveform before
+the light splits. The returning laser field passes through an
+on-chip PN-junction MZM. Changing the junction voltage changes
+the relative phase $\delta_{\rm MZM}$ between its internal arms.
+Recombining these arms converts the differential phase change to
+an amplitude proportional to $|\cos(\delta_{\rm MZM}/2)|$ for an
+ideal balanced device. Unlike the thermal phase experiment, both
+operands now control amplitude.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=.95\linewidth]{images/pam16/onchip-setup-numbered.pdf}
+    \caption[AM--AM implementation with a PN-junction MZM]{AM--AM laboratory setup and chip micrograph: (1) source laser, (2) off-chip EOM, (3) circulator, (4) injected laser, (5) photonic chip, (6) thermal phase shifter for LF feedback, (7) PN-junction MZM for local amplitude modulation, and (8) thermal phase shifter for the HF interference bias. Devices 6--8 are on chip (5).}
+    \label{fig:pam16_installation}
+\end{figure}
+
+The thermal phase shifter (6) in the common return path and the
+fiber stretcher provide phase control from the LF feedback signal.
+The local data drive is applied to device (7) after the monitor
+tap. Device (8) adjusts the relative phase at the HF coupler
+independently. We set this bias for the maximum positive detector
+difference, $\Delta\phi_{\rm HF}=0$ in
+Eq.~\eqref{eq:chip_differential_power}. This is the interference
+extremum assumed in Eq.~\eqref{eq:sim_detector_error}. The
+LF error can then remain near zero while the HF product is large.
 
 \begin{figure}[!htb]
     \centering
@@ -19,29 +40,42 @@ phase. A separate HF phase shifter sets the BPD operating point.}
     \label{fig:pam16_setup}
 \end{figure}
 
-In Fig.~\ref{fig:pam16_setup}, the feedback heater stabilizes the
-shared phase near LF quadrature. An independent heater in the
-HF branch sets $\Delta\phi_{\rm HF}=0$ in
-Eq.~\eqref{eq:chip_differential_power}. This maximizes the
-positive cross term. A small phase error $\epsilon$ changes the
-product by a factor $\cos\epsilon\simeq1-\epsilon^2/2$.
-
 \subsection{Calibrating the Optical Field}
 
-Each photodiode measures power, but the BPD difference at fixed
-phase is proportional to $\sqrt{P_sP_i}$. Encoding $u=v=0.5$
-as normalized powers would therefore give 0.5 instead of 0.25.
-We encode equally spaced field amplitudes so that the measured
-product scales linearly with each operand.
+We use 16-level pulse-amplitude modulation (PAM16) in both arms
+of Fig.~\ref{fig:pam16_setup}. The quantity that must be equally
+spaced is the field projection measured by the BPD. For example,
+if both operands were set to one half of maximum optical power,
+the normalized cross term would be $\sqrt{0.5}\sqrt{0.5}=0.5$,
+rather than the desired product of 0.25. Equal voltage steps also
+fail because the two MZMs have nonlinear and different responses.
 
-We swept each modulator with a constant nonzero reference in
-the opposite arm \cite{zhu2024matrix}. The resulting BPD voltages
-measure the field projection used for multiplication. Separate
-lookup tables compensate for the opposite slopes of the two
-modulators. We adjusted the 16 drive voltages per arm against
-the measured plateaus (Fig.~\ref{fig:pam16_levels}). Both lowest
-levels have positive offsets. We retain them in the ideal symbols
-$u,v$ without rescaling $uv$ to span $[0,1]$.
+We kept both fields present, held one arm at a nonzero reference
+and swept the voltage on the other \cite{zhu2024matrix}. With
+phase and reference amplitude fixed, the BPD difference is
+linear in the field being swept. We chose a monotonic branch
+of each curve in Fig.~\ref{fig:pam16_sweeps} and inverted it
+at sixteen equally spaced target amplitudes. Increasing the
+symbol level required increasing the nominal drive from $-1.341$
+to $+0.338$~V for the off-chip modulator (CH1), but decreasing
+it from $+0.400$ to $-0.200$~V for the on-chip modulator (CH2).
+We loaded separate lookup tables into the arbitrary waveform
+generator (AWG) and adjusted the voltages using the measured
+plateaus.
+
+The lowest usable level in each arm lies above its operational
+zero. For level indices $\ell,k\in\{0,\ldots,15\}$ the target
+fields are therefore
+\begin{equation}
+ u_\ell=\rho_1+(1-\rho_1)\ell/15,\qquad
+ v_k=\rho_2+(1-\rho_2)k/15 ,
+ \label{eq:pam16_alphabets}
+\end{equation}
+with $\rho_1=0.109366$ and $\rho_2=0.241959$. The smallest ideal
+product is 0.02646, not zero. We retain these offsets throughout:
+expanding $u_\ell v_k$ gives terms proportional to each index
+separately as well as their product. Subtracting a constant after
+detection would not recover the product of the zero-based indices.
 
 \begin{figure}[!htb]
     \centering
@@ -51,28 +85,77 @@ MZMs. Bars show one standard deviation across ten records.}
     \label{fig:pam16_levels}
 \end{figure}
 
-\subsection{Symbol Acquisition and Numerical Accumulation}
+Figure~\ref{fig:pam16_levels} shows the response after calibration.
+The measured lowest levels were 0.1084 and 0.2395. Across the
+sixteen levels, the mean of the within-level standard deviations
+was 0.0079 for CH1 and 0.0579 for CH2 in normalized field units.
+Thus the on-chip arm showed larger record-to-record variation
+even though both mean responses followed their targets.
+The reference zero in each sweep need not be an optical null.
 
-Each 8~$\mu$s period comprises a 500~ns preamble, 590 symbols
-at 100~MBaud, and a 1.6~$\mu$s idle interval. We acquired the
-output with both drives active and averaged the 25 calibrated
-samples in each 10~ns payload window. The fixed input pair uses
-ten triggered acquisitions per condition. The 100 random pairs
-use one acquisition per condition and pair. Prior calibration
-allowed bounded changes to interior drive voltages with target
-levels fixed (Appendix~\ref{app:experiments}).
+\subsection{Symbol Timing and Acquisition}
 
-For pair $g$ and symbol $i$ we compare $p_{gi}=u_{gi}v_{gi}$
-with the measured product $z_{gi}$. We sum these sequences
-numerically to obtain $P_g=\sum_i p_{gi}$ and $Z_g=\sum_i z_{gi}$.
-Optical interference performs the multiplication, not the
-accumulation. We fit products and sums separately, defining
+The two AWG channels ran at 1~GSa/s. We aligned the waveforms so
+that corresponding symbols arrived together at the HF coupler.
+Each 8~$\mu$s period began with a 500~ns preamble, followed by
+590 symbols at 100~MBaud and a 1.6~$\mu$s idle interval. The
+oscilloscope sampled at 2.5~GSa/s, giving 100,000 samples in a
+40~$\mu$s record. A 10~ns symbol thus occupied ten AWG samples
+and 25 oscilloscope samples. Neither the preamble nor the idle
+interval entered the dot product.
+
+For each input pair we acquired CH1 alone, CH2 alone, and both
+channels together. The inactive arm in a single-channel run
+remained a constant optical reference. These records check the
+individual operands. The simultaneous record measures the product
+directly at the BPD; it is not formed by multiplying the two
+single-channel traces.
+
+Figure~\ref{fig:pam16_fixed_traces} shows the fixed input pair
+(Group~0). We aligned four complete periods in each record by
+correlation, used the first two to establish the voltage conversion,
+and averaged the last two within the record. Each displayed trace
+is the mean over ten independently triggered acquisitions per
+condition. In contrast, for the 100 additional random pairs we
+retained one acquisition per pair and condition. Repeated periods
+within a record do not count as independent trials.
+
+For each random pair we used separate training and validation
+records to test small changes to the interior drive voltages.
+The endpoints and target fields stayed fixed. Of the 200 cases
+(two channels per pair), 155 retained a correction and 45 used
+the original table. The receiver calibration remained fixed
+across pairs (Appendix~\ref{app:experiments}).
+
+\subsection{Measured Products and Accumulated Sums}
+
+For pair $g$ and symbol $i$, we compare the ideal product
+$p_{gi}=u_{gi}v_{gi}$ with the mean of all 25 samples in the
+corresponding simultaneous-drive window $\mathcal W_i$:
+\begin{equation}
+ z_{gi}=\frac{1}{25}\sum_{j\in\mathcal W_i}
+ \frac{V_{g,j}-V_0}{G},\qquad
+ P_g=\sum_{i=1}^{590}p_{gi},\qquad Z_g=\sum_{i=1}^{590}z_{gi}.
+ \label{eq:pam16_readout}
+\end{equation}
+For simultaneous modulation the gain was $G=0.608050$~V per
+symbol and $V_0=-0.212603$~V. These constants define relative
+coordinates for the AC-coupled output. Optical interference and
+differential detection perform the multiplication. We calculate
+the multiply-and-accumulate (MAC) result $Z_g$ numerically after
+acquisition.
+
+We fit the products and the sums separately by least squares.
+For ideal $x_j$ and measured $y_j$, the range-normalized residual
+of the fitted line $\widehat y_j=ax_j+b$ is
 \begin{equation}
  {\rm NRMSE}=100\%\frac{\sqrt{\sum_j(y_j-ax_j-b)^2/N}}
- {\max_j x_j-\min_j x_j},
+ {\max_j x_j-\min_j x_j}.
  \label{eq:pam16_nrmse}
 \end{equation}
-where $x_j$ is the ideal value and $y_j$ the measured output.
+Unlike Eq.~\eqref{eq:sim_nrmse}, this measure removes a fitted
+gain and offset and uses the ideal range instead of the RMS.
+The fits and residuals use the same points.
 
 \begin{figure}[!htb]
     \centering
@@ -83,20 +166,71 @@ relative to each fitted value.}
     \label{fig:pam16_random}
 \end{figure}
 
-Figure~\ref{fig:pam16_random} includes 59,000 products covering all
-$16\times16$ input combinations. The mean signed error changes
-from $+0.0348$ for $p<0.25$ to $-0.0900$ for $p\geq0.75$,
-indicating compression. The product and sum fits give NRMSEs
-of 3.066\% and 4.853\%. The latter uses the ideal span of 9.875
-across 100 sums, not a typical sum of about 200. Summing the
-product fit without refitting instead gives 6.968\%.
-These values distinguish dispersion around a fitted line from
-the accuracy of a fixed calibration.
+The 100 pairs in Fig.~\ref{fig:pam16_random} yield 59,000 products
+covering all $16\times16$ level combinations. The 590 products
+within one record share the same acquisition conditions. Across
+the full set, the two fitted responses are
+\begin{align}
+ \widehat z &= 0.829010\,p+0.060243,\\
+ \widehat Z &= 0.577651\,P+86.606506 .
+ \label{eq:pam16_mac_fit}
+\end{align}
+The product slope below unity reflects compression. The mean signed
+error $z-p$ changes from $+0.0348$ for $p<0.25$ to $-0.0900$ for
+$p\geq0.75$. The RMS residual about the product fit is 0.02984,
+or 3.066\% of the ideal span of 0.97354. Retaining the systematic
+error by comparing directly with $z=p$ gives 4.974\%.
 
-For the fixed pair, applying the product coefficients unchanged
-gives a symbol NRMSE of 3.418\% and a final signed cumulative
-deviation of $+0.122\%$. Opposite errors can cancel. This
-single-sequence result does not predict the spread across
-pairs. The experiments establish coherent readout at the tested
-rates; they do not establish the injection-ratio dependence
-predicted for the simulated high-speed sequences.
+The 100 ideal sums range from 198.001 to 207.876. The MAC
+residual RMS of 0.4793 is 4.853\% of their span of 9.875,
+not 4.853\% of a typical sum near 200. Against the identity
+line the error rises to 12.684\%. A third comparison keeps
+the multiplication fit fixed and sums its predictions over each
+sequence. It gives 6.968\%, rather than 4.853\%, because the
+product fit minimizes individual residuals, not their sums.
+Equation~\eqref{eq:pam16_sum_residuals} and
+Table~\ref{tab:pam16_accuracy} give the corresponding calculation.
+
+\subsection{Error Cancellation Within One Sequence}
+
+To examine how individual errors accumulate, we applied the
+100-pair product fit unchanged to Group~0. For the same measured
+sequence, Fig.~\ref{fig:pam16_temporal} compares two references:
+the ideal product $p_i$ and its fitted prediction
+$0.829010\,p_i+0.060243$. The second reference includes one
+intercept per symbol. Neither calculation uses the MAC fit.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=.91\linewidth]{images/pam16/thesis-set0-errors.pdf}
+    \caption[Group 0 symbol and cumulative errors]{Group~0 errors for the same ten-acquisition mean output against the ideal products (top) and the fixed multiplication regression from the 100-pair experiment (bottom). Cumulative percentages are signed deviations relative to the running reference sum.}
+    \label{fig:pam16_temporal}
+\end{figure}
+
+The measured sum was 200.975. Against the ideal sum of 199.258,
+the final deviation was $+0.861\%$, with a symbol NRMSE of 4.773\%.
+Against the summed product prediction of 200.730, these values
+were $+0.122\%$ and 3.418\%, respectively. The small final deviation
+reflects cancellation within one averaged sequence, not the
+spread of the 100 single-record sums.
+
+\section{Comparison with the Simulated Receiver}
+
+The measurements separate three requirements that were combined
+in the simulation. The optical scans establish a detuning interval
+for carrier following. Within that interval the RF sweep still
+resolves a response to the source data, and its minimum depends on
+detuning. Finally, the LF loop stabilizes the shared path phase
+while a separate HF bias selects the field product. A spectral
+locking measurement alone would not establish the last two
+conditions.
+
+The PAM16 receiver demonstrates independent modulation and
+coherent multiplication at one node. It uses positive field levels
+at 100~MBaud rather than the signed antipodal pairs of
+Chapter~\ref{ch:theory}. The optical power sweep and the random
+input pairs were not acquired as a joint sweep. Consequently the
+measured errors do not establish how accuracy varies with injection
+ratio. Testing that prediction requires repeating the same input
+pairs at controlled detunings and injection ratios while monitoring
+the phase bias and holding the receiver calibration fixed.
