@@ -356,28 +356,86 @@ data to the LO and increased the error vector magnitude
 \cite{liu2015homodyne}. A wider locking range therefore need not
 yield a cleaner reference.
 
-\subsection{Applying a Local Weight to the Recovered Carrier}
+\subsection{Distributed Coherent Optical Computing via Injection Locking}
 
-In a homodyne receiver, the recovered field provides a reference
-against which the transmitted data are measured. We use that same
-field to carry a second operand. A local modulator encodes the
-weight $w_n$ on the locked laser output before it interferes with
-the retained input $x_n$ [Fig.~\ref{fig:proposed_architecture}(c,d)].
-Subtracting the complementary detector currents cancels the two
-individual optical powers. At a fixed relative phase, the remaining
-cross term is proportional to $x_n w_n$. The receiver thus measures
-the product without first digitizing and remodulating $x_n$.
+In a communication receiver, the recovered carrier provides a
+reference for reading the transmitted symbols. In our proposed
+processor, it also supplies the optical field on which the receiving
+node writes its own weights \cite{gao2026coherent}. The incoming
+signal can then participate directly in a dot product, even when
+the input and the weights originate on different chips.
 
 \begin{figure}[!htb]
     \centering
-    \includegraphics[width=\linewidth,height=.49\textheight,keepaspectratio]{Figure1_v2.png}
-        \caption[Direct optical processing using an injection-locked carrier]{From transport to computation \cite{gao2026coherent}.
-    \textbf{(a,b)} Digital and intensity-based receivers.
-    \textbf{(c)} Carrier recovery through injection locking.
-    \textbf{(d)} Interference of the received data with a locally
-    weighted field. \textbf{(e)} Parallel extension to multiple outputs.}
+    \begin{minipage}[t]{.575\linewidth}
+        \raggedright
+        {\sffamily\bfseries (a)}\par
+        \includegraphics[width=\linewidth]{onr16-digital-link.png}\par
+        \medskip
+        {\sffamily\bfseries (b)}\par
+        \includegraphics[width=\linewidth]{onr16-optical-network.png}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{.4\linewidth}
+        \raggedright
+        {\sffamily\bfseries (c)}\par
+        \includegraphics[width=\linewidth]{onr16-coherent-node.png}
+    \end{minipage}
+    \caption[Distributed coherent processing with local carrier recovery]{%
+    \textbf{(a)} Digital interconnect between photonic accelerators.
+    \textbf{(b)} Optical routing to nodes with local carrier recovery.
+    \textbf{(c)} Proposed in-phase and quadrature (I/Q) receiver and
+    schematic dependence of locking range on injection ratio.
+    Panels from N.~Youngblood, ONR Annual Review, Dec.~11, 2026,
+    slide~16. Operating principle described in \cite{gao2026coherent}.}
     \label{fig:proposed_architecture}
 \end{figure}
+
+Figure~\ref{fig:proposed_architecture}(a) traces the signal between
+two photonic accelerators through a digital router. The first
+interface detects and digitizes the waveform. The second converts
+the samples back to an analog drive and modulates another optical
+carrier. In Fig.~\ref{fig:proposed_architecture}(b), an optical
+circuit switch instead routes the modulated field to a selected
+node. If several nodes need the same vector simultaneously, an
+optical splitter supplies copies to the corresponding routes.
+Each node derives its reference from the copy it receives. The
+optical phase must be stable between the two arms at that node,
+but it need not be identical at different nodes when they return
+electrical results.
+
+Consider the receiving node in Fig.~\ref{fig:proposed_architecture}(c).
+The illustrated 1:99 splitter taps 1\% of the light and preserves
+the remaining 99\% as the data input. An attenuator and circulator
+deliver the tap to a local semiconductor laser. Within the locking
+range the laser follows the remote carrier with a bounded phase
+offset. Its output returns through the circulator to a local
+modulator. The tap fraction is a design choice; the power reaching
+the laser after attenuation determines the injection ratio for
+a given local laser output.
+
+At symbol time $n$, let $x_n$ denote the received field envelope
+and $w_{mn}$ the weight applied to the recovered carrier at node
+$m$. The two balanced receivers in the proposed I/Q circuit differ
+by a $90^\circ$ phase shift. Subtraction at each receiver cancels
+the individual optical powers. With calibrated phase and detector
+polarity, the two differences give the real and imaginary parts
+of $x_n w_{mn}^{*}$, respectively. For real amplitudes only the
+in-phase output is needed. Accumulating it over $N$ aligned symbol
+pairs gives a signal proportional to
+$y_m=\sum_{n=1}^{N}w_{mn}x_n$. Nodes assigned different rows of
+the weight matrix can therefore compute different entries of
+$\mathbf{W}\mathbf{x}$ from the same transmitted vector. The
+theoretical study tests a single real-valued dot product; the
+multi-node I/Q network is a proposed extension \cite{gao2026coherent}.
+
+\subsection{Carrier Purity and Computational Accuracy}
+
+The lower inset in Fig.~\ref{fig:proposed_architecture}(c) illustrates
+the desired operating condition: the local laser locks to the carrier
+while rejecting most of the modulation on either side. Increasing
+the injection power broadens the range of detunings over which
+the laser can lock. The locking boundary, however, is not a sharp
+filter cutoff for modulation.
 
 Unlike the OFDM signal in Fig.~\ref{fig:intro_carrier}(a), our
 amplitude sequence has no deliberate guard band. Slow variations
@@ -390,8 +448,12 @@ For example, fractional leakage $\epsilon x_n$ changes the product to
 This data-dependent error cannot be removed by subtracting a constant.
 The example assumes instantaneous leakage. In a laser with a finite
 response time, earlier symbols can also affect the measured product.
-This is why we characterize modulation transfer as a function of
-frequency in addition to measuring the locking range.
+In our rate-equation simulations, weaker injection reduced residual
+modulation and improved dot-product accuracy as long as the laser
+remained locked \cite{gao2026coherent}. This trade-off motivates
+the two measurements in Chapter~\ref{ch:slow}: the detuning range
+over which locking is maintained and the frequency-dependent
+transfer of modulation within that range.
 
 \section{Scope of the Dissertation}
 
