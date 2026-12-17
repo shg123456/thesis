@@ -1,37 +1,38 @@
-Coherent optical computing requires a stable phase relationship
-between the fields that encode data and weights. This dissertation investigates how a receiver can
-derive a coherent reference directly from data transmitted over
-fiber. The receiver retains one portion of the incoming light
-as the data input and uses the other to injection-lock a local
-semiconductor laser. The local laser must follow the remote carrier
-while suppressing the data modulation so that its output can carry
-independent weights.
+A coherent receiver can multiply data arriving over fiber by weights
+encoded locally if the two optical fields maintain a stable relative
+phase. This dissertation asks how accurately the receiver can compute
+a dot product when it derives the field for the weights from the data
+signal itself. A fraction of the incoming light injection-locks a
+local semiconductor laser. Any input modulation transferred to the
+laser output can distort the weights.
 
-Rate-equation simulations show that stronger injection widens the
-locking range but increases modulation transfer to the local field,
-especially near the relaxation resonance. For 1000 vector pairs
-of 1024 encoded symbols each, we evaluated dot-product errors at
-zero detuning with a linewidth enhancement factor of five. Reducing
-the injection ratio from $-30$ to $-50$~dB reduced the root-mean-square
-(RMS) error from 41.7\% to 0.14\% of the RMS ideal output.
+Rate-equation simulations isolated this distortion by comparing
+recovered and ideal references for identical signed waveforms at
+an encoded rate of 10~Gbaud. At zero detuning and a linewidth
+enhancement factor of five, reducing the injection ratio from
+$-30$ to $-50$~dB narrowed the locking interval but lowered the
+root-mean-square (RMS) dot-product error from 41.7\% to 0.14\%
+of the RMS ideal output.
 
-In fiber experiments, the spectrally inferred locking width grew
-from 374.2 to 972.9~MHz as the nominal injection ratio increased
-from $-25$ to $-15$~dB. Radio-frequency measurements and simulations
-both showed the weakest modulation transfer at slightly negative
-detuning within the locking interval.
+In fiber, stronger injection widened the spectrally inferred
+locking interval. Radio-frequency measurements revealed a band
+of weak amplitude modulation transfer at slightly negative
+detuning. Its location varied with drive frequency. The locking
+boundaries alone therefore did not characterize the reference
+available for computation.
 
-On a silicon photonic chip, a PN-junction modulator encoded
-weights on the locked field. We combined this field with the
-incoming data at a coupler and stabilized their relative phase
-using differential feedback.
-Balanced photodetection yielded 59,000 products of 16-level field
-amplitudes at 100~MBaud across 100 random vector pairs. We
-numerically summed the 590 products in each pair. After separate
-affine fits, the RMS residual was 3.066\% of the ideal product
-range for individual multiplications and 4.853\% of the ideal
-sum range for the 100 dot products.
+At an injection ratio of approximately $-20$~dB, a silicon
+photonic receiver multiplied two streams of positive, 16-level
+field amplitudes at 100~MBaud. We summed each sequence of 590
+products numerically. After pair-specific drive calibration,
+record selection and waveform adjustment using the ideal
+sequences, we fitted separate lines to 59,000 products and
+100 sums. The RMS residuals were 3.066\% and 4.853\% of the
+respective ideal ranges. These values describe scatter about
+the fitted lines on the processed records, not prediction
+errors on new inputs.
 
-These single-node results motivate a distributed architecture
-in which each receiver shares one locked laser among parallel
-weight channels processing the same optical input.
+The chip experiment demonstrates coherent multiplication at a
+single receiving node. The model isolates the contribution of
+carrier recovery to arithmetic error. Its share of the measured
+error remains to be determined.

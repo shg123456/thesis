@@ -10,6 +10,15 @@ oscillation, while the injected field can set the timing of successive
 cycles. The source of optical power and the source of the phase
 reference can therefore be different.
 
+For the multiplier, two frequencies enter this problem. The
+detuning is the frequency difference between the incoming carrier
+and the free-running laser. It determines, together with the
+injection strength and laser parameters, whether a stable locked
+state is possible. The modulation frequency specifies how rapidly
+the injected field varies about its carrier. Even at fixed detuning
+within the locking interval, the response to that variation can
+change markedly with modulation frequency.
+
 Adler's 1946 analysis of electrical oscillators described the
 competition between the free-running frequency difference and the
 phase correction provided by the injected signal
@@ -764,8 +773,8 @@ from 4.96 to 0.48~ns$^{-1}$. These trends describe the selected
 stable states, not a monotonic law valid across every locking
 boundary.
 
-The peaks in Fig.~\ref{fig:ro_sweeps} describe the response to
-an infinitesimal tone about a stable locked state. A data stream
-contains many frequencies and can drive the laser far from that
-state. Chapter~\ref{ch:theory} therefore follows the full complex
-field in time, from acquisition of lock to the accumulated product.
+After a small disturbance decays, a stable laser returns to its
+locked state. A data stream drives it continuously and can alter
+its amplitude and phase even while it remains locked.
+Chapter~\ref{ch:theory} follows the complex field in time to
+determine how these fluctuations affect each product and its sum.

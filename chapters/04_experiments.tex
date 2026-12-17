@@ -1,18 +1,31 @@
-\chapter{On-Chip Coherent Detection with Slow Modulation}
+\chapter{Carrier Recovery in Fiber and Coherent Multiplication on Chip}
 \label{ch:slow}
 \label{ch:oil_validation}
 
-We tested whether an injection-locked laser can supply a local
-carrier for coherent multiplication. In fiber, we measured the
-range over which the local emission follows the source and the
-fraction of the source modulation that remains on the local
-output. On chip, a thermal phase drive tested the sign of the
-interference term. Two amplitude modulators then encoded
-independent operands to test the magnitude of the product.
+Chapter~\ref{ch:theory} predicts that two operating points at
+which the local laser remains locked can yield different
+computational errors. In the model, replacing the recovered
+field with an ideal reference isolates the effect of the laser.
+In the laboratory, the measured signal also depends on the
+modulators, the relative optical path length, and the electrical
+readout. We therefore examine the reference field and the
+multiplication signal in separate measurements.
 
-The RF sweeps probe the laser response up to 5~GHz. The chip
-experiment uses a symbol rate of 100~MBaud, well below the
-10~Gbaud encoded rate simulated in Chapter~\ref{ch:theory}.
+In fiber, we first locate the interval over which the local
+emission follows the source. Within that interval we measure
+how much modulation reaches the laser output. On chip, we
+reverse the interference signal by changing the relative phase,
+then hold the phase bias fixed and vary both operand amplitudes.
+We compare the receiver output with the ideal product at each
+symbol and with the ideal sum over each complete sequence.
+
+The fiber sweeps probe the response to tones up to 5~GHz.
+The chip measurements use streams of positive field amplitudes
+at 100~MBaud. The tone frequency characterizes one component
+of the laser response, whereas the symbol rate sets the time
+available for each multiplication. The chip measurements thus
+test a different operating regime from the 10~Gbaud signed
+sequences in Chapter~\ref{ch:theory}.
 
 \section{Carrier Recovery in Fiber}
 \subsection{Optical Paths and Power Reference}

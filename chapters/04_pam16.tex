@@ -15,6 +15,17 @@ an amplitude proportional to $|\cos(\delta_{\rm MZM}/2)|$ for an
 ideal balanced device. Unlike the thermal phase experiment, both
 operands now control amplitude.
 
+The nominal injection ratio during the PAM16 measurements was
+approximately $-20$~dB. We did not independently establish the
+injected carrier power at the laser port or record the
+free-running detuning and fiber length for these runs.
+The LF signals checked the interferometer phase before and
+after each acquisition, but did not continuously monitor laser
+lock. The nominal ratio alone therefore does not locate the
+chip experiment on the fiber transfer map in
+Fig.~\ref{fig:fiber_experiment_neg15_summary}. The shift
+in Eq.~\eqref{eq:wa_offset} applies only to the fiber sweeps.
+
 \begin{figure}[!htbp]
     \centering
     \includegraphics[width=.95\linewidth]{images/pam16/onchip-setup-numbered.pdf}
@@ -40,7 +51,7 @@ phase. A separate HF phase shifter sets the BPD operating point.}
     \label{fig:pam16_setup}
 \end{figure}
 
-\subsection{Calibrating the Optical Field}
+\subsection{AWG Voltage Calibration and Verification}
 
 We use 16-level pulse-amplitude modulation (PAM16) in both arms
 of Fig.~\ref{fig:pam16_setup}. The quantity that must be equally
@@ -78,6 +89,8 @@ product is 0.02646, not zero. We retain these offsets throughout:
 expanding $u_\ell v_k$ gives terms proportional to each index
 separately as well as their product. Subtracting a constant after
 detection would not recover the product of the zero-based indices.
+Equation~\eqref{eq:distributed_offsets} identifies the additional
+sums needed to recover a dot product of zero-based operands.
 
 \begin{figure}[!htb]
     \centering
@@ -94,6 +107,26 @@ was 0.0079 for CH1 and 0.0579 for CH2 in normalized field units.
 Thus the on-chip arm showed larger record-to-record variation
 even though both mean responses followed their targets.
 The reference zero in each sweep need not be an optical null.
+
+Before recording each random vector pair, we checked the drive
+voltages of the two channels separately. For each channel, we
+averaged three acquisitions and measured each level over the
+interval from 4 to 8~ns within a 10~ns symbol. We used the
+differences between these plateau voltages and their targets
+to adjust the 14 interior entries of the AWG lookup table.
+The two endpoints and the target field levels remained fixed.
+This procedure changes the voltage assigned to each symbol
+at the transmitter. It does not fit a digital equalizer.
+
+We verified the proposed settings with three new acquisitions
+of the same sequence, using the same gain and offset for the
+comparison. We kept the change only if the level-center RMSE
+fell by more than 0.05 percentage points and the full-window
+NRMSE increased by at most one percentage point. Of 200
+channel checks, 155 retained the new voltages, 36 reverted
+to the original table and were checked again, and nine
+required no change. We held each accepted table fixed during
+the subsequent measurements of that pair.
 
 \subsection{Symbol Timing and Acquisition}
 
@@ -113,27 +146,31 @@ individual operands. The simultaneous record measures the product
 directly at the BPD; it is not formed by multiplying the two
 single-channel traces.
 
-Figure~\ref{fig:pam16_fixed_traces} shows the fixed input pair
-(Group~0). We aligned four complete periods in each record by
-correlation, used the first two to establish the voltage conversion,
-and averaged the last two within the record. Each displayed trace
-is the mean over ten independently triggered acquisitions per
-condition. In contrast, for the 100 additional random pairs we
-retained one acquisition per pair and condition. Repeated periods
-within a record do not count as independent trials.
+For the fixed pair (Group~0), we aligned four complete periods
+in each of ten independently triggered records per condition.
+The first two periods provided the receiver gain and offset.
+We averaged the last two periods within each record and then
+averaged over the ten records. Figure~\ref{fig:pam16_fixed_traces}
+shows the processed waveforms derived from these averages.
+The voltage conversion remained fixed for all 100 random pairs.
 
-For each random pair we used separate training and validation
-records to test small changes to the interior drive voltages.
-The endpoints and target fields stayed fixed. Of the 200 cases
-(two channels per pair), 155 retained a correction and 45 used
-the original table. The receiver calibration remained fixed
-across pairs (Appendix~\ref{app:experiments}).
+For each random pair and condition, we acquired ten further
+records, separate from those used to set the AWG voltages.
+We aligned and averaged four periods within each record.
+For each condition we then selected the record with the
+smallest full-symbol RMS deviation from its ideal sequence
+and adjusted the waveform using the target levels and
+transitions (Appendix~\ref{app:experiments}). The reported
+residuals thus characterize selected, processed traces.
+Neither the repeated acquisitions nor the verification step
+constitute a test on unseen vectors.
 
 \subsection{Measured Products and Accumulated Sums}
 
-For pair $g$ and symbol $i$, we compare the ideal product
-$p_{g,i}=u_{g,i}v_{g,i}$ with the mean of all 25 samples in the
-corresponding simultaneous-drive window $\mathcal W_i$:
+For pair $g$ and symbol $i$, let $V_{g,j}$ denote sample $j$
+of the processed simultaneous-drive trace. We compare the
+ideal product $p_{g,i}=u_{g,i}v_{g,i}$ with the mean of the
+25 converted samples in the symbol window $\mathcal W_i$:
 \begin{equation}
  z_{g,i}=\frac{1}{25}\sum_{j\in\mathcal W_i}
  \frac{V_{g,j}-V_0}{G},\qquad
@@ -147,26 +184,30 @@ differential detection perform the multiplication. We calculate
 the multiply-and-accumulate (MAC) result $Z_g$ numerically after
 acquisition.
 
-We fit the products and the sums separately by least squares.
-For ideal $x_j$ and measured $y_j$, the range-normalized residual
-of the fitted line $\widehat y_j=ax_j+b$ is
+We fit a straight line $\widehat y=ax+b$ to each data set
+by choosing the slope $a$ and intercept $b$ that minimize
+the sum of squared vertical residuals. For multiplication,
+$(x,y)=(p_{g,i},z_{g,i})$; for the MAC, $(x,y)=(P_g,Z_g)$.
+The line gives the output expected at a given ideal input
+under this linear model. The error of point $j$ is its signed
+vertical displacement $r_j=y_j-(ax_j+b)$. We report
 \begin{equation}
- {\rm NRMSE}_{\rm fit}=100\%\frac{\sqrt{\sum_j(y_j-ax_j-b)^2/N}}
- {\max_j x_j-\min_j x_j}.
+ {\rm RMSE}_{\rm fit}=\sqrt{\frac{1}{N}\sum_{j=1}^N r_j^2},
+ \qquad
+ {\rm NRMSE}_{\rm fit}=
+ \frac{{\rm RMSE}_{\rm fit}}{\max_j x_j-\min_j x_j}\times100\%.
  \label{eq:pam16_nrmse}
 \end{equation}
-Here $N$ counts products or complete sums, respectively.
-Unlike Eq.~\eqref{eq:sim_nrmse}, this measure removes a fitted
-gain and offset and uses the ideal range instead of the RMS.
-The fits and residuals use the same points.
+The fits and residuals use the same points. The slope and
+intercept account for systematic gain and offset, so the
+residuals quantify scatter about the response line. Unlike
+Eq.~\eqref{eq:sim_nrmse}, the denominator is the observed
+range of the ideal values, not their RMS.
 
 \begin{figure}[!htb]
     \centering
     \includegraphics[width=.96\linewidth]{images/pam16/thesis-random100-fit.pdf}
-    \caption[Measured products and full-sequence sums]{Products and 590-symbol sums for 100 random input pairs.
-Dashed lines are independent affine fits. Insets show residuals
-relative to each fitted value. Gao et al.~\cite{gaoDistributedConference},
-Fig.~2(c,d), show the same data after inverse affine calibration.}
+    \caption[Product and MAC fits for 100 vector pairs]{Processed products and 590-symbol sums versus their ideal values. Dashed lines show separate least-squares fits. Insets divide each residual by its fitted value, whereas the NRMSE uses the ideal range. Gao et al.~\cite{gaoDistributedConference}, Fig.~2(c,d), plot the same points on rescaled axes.}
     \label{fig:pam16_random}
 \end{figure}
 
@@ -179,44 +220,42 @@ the full set, the two fitted responses are
  \widehat Z &= 0.577651\,P+86.606506 .
  \label{eq:pam16_mac_fit}
 \end{align}
-The product slope below unity reflects compression. The mean signed
-error $z-p$ changes from $+0.0348$ for $p<0.25$ to $-0.0900$ for
-$p\geq0.75$. The RMS residual about the product fit is 0.02984,
-or 3.066\% of the ideal span of 0.97354. Retaining the systematic
-error by comparing directly with $z=p$ gives 4.974\%.
+The product line has a slope below unity and a positive
+intercept. For example, an ideal product of 0.5 corresponds
+to a fitted output of 0.475. The residual for that symbol
+is the processed output minus 0.475, to the precision shown.
+Across all 59,000 products the RMSE was 0.02984, or 3.066\%
+of the ideal product range of 0.97354.
 
-The 100 ideal sums range from 198.001 to 207.876. The MAC
-residual RMS of 0.4793 is 4.853\% of their span of 9.875,
-not 4.853\% of a typical sum near 200. Against the identity
-line the error rises to 12.684\%. A third comparison keeps
-the multiplication fit fixed and sums its predictions over each
-sequence. It gives 6.968\%, rather than 4.853\%, because the
-product fit minimizes individual residuals, not their sums.
-Equation~\eqref{eq:pam16_sum_residuals} and
-Table~\ref{tab:pam16_accuracy} give the corresponding calculation.
+The second line in Eq.~\eqref{eq:pam16_mac_fit} uses one point
+per vector pair. The 100 ideal sums ranged from 198.001 to
+207.876. The RMSE about this line was 0.4793 in sum units,
+or 4.853\% of the observed range of 9.875
+(Table~\ref{tab:pam16_accuracy}). The 590 products in a
+sequence share the same optical and electrical conditions.
+Their residuals can reinforce or cancel one another, so the
+scatter of the sums cannot be inferred from the product
+RMSE alone.
 
 \subsection{Error Cancellation Within One Sequence}
 
-To examine how individual errors accumulate, we applied the
-100-pair product fit unchanged to Group~0. For the same measured
-sequence, Fig.~\ref{fig:pam16_temporal} compares two references:
-the ideal product $p_i$ and its fitted prediction
-$0.829010\,p_i+0.060243$. The second reference includes one
-intercept per symbol. Neither calculation uses the MAC fit.
+For Group~0 we held the product line fitted to the 100 random
+pairs fixed. At each symbol we subtracted the fitted value
+$0.829010\,p_i+0.060243$ from the processed output. Summing
+these residuals includes one fitted intercept per symbol;
+this calculation does not use the MAC regression.
 
 \begin{figure}[!htbp]
     \centering
-    \includegraphics[width=.91\linewidth]{images/pam16/thesis-set0-errors.pdf}
-    \caption[Group 0 symbol and cumulative errors]{Group~0 ten-acquisition mean compared with ideal products (top) and the fixed product fit (bottom). Cumulative deviations are relative to the running reference sum. The lower panels correspond to Fig.~2(a,b) of Gao et al.~\cite{gaoDistributedConference}.}
+    \includegraphics[width=.96\linewidth,trim=0 0 0 151bp,clip]{images/pam16/thesis-set0-errors.pdf}
+    \caption[Group 0 residuals about the product fit]{Group~0 symbol residuals normalized by the ideal product range (left) and cumulative residuals relative to the running sum of fitted products (right). The traces correspond to Fig.~2(a,b) of Gao et al.~\cite{gaoDistributedConference}.}
     \label{fig:pam16_temporal}
 \end{figure}
 
-The measured sum was 200.975. Against the ideal sum of 199.258,
-the final deviation was $+0.861\%$, with a symbol NRMSE of 4.773\%.
-Against the summed product prediction of 200.730, these values
-were $+0.122\%$ and 3.418\%, respectively. The small final deviation
-reflects cancellation within one averaged sequence, not the
-spread of the 100 single-record sums.
+The symbol NRMSE was 3.418\%. The processed sum of 200.975
+exceeded the fitted sum of 200.730 by 0.122\%. This signed
+deviation illustrates cancellation within one sequence
+(Fig.~\ref{fig:pam16_temporal}), not an RMSE across pairs.
 
 \section{Comparison with the Simulated Receiver}
 
@@ -229,10 +268,23 @@ for a symbol is $u_{g,i}v_{g,i}$. Each of the 590 positive field
 products contributes once to the sum, without the antipodal
 encoding used in the simulation.
 
-The measured residuals include variations in both modulators
-and the receiver as well as any modulation left on the recovered
-carrier. We did not repeat the same PAM16 vectors across the
-injection sweep. The present measurements therefore establish
-single-node multiplication but cannot isolate the contribution
-of carrier recovery to its error. Chapter~\ref{ch:conclusion}
-proposes a reference measurement to separate these effects.
+The ideal reference in Chapter~\ref{ch:theory} acts on the
+same filtered waveforms as the simulated recovered field.
+Their difference isolates the effect of the laser under the
+model assumptions. The chip residuals, by contrast, include
+variations in both modulators, the optical paths and the
+readout. The simulation normalizes by the RMS ideal output,
+while the chip analysis uses the observed ideal range.
+A numerical comparison of the two percentages would therefore
+conflate the choice of reference, the input distribution and
+the physical sources of error.
+
+Taken together, the fiber and chip measurements answer two
+questions. The response to modulation varies within the
+locking interval, and a recovered field can carry a local
+weight sequence for coherent multiplication. We did not replay
+the same PAM16 vectors across the injection sweep. Whether the
+operating point with the weakest measured transfer also gives
+the smallest product error remains open.
+Chapter~\ref{ch:conclusion} describes a common-source control
+and a fixed-vector comparison that would test this connection.

@@ -3,15 +3,15 @@
 
 \section{Conclusions}
 
-A receiver that uses a remote optical signal for computation needs
-two versions of the same field. One must preserve the data. The
-other must preserve the carrier phase while rejecting enough of
-the data to carry an independent weight. In this dissertation we
-obtained the first field by retaining a portion of the incoming
-light and the second by injecting another portion into a local
-semiconductor laser. The central finding is that the two
-requirements on the local laser, frequency locking and modulation
-rejection, favor different injection strengths.
+A locked laser can supply a phase reference and still imprint
+part of the incoming data on the local weights. The accuracy
+of a coherent multiplier therefore depends on how the laser
+responds across the spectrum of the input, as well as on
+whether it remains synchronized. The model connects this
+response to arithmetic error. The experiments establish two
+parts of that connection separately: the variation of
+modulation transfer within the locking interval and the use
+of a recovered field for multiplication at one receiving node.
 
 \subsection{What the Laser Model Predicts}
 
@@ -33,31 +33,32 @@ spectrum of the data to be known.
 
 \subsection{What the Measurements Establish}
 
-The optical measurements gave a locking width of 374.2~MHz at
-a nominal ratio of $-25$~dB and 972.9~MHz at $-15$~dB. Shifting
-the injection coordinate by $-25.357$~dB aligned the measured
-edges with the model for the experimental laser
-(Fig.~\ref{fig:wa_model}). Within the interval of suppressed
-beating, the weakest modulation transfer occurred at slightly
-negative detuning. The optical edges alone could not have
-identified this operating point.
+In fiber, stronger injection widened the spectrally inferred
+locking interval. Within it, the RF measurements resolved a
+band of weak amplitude modulation transfer at slightly negative
+detuning. Its position varied with the drive frequency. A
+measurement of the locking boundaries alone would miss this
+variation.
 
-On chip, feedback stabilized the shared optical path while a
-separate phase adjustment set the readout bias. Thermal phase
-switching reversed the detector difference. With two amplitude
-modulators, the balanced receiver measured positive PAM16
-products at 100~MBaud. Across 100 random pairs the fitted
-residuals were 3.066\% of the ideal range for 59,000 products
-and 4.853\% for 100 numerically accumulated 590-symbol sums.
-Predicting the sums from the product fit alone gave 6.968\%.
-This distinction matters for a parallel receiver: calibrating
-individual products does not guarantee the same accuracy for a
-complete row. None of these range-normalized residuals measures
-the simulation's RMS-normalized error for signed inputs.
+On chip, phase switching reversed the detector difference.
+With the bias then set for constructive interference, two
+amplitude modulators and a balanced receiver produced positive
+PAM16 products at 100~MBaud. We summed the products numerically.
+At a nominal injection ratio of approximately $-20$~dB,
+the RMS residual about the product fit was 3.066\% of the
+ideal product range. For the 100 complete sums, the RMS
+residual about a separate line was 4.853\% of the ideal
+sum range (Table~\ref{tab:pam16_accuracy}). The drive
+voltages were calibrated for each pair, and the ideal
+sequences informed record selection and waveform processing.
+These results describe the fitted data. They do not establish
+accuracy on unseen vectors or isolate the contribution of
+carrier recovery.
 
 \section{Testing the Receiver at Higher Symbol Rates}
 
-The next experiment should vary injection strength while holding
+The first test can be made at 100~MBaud, before changing the
+bandwidth or the encoding. It should vary injection strength while holding
 the computation fixed. At each symbol rate, the same input pairs
 would be replayed at several detunings and injection ratios.
 For a reference measurement, we would split one laser before
@@ -74,8 +75,20 @@ measure residual modulation on the recovered carrier. Measuring
 the balanced output alone in this condition would mix that
 leakage with the intended remote data. With both drives active,
 the receiver would then record products and sums for the same
-vectors. The voltage calibration and weight tables would be
-fixed before evaluating these test vectors.
+vectors. We would fix the voltage conversion, both drive
+tables and the fitted response lines before recording the
+test vectors. We would retain every acquisition that passes
+predefined instrument checks, without using the ideal outputs
+to select or adjust waveforms.
+
+Calibration and evaluation should use disjoint sets of complete
+vector pairs. Products from a single acquisition share the same
+conditions, so splitting a record between the two sets could
+conceal drift from one acquisition to the next. For each test
+pair, the difference between the two receiver configurations
+would show how the measured error changes when carrier recovery
+is introduced. Repeated acquisitions would indicate whether
+that change exceeds the variability of the comparison itself.
 
 A comparison of the input spectrum with the transfer maps in
 Fig.~\ref{fig:simulation_transfer_functions} would identify which
@@ -312,7 +325,7 @@ electronic phase locking provides a precedent for this approach
 \cite{bordonalli1999phase}. The LF monitor would still stabilize
 the shared interferometer path. Each HF branch would need its
 own phase trim after the split, since the common monitor cannot
-sense a phase change confined to one weight modulator. A training
+sense a phase change confined to one weight modulator. A timing
 preamble could align the weight clocks, and polarization monitoring
 would help distinguish loss of mode overlap from phase drift.
 
@@ -339,3 +352,17 @@ weight drivers, feedback, detection and accumulation. These
 measurements would determine whether distributing one optical
 input and sharing one recovered carrier per node improves the
 cost of a complete matrix operation at a specified accuracy.
+
+\section{Closing Perspective}
+
+A single receiver used the incoming optical field both to
+supply data and to establish a reference for independent
+local weights. The measured products and their numerical sums
+answer the feasibility question posed in Chapter~\ref{ch:intro}.
+The next test of accuracy is to recover a logical dot product
+on unseen inputs, with the drive tables and receiver calibration
+held fixed and the field offsets accounted for. Repeating that
+test across detuning would connect the measured laser response
+to the error of a completed row. That connection would provide
+a basis for deciding how many rows can share a reference and
+under what conditions a distributed processor can use it.

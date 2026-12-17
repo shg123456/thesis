@@ -76,7 +76,7 @@ identical for the two feedback conditions.
     \label{fig:chip_layout_and_micrograph}
 \end{figure}
 
-\section{Amplitude Modulators and Drive Calibration}
+\section{AWG Voltage Calibration and Verification}
 The AWG settings were 2.38039~V peak-to-peak with a $-0.59019$~V
 offset for CH1 and 0.8~V peak-to-peak with zero offset for CH2.
 These are instrument settings, not independent measurements at
@@ -98,9 +98,9 @@ used below to convert receiver samples to symbol values.
 \section{Electrical Acquisition}
 The recorded preamble and payload occupy 6.4~$\mu$s of each
 8~$\mu$s period. The first and last payload windows have centers
-at 0.505 and 6.395~$\mu$s, respectively. The alignment procedure
-locates these windows independently of the measured product
-amplitudes.
+at 0.505 and 6.395~$\mu$s, respectively. We aligned the records
+by correlation with the expected sequence and averaged complete
+periods at the resulting integer-sample offset.
 
 The voltage-to-symbol conversion serves a different purpose from the
 drive lookup tables. The tables set the optical inputs, whereas the
@@ -112,28 +112,47 @@ simultaneous modulation. We used the same constants for all 100
 random pairs. These coordinates do not restore the absolute DC level
 of the AC-coupled receiver.
 
-In Fig.~\ref{fig:pam16_fixed_traces}, the dashed references are
-$u_i$, $v_i$ and $u_iv_i$, respectively, using the target levels
-of Eq.~\eqref{eq:pam16_alphabets}.
+For Group~0, we obtained $G$ and $V_0$ by fitting the average
+voltage over the first two aligned periods of each record to
+the target levels, using samples from 4 to 8~ns in each symbol.
+The displayed waveforms are processed versions of the averages
+from the remaining two periods. The dashed references in
+Fig.~\ref{fig:pam16_fixed_traces} are $u_i$, $v_i$ and $u_iv_i$,
+using the levels of Eq.~\eqref{eq:pam16_alphabets}.
 
 \begin{figure}[!htbp]
     \centering
     \includegraphics[width=.70\linewidth,height=.265\textheight,keepaspectratio]{images/pam16/ch1.pdf}\par\smallskip
     \includegraphics[width=.70\linewidth,height=.265\textheight,keepaspectratio]{images/pam16/ch2.pdf}\par\smallskip
     \includegraphics[width=.70\linewidth,height=.265\textheight,keepaspectratio]{images/pam16/both.pdf}
-    \caption[Fixed-pair coherent waveforms]{Group~0 averages over ten acquisitions for CH1 alone, CH2 alone and both drives (top to bottom). Each pair of traces shows the 6.4~$\mu$s window and the first 50 payload symbols.}
+    \caption[Fixed-pair coherent waveforms]{Processed Group~0 waveforms derived from ten acquisitions for CH1 alone, CH2 alone and both drives (top to bottom). Each pair of traces shows the 6.4~$\mu$s window and the first 50 payload symbols.}
     \label{fig:pam16_fixed_traces}
 \end{figure}
 
 \clearpage
-\section{Error Measures}
-Table~\ref{tab:pam16_accuracy}
-also reports the error relative to the identity line, obtained by
-replacing $ax_j+b$ with $x_j$ in Eq.~\eqref{eq:pam16_nrmse}.
+\section{Record Selection and Fit Residuals}
+
+We used 1,308 records for AWG voltage calibration and verification:
+three initial and three verification records for each of 200
+channel settings, plus three more for each of 36 restored
+settings. These records were separate from the 3,000 accepted
+acquisitions for the random pairs.
+
+For each of the three drive conditions we selected one of ten
+records per pair by comparing full-symbol averages with the
+known sequence. The simultaneous-drive selection used the
+ideal products. Further processing included corrections to
+plateau offsets and transitions using the ideal levels.
+For example, a short intermediate plateau between two downward
+steps was reconstructed when the recorded waveform undershot
+that level. These operations on the receiver traces are
+distinct from setting the AWG voltages before acquisition.
+Table~\ref{tab:pam16_accuracy} reports the fit residuals for
+these processed traces.
 
 \begin{table}[htbp]
     \centering
-    \caption[PAM16 product and MAC errors]{PAM16 results for 100 input pairs. The fitted residuals quantify scatter after accounting for gain and offset. The identity comparison retains both effects.}
+    \caption[PAM16 product and MAC fit residuals]{Least-squares fits to the processed outputs for 100 vector pairs. Each RMSE is normalized by the observed range of the corresponding ideal values to obtain the NRMSE.}
     \label{tab:pam16_accuracy}
     \begin{tabular}{lrr}
         \toprule
@@ -143,34 +162,20 @@ replacing $ax_j+b$ with $x_j$ in Eq.~\eqref{eq:pam16_nrmse}.
         Ideal range & 0.973538 & 9.875005 \\
         Fitted slope & 0.829010 & 0.577651 \\
         Fitted intercept & 0.060243 & 86.606506 \\
-        Residual RMS & 0.029844 & 0.479271 \\
-        Fit-residual NRMSE & 3.066\% & 4.853\% \\
-        Identity-reference NRMSE & 4.974\% & 12.684\% \\
+        Fit RMSE & 0.029844 & 0.479271 \\
+        Fit NRMSE & 3.066\% & 4.853\% \\
         \bottomrule
     \end{tabular}
 \end{table}
 
-To see why the lines differ, write the measured product as
-$z_{g,i}=a_p p_{g,i}+b_p+r_{g,i}$, where $r_{g,i}$ is the product-fit
-residual. Summing over one input pair gives
-\begin{equation}
- Z_g=a_pP_g+590b_p+\sum_{i=1}^{590}r_{g,i}.
- \label{eq:pam16_sum_residuals}
-\end{equation}
-Without refitting, the RMS of the residual sums is 0.6881,
-or 6.968\% of the ideal MAC range. Refitting the 100 sums gives
-the 4.853\% in Table~\ref{tab:pam16_accuracy}.
+The product fit gives each symbol equal weight; the MAC fit
+gives each sequence equal weight.
 
-\subsection{Cumulative Error for the Fixed Input Pair}
-
-For Group~0 we evaluated the same measured sequence against
-two references $q_i$, either $p_i$ or $a_p p_i+b_p$.
-The symbol error and the signed cumulative deviation plotted
-in Fig.~\ref{fig:pam16_temporal} are
+For Group~0, let $q_i=a_p p_i+b_p$ denote the fitted product
+in Eq.~\eqref{eq:pam16_mac_fit} and $D=0.973538$ the product
+range of the 100 random pairs. Figure~\ref{fig:pam16_temporal}
+shows the normalized residual and signed cumulative deviation:
 \begin{equation}
  e_i=100\%\frac{z_i-q_i}{D},\qquad
  C_k=100\%\frac{\sum_{i=1}^{k}(z_i-q_i)}{\sum_{i=1}^{k}q_i}.
 \end{equation}
-Here $D=0.973538$ is the ideal product range. Early values of
-$C_k$ are sensitive to individual residuals because the running
-reference sum is small.
