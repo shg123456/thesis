@@ -1,38 +1,39 @@
-A coherent receiver can multiply data arriving over fiber by weights
-encoded locally if the two optical fields maintain a stable relative
-phase. This dissertation asks how accurately the receiver can compute
-a dot product when it derives the field for the weights from the data
-signal itself. A fraction of the incoming light injection-locks a
-local semiconductor laser. Any input modulation transferred to the
-laser output can distort the weights.
+Photonic computing uses optical fields to perform arithmetic
+in parallel. In neural network inference and image processing,
+many dot products share the same inputs. For example, an image
+recognition system can apply several filters to the same pixels
+by distributing a single optical waveform to multiple multipliers.
+For data arriving over fiber, processing the light directly could
+reduce latency and energy consumption by avoiding conversion to
+electrical signals and back to light.
 
-Rate-equation simulations isolated this distortion by comparing
-recovered and ideal references for identical signed waveforms at
-an encoded rate of 10~Gbaud. At zero detuning and a linewidth
-enhancement factor of five, reducing the injection ratio from
-$-30$ to $-50$~dB narrowed the locking interval but lowered the
-root-mean-square (RMS) dot-product error from 41.7\% to 0.14\%
-of the RMS ideal output.
+Coherent multiplication requires a second optical field to carry
+the weights. Splitting the incoming light copies the data onto both
+fields, while an independent local laser can drift in phase.
+We use a small fraction of the received light to synchronize a
+local semiconductor laser to the incoming carrier through optical
+injection locking (OIL). This provides a coherent field for local
+weight modulation while leaving the data in the optical domain.
+Balanced detection extracts the product of the two field amplitudes.
 
-In fiber, stronger injection widened the spectrally inferred
-locking interval. Radio-frequency measurements revealed a band
-of weak amplitude modulation transfer at slightly negative
-detuning. Its location varied with drive frequency. The locking
-boundaries alone therefore did not characterize the reference
-available for computation.
+Even when locked, the laser can transfer input modulation to the
+weight field. We simulated this effect for signed sequences at
+10~Gbaud using laser rate equations. At zero detuning and a
+linewidth enhancement factor of five, reducing the injection ratio
+from $-30$ to $-50$~dB narrowed the locking interval but lowered
+the root-mean-square (RMS) dot-product error from 41.7\% to
+0.14\% of the RMS ideal output. Fiber measurements identified a region of weak
+amplitude modulation transfer at slightly negative detuning.
+Its location varied with modulation frequency.
 
-At an injection ratio of approximately $-20$~dB, a silicon
+At a nominal injection ratio of approximately $-20$~dB, a silicon
 photonic receiver multiplied two streams of positive, 16-level
-field amplitudes at 100~MBaud. We summed each sequence of 590
-products numerically. After pair-specific drive calibration,
-record selection and waveform adjustment using the ideal
-sequences, we fitted separate lines to 59,000 products and
-100 sums. The RMS residuals were 3.066\% and 4.853\% of the
-respective ideal ranges. These values describe scatter about
-the fitted lines on the processed records, not prediction
-errors on new inputs.
-
-The chip experiment demonstrates coherent multiplication at a
-single receiving node. The model isolates the contribution of
-carrier recovery to arithmetic error. Its share of the measured
-error remains to be determined.
+field amplitudes at 100~MBaud. We calibrated the drives for each
+vector pair, used the ideal sequences to select and adjust the
+recorded waveforms, and summed 590 products per pair numerically.
+Separate linear fits to 59,000 products and 100 sums yielded RMS
+residuals of 3.066\% and 4.853\% of the respective ideal ranges.
+These residuals quantify scatter in the processed data, not
+accuracy on unseen inputs. The experiment demonstrates that one
+receiving node can use the same incoming light to deliver data
+and establish a coherent reference for independent local weights.
