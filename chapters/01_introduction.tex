@@ -1,43 +1,33 @@
 \chapter{Introduction}
 \label{ch:intro}
 
-An optical fiber can deliver a sequence of numbers to a processor as a
-modulated optical field. A conventional digital receiver first recovers
-the numbers. Suppose, however, that the processor needs only their
-weighted sum and that the weights are already available at the
-receiving site. Can it use the arriving field directly in the
-calculation?
+Photonic computing uses the propagation, modulation and interference
+of light to perform arithmetic. It is particularly useful when
+many calculations share the same input. In image recognition, for
+example, several filters examine the same patch of pixels for
+edges in different directions. In a neural network, many neurons
+apply different weights to the same set of activations. An
+optical circuit can distribute a single input waveform to several
+processing elements, each of which applies its own weights in
+parallel \cite{feldmann2021parallel,shen2017deep,rahimi2024realization}.
 
-In a coherent optical multiplier, two fields interfere, one carrying
-the input and the other the weight. The difficulty at a remote
-receiver is finding light on which to encode the weight. Splitting
-the incoming field gives two copies of the data. If the input field
-amplitude is $x_n$, applying a weight $w_n$ to one copy makes its
-amplitude $w_n x_n$. For real amplitudes, interference with the
-other copy then yields a term proportional to $w_n x_n^2$. A local
-laser supplies a field independent of $x_n$, but its phase can drift
-relative to the arriving field and change the measured product.
+The same light that carries data between processors could also
+participate in the calculation. Consider a stream of image pixels
+arriving over fiber at a node that already stores the filter
+coefficients. If the node needs only the filter outputs, it could
+in principle multiply each pixel by its local coefficients as
+the pixel arrives. This would avoid the energy and delay of
+digitizing the entire input stream, moving it through memory and
+encoding it on light a second time.
 
-This dissertation investigates a receiver that uses a fraction of
-the incoming light to injection-lock a local semiconductor laser.
-The remaining light carries the input to the multiplier. The local
-laser must follow the incoming carrier closely enough to sustain
-interference, yet respond weakly enough to the input modulation
-that its output can carry an independent weight. These requirements
-lead to the central question of the dissertation. \emph{Once the
-laser is locked, what determines the accuracy of the products
-formed with its output?}
+This dissertation asks how a coherent optical processor can use
+the arriving field directly when the input and the weights are
+encoded at different locations. We call this arrangement
+\emph{remote} coherent optical computing. The central difficulty
+is to provide light for the local weights that shares the phase
+reference of the incoming signal without also carrying its data.
 
-Here, \emph{remote} describes the separation of the source that
-encodes the input from the node that encodes the weights. We study
-one receiving node. The fiber measurements show that the local laser's response
-to amplitude modulation varies within the locking interval.
-The model predicts how this response changes the arithmetic.
-The chip experiment tests whether the recovered field can carry
-independent weights and how accurately a measured sum represents
-the intended field products.
-
-\section{The Operation at the Receiving Node}
+\section{Parallel Computation with Shared Optical Inputs}
 
 Let $\mathbf{x}$ be a vector of $N$ inputs and $\mathbf{W}$ a matrix
 with $M$ rows. The receiver computes one output per row,
@@ -45,22 +35,24 @@ with $M$ rows. The receiver computes one output per row,
  y_m=\sum_{n=1}^{N}w_{mn}x_n,\qquad m=1,\ldots,M .
  \label{eq:intro_mvm}
 \end{equation}
-Every row uses the same input vector. If the input arrives as a
-sequence of optical symbols, each receiver can apply a different
-sequence of weights to a copy of that input. For a single row we
-omit the index $m$ and write the weights as $w_n$.
+In the image example, the nine pixel values in a $3\times3$
+patch form $\mathbf{x}$, and each filter occupies one row of
+$\mathbf{W}$. One Sobel filter takes a weighted difference between
+the left and right sides of the patch. A second takes the
+difference between the top and bottom. Both should give zero on
+a uniformly illuminated patch, so preserving the signs of the
+contributions matters as much as sharing the pixels.
 
-Consider two Sobel filters applied to the same $3\times3$ patch of
-an image. One takes a weighted difference between the left and right
-sides of the patch, the other between the top and bottom. Both
-should return zero on a uniformly illuminated patch. In this
-example, sharing the nine pixel values between filters is useful,
-and preserving the relative signs of the contributions is essential.
-The chip experiment uses strictly positive field amplitudes.
-Chapter~\ref{ch:conclusion} discusses how to represent zero and
-signed weights. Photonic convolution experiments illustrate several ways to
-distribute and weight such inputs
-\cite{feldmann2021parallel,dong2024partial}.
+If the pixels arrive in time order, a splitter can deliver the
+same sequence to both rows. During symbol interval $n$, each
+row applies its own coefficient $w_{mn}$ to the same pixel $x_n$.
+With parallel weight drivers and readouts, both filters can
+finish in the time it takes to transmit one patch. Photonic
+convolution experiments illustrate different ways to distribute
+and weight the inputs \cite{feldmann2021parallel,dong2024partial}.
+The chip experiment in this dissertation tests a single row
+with positive field amplitudes. Chapter~\ref{ch:conclusion}
+discusses how to extend it to signed weights and parallel rows.
 
 The choice of optical encoding determines what must be shared.
 A wavelength-multiplexed weight bank can direct power to either
@@ -86,14 +78,53 @@ here we sample the difference signal and perform the summation
 numerically. Access to the individual products lets us examine
 which errors persist through a sum and which cancel.
 
-\section{Establishing a Phase Reference Across a Fiber Link}
+\section{The Bottleneck in Receiving and Re-encoding Data}
 
-When both operands are encoded locally, one laser can illuminate
-both modulators. When the input arrives already encoded, using a
-common local source would require the receiver to recover and
-remodulate the input. To understand what the receiver must do to
-avoid this conversion, consider two fields with constant real
-amplitudes $A_s$ and $A_i$ over one symbol. Let
+A conventional way to connect an optical link to a local coherent
+processor is to pass the data through a digital interface.
+Figure~\ref{fig:proposed_architecture}(a) illustrates the conversion
+stages between two photonic accelerators \cite{youngblood2026onr}.
+A photodetector converts the received light into an electrical
+signal. An analog-to-digital converter (ADC) samples and quantizes
+that signal. The receiver can then buffer the recovered values
+in memory and route them to the processor.
+
+To perform the multiplication locally, the processor splits the
+output of one laser into two paths. A digital-to-analog converter
+(DAC) drives a modulator in the first path to reproduce the
+stored input sequence. A second DAC drives the other modulator
+with the local weights. The two fields originate from the same
+laser, so the receiver can set their relative phase by adjusting
+the optical paths. Balanced detection then yields a signal
+proportional to the product of the two field amplitudes
+\cite{hamerly2019large}.
+
+The digital interface lets the processor store an input for
+reuse or replay it at a different rate. For a streaming
+calculation with the weights already available, however, each
+input still passes through the ADC, memory and input DAC before
+it reaches the multiplier. In the image example, the receiver
+reconstructs all nine pixel values even if it needs only two
+filter outputs. Pipelining can overlap these steps, but each
+stage must still sustain the input rate. The conversions and
+memory accesses consume energy and add delay before the first
+product is available.
+
+\section{Direct Optical Processing by Injection Locking}
+
+Bypassing the digital interface preserves the incoming data
+field but removes the common laser that supplied both arms of
+the local multiplier. Why not simply split the received light?
+For a single row of Eq.~\eqref{eq:intro_mvm}, write the weight as
+$w_n$. If the arriving field amplitude is $x_n$, encoding $w_n$
+on one copy gives $w_n x_n$. Interference with the other copy
+then produces a term proportional to $w_n x_n^2$ for real fields
+at the interference maximum. The desired term is $w_n x_n$.
+
+An independent local laser can carry the weights without copying
+the input data, but its phase can drift relative to the incoming
+carrier. Consider two fields with constant real amplitudes $A_s$
+and $A_i$ over one symbol. Let
 $\nu_b=\nu_s-\nu_i$ be the difference between their actual
 frequencies at the coupler. The interference term is
 \begin{equation}
@@ -106,13 +137,24 @@ during the measurement window gives zero mean signal even when
 both amplitudes are nonzero. A slower phase drift can change the
 gain or reverse the sign from one symbol to the next.
 
-Optical injection locking (OIL) addresses the frequency difference.
-Within a range of detunings between the incoming carrier and the
-free-running local laser, the injected field can entrain the laser
-to the carrier frequency. The fields then travel along separate
-paths to the coupler. Changes in their relative path length still
-alter the phase at detection. The receiver therefore uses separate
-controls for laser synchronization and interferometer phase.
+We use optical injection locking (OIL) to synchronize a local
+semiconductor laser to the incoming carrier
+\cite{liu2020optical,gao2026coherent}. A small fraction of the
+received light seeds the laser. Within the locking interval,
+the local laser oscillates at the carrier frequency. Its
+electrical bias supplies the optical power for the weight arm,
+while the remaining input light travels directly to the
+multiplier. The two paths can still drift in length, so the
+receiver separately stabilizes the interferometer phase.
+
+This arrangement removes the need to digitize, store and
+remodulate the incoming samples before multiplication.
+The local weights still require a drive signal, and the
+balanced receiver still produces an electrical output.
+The advantage sought here is specific to the input path.
+We examine whether the recovered carrier is suitable for
+multiplication; we do not measure the energy or latency of a
+complete distributed system.
 
 \subsection{Carrier Recovery in a Communication Receiver}
 
@@ -162,15 +204,19 @@ the optical amplitude assigned to a given weight.
 
 \subsection{Encoding a Local Weight on the Recovered Field}
 
-Figure~\ref{fig:proposed_architecture}(c) shows the proposed
-receiving node \cite{gao2026coherent}. A splitter diverts a small
-fraction of the incoming field through an attenuator and circulator
-to the local laser. The laser output returns through the circulator
-to the weight modulator. At the coupler, the modulated local field
-meets the retained input. The splitter sets the fraction of light
-diverted from the data path. The injection ratio depends on how
-much carrier power reaches the laser relative to the laser's own
-output power.
+Figure~\ref{fig:proposed_architecture} compares the two ways
+of delivering data to a processor. In panel~(a), the digital
+router operates on recovered electrical data. In panel~(b), an
+optical circuit switch routes the modulated light to a node
+that stores the weights. Panel~(c) shows how that node uses
+the recovered carrier for computation \cite{gao2026coherent}.
+
+An attenuator and circulator direct the tapped light into the
+local laser. Its output returns through the circulator to the
+weight modulator. The injection ratio depends on the carrier
+power that reaches the laser relative to its free-running output
+power, rather than on the splitter ratio alone. At the coupler,
+the weighted local field interferes with the original data field.
 
 \begin{figure}[!htb]
     \centering
@@ -198,12 +244,13 @@ output power.
     \label{fig:proposed_architecture}
 \end{figure}
 
-One balanced detector pair suffices for the real-valued operation
-studied here. The second quadrature in panel (c) and the network in
-panel (b) illustrate possible extensions. The single-node
-experiment tests the part of the architecture on which both
-extensions depend. Can the recovered field carry a local sequence
-of weights while remaining coherent with the incoming data?
+One balanced detector pair suffices for the real-valued
+operation studied here. The second quadrature in panel~(c)
+and the network in panel~(b) are proposed extensions.
+The single-node experiment addresses a question common to both:
+\emph{How closely can the local laser follow the incoming
+carrier without transferring the data modulation to the
+weights?}
 
 \section{How Residual Modulation Changes a Dot Product}
 
@@ -215,12 +262,12 @@ interference maximum, the normalized product becomes
  x_n w_n(1+\epsilon x_n)=x_n w_n+\epsilon x_n^2 w_n .
  \label{eq:intro_leakage}
 \end{equation}
-The unwanted term has the same dependence on $x_n$ as in the
-split-field example at the start of this chapter. Its effect on
-the sum depends on the weights. For instance, in an unencoded sequence, two inputs $a$ and
-$-a$ with equal weight $w$ have an ideal sum of zero, yet the two
-error terms add to $2\epsilon a^2w$. A fixed offset cannot correct
-this error for arbitrary $a$.
+The unwanted term has the same quadratic dependence on $x_n$
+as in the direct splitting example. Its effect on the sum
+depends on the weights. For instance, in an unencoded sequence,
+two inputs $a$ and $-a$ with equal weight $w$ have an ideal
+sum of zero, yet the two error terms add to $2\epsilon a^2w$.
+A fixed offset cannot correct this error for arbitrary $a$.
 
 The instantaneous model leaves out the dynamics of the laser.
 Its response depends on modulation frequency, and a fluctuation
