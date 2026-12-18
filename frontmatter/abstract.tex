@@ -1,39 +1,41 @@
-Photonic computing uses optical fields to perform arithmetic
-in parallel. In neural network inference and image processing,
-many dot products share the same inputs. For example, an image
-recognition system can apply several filters to the same pixels
-by distributing a single optical waveform to multiple multipliers.
-For data arriving over fiber, processing the light directly could
-reduce latency and energy consumption by avoiding conversion to
-electrical signals and back to light.
+Photonic computing uses light to perform arithmetic in parallel.
+In signal processing and neural network inference, many operations
+share the same input. For image recognition, an optical circuit
+can distribute the same pixels to several filters that detect
+edges in different directions. Computing directly on light arriving
+over fiber could also reduce the energy and latency costs of
+converting data between optical and electrical signals.
 
-Coherent multiplication requires a second optical field to carry
-the weights. Splitting the incoming light copies the data onto both
-fields, while an independent local laser can drift in phase.
-We use a small fraction of the received light to synchronize a
-local semiconductor laser to the incoming carrier through optical
-injection locking (OIL). This provides a coherent field for local
-weight modulation while leaving the data in the optical domain.
-Balanced detection extracts the product of the two field amplitudes.
+In a conventional architecture, a photodetector converts the
+incoming light into an electrical signal. An analog-to-digital
+converter (ADC) digitizes the signal for storage in memory.
+For computation, the processor splits the output of a local laser
+into two paths. Digital-to-analog converters (DACs) drive separate
+modulators to encode the stored inputs on one path and the local
+weights on the other. Coherent detection then yields their product.
+This approach requires intermediate storage and delays computation
+until the inputs are read back and re-encoded.
 
-Even when locked, the laser can transfer input modulation to the
-weight field. We simulated this effect for signed sequences at
-10~Gbaud using laser rate equations. At zero detuning and a
-linewidth enhancement factor of five, reducing the injection ratio
-from $-30$ to $-50$~dB narrowed the locking interval but lowered
-the root-mean-square (RMS) dot-product error from 41.7\% to
-0.14\% of the RMS ideal output. Fiber measurements identified a region of weak
-amplitude modulation transfer at slightly negative detuning.
-Its location varied with modulation frequency.
+We use optical injection locking (OIL) to process the optical
+data stream as it arrives. A small fraction of the incoming light
+synchronizes a local semiconductor laser to the transmitted carrier.
+The laser supplies a coherent field for weight modulation while
+the remaining light carries the original data directly to the
+multiplier.
 
-At a nominal injection ratio of approximately $-20$~dB, a silicon
-photonic receiver multiplied two streams of positive, 16-level
-field amplitudes at 100~MBaud. We calibrated the drives for each
-vector pair, used the ideal sequences to select and adjust the
-recorded waveforms, and summed 590 products per pair numerically.
-Separate linear fits to 59,000 products and 100 sums yielded RMS
-residuals of 3.066\% and 4.853\% of the respective ideal ranges.
-These residuals quantify scatter in the processed data, not
-accuracy on unseen inputs. The experiment demonstrates that one
-receiving node can use the same incoming light to deliver data
-and establish a coherent reference for independent local weights.
+How closely can the laser follow the carrier without reproducing
+the data modulation? Rate-equation simulations showed that weaker
+injection could reduce dot-product errors but left less tolerance
+for frequency drift. Experiments revealed a region of
+weak modulation transfer within the locking range. Its location
+varied with modulation frequency, showing why the locking range
+alone cannot predict the quality of the recovered carrier.
+
+We demonstrated coherent multiplication on a silicon photonic
+chip by encoding weights on the recovered carrier and combining
+it with the incoming data. With the relative phase stabilized,
+balanced detection yielded a signal proportional to the product
+of the two field amplitudes. We summed these products numerically
+to form dot products. This single-node demonstration suggests
+how multiple receivers could process the same optical data stream
+in parallel, each applying its own locally stored weights.
